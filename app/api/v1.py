@@ -2,7 +2,14 @@ import time
 
 import requests
 import structlog
-from fastapi import APIRouter, BackgroundTasks, Depends, Request
+from fastapi import (
+    APIRouter,
+    BackgroundTasks,
+    Depends,
+    HTTPException,
+    Request,
+    Response,
+)
 from fastapi.responses import JSONResponse
 
 from app import query_log
@@ -10,12 +17,14 @@ from app.auth import require_api_key
 from app.deps import PipelineDep
 from app.schemas import (
     Citation,
+    FeedbackRequest,
     QueryRequest,
     QueryResponse,
     RetrieveRequest,
     RetrieveResponse,
     Usage,
 )
+from shared.db import insert_feedback
 from shared.llm import LLMUnavailableError
 from shared.settings import settings
 
@@ -73,6 +82,7 @@ def query(
     )
 
     return QueryResponse(
+        consulta_id=record["row"]["id"],
         answer=result.answer,
         abstained=result.abstained,
         citations=_citations(result.chunks, pipeline.score_key),
@@ -86,6 +96,20 @@ def query(
         prompt_version=pipeline.config.prompt_version,
         rewritten_question=result.rewritten_question,
     )
+
+
+@router.post("/v1/feedback", status_code=204, dependencies=[Depends(require_api_key)])
+def feedback(req: FeedbackRequest, request: Request) -> Response:
+
+    engine = getattr(request.app.state, "query_log", None)
+
+    if engine is None:
+        raise HTTPException(status_code=503, detail="El registro de consultas no está activo en este despliegue.")
+
+    insert_feedback(engine, {"consulta_id": req.consulta_id, "valor": req.valor, "comentario": req.comentario})
+    logger.info("feedback", consulta_id=str(req.consulta_id), valor=req.valor)
+
+    return Response(status_code=204)
 
 
 @router.post("/v1/retrieve", response_model=RetrieveResponse, dependencies=[Depends(require_api_key)])

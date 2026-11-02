@@ -302,3 +302,65 @@ def test_qdrant_unreachable_is_503(client_for, saved_queries):
     assert resp.status_code == 503
     assert [(row["estado"], row["error"]) for _, row, _ in saved_queries] == [(503, "ResponseHandlingException")]
 
+
+
+def test_query_returns_the_id_it_records(client_for, saved_queries):
+
+    resp = client_for(make_pipeline()).post("/v1/query", json={"question": "q"})
+    [(_, row, _)] = saved_queries
+
+    assert resp.json()["consulta_id"] == str(row["id"])
+
+
+@pytest.fixture
+def saved_feedback(monkeypatch):
+
+    from app.api import v1
+
+    saved = []
+    monkeypatch.setattr(app.state, "query_log", "engine", raising=False)
+    monkeypatch.setattr(v1, "insert_feedback", lambda engine, row: saved.append((engine, row)))
+
+    return saved
+
+
+def test_feedback_is_recorded_and_answers_204(client_for, saved_feedback):
+
+    consulta = "a2b9c4d5-e6f7-4a8b-9c0d-1e2f3a4b5c6d"
+    resp = client_for(make_pipeline()).post(
+        "/v1/feedback",
+        json={"consulta_id": consulta, "valor": -1, "comentario": "no cita la fuente"},
+    )
+    [(engine, row)] = saved_feedback
+
+    assert resp.status_code == 204
+    assert resp.content == b""
+    assert engine == "engine"
+    assert (str(row["consulta_id"]), row["valor"], row["comentario"]) == (consulta, -1, "no cita la fuente")
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        {"consulta_id": "a2b9c4d5-e6f7-4a8b-9c0d-1e2f3a4b5c6d", "valor": 0},
+        {"consulta_id": "no-es-un-uuid", "valor": 1},
+        {"consulta_id": "a2b9c4d5-e6f7-4a8b-9c0d-1e2f3a4b5c6d", "valor": 1, "comentario": "x" * 2001},
+    ],
+)
+def test_invalid_feedback_is_a_validation_error(client_for, saved_feedback, body):
+
+    resp = client_for(make_pipeline()).post("/v1/feedback", json=body)
+
+    assert resp.status_code == 422
+    assert saved_feedback == []
+
+
+def test_feedback_without_a_database_is_503(client_for, monkeypatch):
+
+    monkeypatch.setattr(app.state, "query_log", None, raising=False)
+    resp = client_for(make_pipeline()).post(
+        "/v1/feedback",
+        json={"consulta_id": "a2b9c4d5-e6f7-4a8b-9c0d-1e2f3a4b5c6d", "valor": 1},
+    )
+
+    assert resp.status_code == 503

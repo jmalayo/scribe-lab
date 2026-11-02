@@ -1,3 +1,4 @@
+from typing import Literal
 from uuid import UUID
 
 from pydantic import BaseModel, Field
@@ -37,6 +38,7 @@ class Usage(BaseModel):
 
 
 class QueryResponse(BaseModel):
+    consulta_id: UUID
     answer: str
     abstained: bool
     citations: list[Citation]
@@ -57,3 +59,8 @@ class RetrieveResponse(BaseModel):
     latencies_ms: dict[str, float]
     pipeline_version: str
 
+
+class FeedbackRequest(BaseModel):
+    consulta_id: UUID
+    valor: Literal[1, -1]
+    comentario: str | None = Field(default=None, max_length=2000)

@@ -138,6 +138,24 @@ def test_api_requires_the_key_and_records_the_query(service):
     assert tuple(row) == (200, 1, "integracion", 2)
 
 
+def test_feedback_is_stored_for_the_recorded_query(service):
+
+    client, key, engine = service
+    headers = {"X-API-Key": key}
+    consulta = client.post("/v1/query", json={"question": "¿Qué separa HPSS?"}, headers=headers).json()["consulta_id"]
+
+    resp = client.post("/v1/feedback", json={"consulta_id": consulta, "valor": 1}, headers=headers)
+
+    assert resp.status_code == 204
+
+    with engine.connect() as conn:
+        row = conn.execute(
+            text("SELECT f.valor, c.pregunta FROM feedback f JOIN consultas c ON c.id = f.consulta_id")
+        ).one()
+
+    assert tuple(row) == (1, "¿Qué separa HPSS?")
+
+
 def test_mcp_tool_reaches_the_api_with_its_key(service, monkeypatch):
 
     client, key, _ = service

@@ -1,3 +1,5 @@
+import uuid
+
 from sqlalchemy import (
     Boolean,
     CheckConstraint,
@@ -376,6 +378,12 @@ def insert_query(engine: Engine, row: dict, chunk_rows: list[dict]) -> None:
 
         if chunk_rows:
             conn.execute(insert(consulta_chunks).values(chunk_rows))
+
+
+def insert_feedback(engine: Engine, row: dict) -> None:
+
+    with engine.begin() as conn:
+        conn.execute(insert(feedback).values({"id": uuid.uuid4(), **row}))
 
 
 def load_active_keys(engine: Engine) -> list[tuple]:
