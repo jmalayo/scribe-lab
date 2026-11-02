@@ -141,3 +141,39 @@ def test_created_key_is_visible_to_the_writer_until_revoked(service_db):
     assert "test-dueno" not in {owner for _, owner, _, _ in load_active_keys(writer)}
 
     writer.dispose()
+
+
+def test_history_role_reads_sessions_and_edits_only_title_and_deletion(service_db):
+
+    from shared.db import build_history_engine
+
+    sesion_id = uuid.uuid4()
+
+    with build_engine(service_db).begin() as conn:
+        conn.execute(
+            text("INSERT INTO sesiones (id, cliente_id, titulo) VALUES (:id, :cliente, 'antes')"),
+            {"id": sesion_id, "cliente": uuid.uuid4()},
+        )
+
+    reader = build_history_engine(service_db)
+
+    with reader.begin() as conn:
+        conn.execute(text("UPDATE sesiones SET titulo = 'después', borrada_en = now() WHERE id = :id"), {"id": sesion_id})
+        titulo = conn.execute(text("SELECT titulo FROM sesiones WHERE id = :id"), {"id": sesion_id}).scalar()
+        conn.execute(text("SELECT count(*) FROM consultas")).scalar()
+        conn.execute(text("SELECT count(*) FROM consulta_chunks")).scalar()
+
+    assert titulo == "después"
+
+    for statement in (
+        "UPDATE sesiones SET cliente_id = gen_random_uuid()",
+        "DELETE FROM sesiones",
+        "INSERT INTO sesiones (id) VALUES (gen_random_uuid())",
+        "UPDATE consultas SET respuesta = 'x'",
+        "SELECT count(*) FROM api_keys",
+        "INSERT INTO feedback (id, consulta_id, valor) VALUES (gen_random_uuid(), gen_random_uuid(), 1)",
+    ):
+        with pytest.raises(ProgrammingError, match="permission denied"), reader.begin() as conn:
+            conn.execute(text(statement))
+
+    reader.dispose()

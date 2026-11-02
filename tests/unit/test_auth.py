@@ -105,7 +105,7 @@ def test_query_records_the_key_that_made_it(keys, monkeypatch):
     client, _, _ = keys
     saved = []
     monkeypatch.setattr(app.state, "query_log", "engine", raising=False)
-    monkeypatch.setattr(query_log, "insert_query", lambda engine, row, chunks: saved.append(row))
+    monkeypatch.setattr(query_log, "insert_query", lambda engine, row, chunks, session=None: saved.append(row))
 
     client.post("/v1/query", json={"question": "q"}, headers={"X-API-Key": KEY})
 

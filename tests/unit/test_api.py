@@ -208,7 +208,7 @@ def saved_queries(monkeypatch):
 
     saved = []
     monkeypatch.setattr(app.state, "query_log", "engine", raising=False)
-    monkeypatch.setattr(query_log, "insert_query", lambda engine, row, chunks: saved.append((engine, row, chunks)))
+    monkeypatch.setattr(query_log, "insert_query", lambda engine, row, chunks, session=None: saved.append((engine, row, chunks)))
 
     return saved
 
@@ -254,7 +254,7 @@ def test_query_still_answers_when_the_database_fails(client_for, monkeypatch, lo
 
     from app import query_log
 
-    def broken(engine, row, chunks):
+    def broken(engine, row, chunks, session=None):
         raise ConnectionRefusedError()
 
     monkeypatch.setattr(app.state, "query_log", "engine", raising=False)

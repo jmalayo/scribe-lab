@@ -214,6 +214,9 @@ sesiones = Table(
     Column("id", Uuid, primary_key=True),
     Column("api_key_id", Uuid),
     Column("creada_en", DateTime(timezone=True), nullable=False, server_default=func.now()),
+    Column("cliente_id", Uuid),
+    Column("titulo", Text),
+    Column("borrada_en", DateTime(timezone=True)),
 )
 
 consultas = Table(
@@ -256,6 +259,8 @@ consulta_chunks = Table(
     Column("chunk_id", Text, nullable=False),
     Column("doc_id", Text, nullable=False),
     Column("score", Float),
+    Column("texto", Text),
+    Column("tablas", Text),
     CheckConstraint("posicion >= 1", name="consulta_chunks_posicion"),
 )
 
@@ -344,7 +349,7 @@ def upsert(conn: Connection, table: Table, rows: list[dict], keys: list[str]) ->
     return len(rows)
 
 
-def build_writer_engine(url: str | None = None) -> Engine:
+def build_role_engine(role: str, url: str | None = None) -> Engine:
 
     engine = create_engine(
         url or settings.database_url,
@@ -356,21 +361,31 @@ def build_writer_engine(url: str | None = None) -> Engine:
     def _set_role(dbapi_connection, _record) -> None:
 
         with dbapi_connection.cursor() as cursor:
-            cursor.execute("SET ROLE app_writer")
+            cursor.execute(f"SET ROLE {role}")
 
         dbapi_connection.commit()
 
     return engine
 
 
-def insert_query(engine: Engine, row: dict, chunk_rows: list[dict]) -> None:
+def build_writer_engine(url: str | None = None) -> Engine:
+
+    return build_role_engine("app_writer", url)
+
+
+def build_history_engine(url: str | None = None) -> Engine:
+
+    return build_role_engine("app_historial", url)
+
+
+def insert_query(engine: Engine, row: dict, chunk_rows: list[dict], session: dict | None = None) -> None:
 
     with engine.begin() as conn:
 
         if row.get("sesion_id"):
             conn.execute(
                 insert(sesiones)
-                    .values(id=row["sesion_id"], api_key_id=row.get("api_key_id"))
+                    .values(id=row["sesion_id"], api_key_id=row.get("api_key_id"), **(session or {}))
                     .on_conflict_do_nothing()
             )
 
@@ -400,3 +415,43 @@ def load_active_keys(engine: Engine) -> list[tuple]:
 
     with engine.connect() as conn:
         return [tuple(row) for row in conn.execute(query)]
+
+
+def session_context(
+    engine: Engine,
+    sesion_id: uuid.UUID,
+    cliente_id: uuid.UUID,
+    api_key_id: uuid.UUID | None,
+    turns: int = 2,
+) -> dict | None:
+
+    with engine.connect() as conn:
+        owner = conn.execute(
+            select(sesiones.c.cliente_id, sesiones.c.api_key_id, sesiones.c.borrada_en).where(sesiones.c.id == sesion_id)
+        ).one_or_none()
+
+        if owner is None:
+            return None
+
+        if owner.cliente_id != cliente_id or owner.api_key_id != api_key_id or owner.borrada_en is not None:
+            return {"owned": False, "history": [], "next_turno": None}
+
+        last = conn.execute(
+            select(consultas.c.pregunta, consultas.c.respuesta)
+                .where(
+                    consultas.c.sesion_id == sesion_id,
+                    consultas.c.estado == 200,
+                    consultas.c.respuesta.is_not(None),
+                )
+                .order_by(consultas.c.turno.desc())
+                .limit(turns)
+        ).all()
+        highest = conn.execute(
+            select(func.max(consultas.c.turno)).where(consultas.c.sesion_id == sesion_id)
+        ).scalar()
+
+    return {
+        "owned": True,
+        "history": [(row.pregunta, row.respuesta) for row in reversed(last)],
+        "next_turno": (highest or 0) + 1,
+    }

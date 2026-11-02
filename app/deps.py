@@ -6,7 +6,7 @@ from fastapi import Depends, FastAPI, Request
 
 from app import ssm_keys
 from app.auth import KeyStore
-from shared.db import build_writer_engine, load_active_keys
+from shared.db import build_history_engine, build_writer_engine, load_active_keys
 from shared.ingest import build_qdrant_client, get_embedder
 from shared.llm import build_llm
 from shared.pipeline import Pipeline, PipelineConfig, http_grounder
@@ -54,13 +54,15 @@ def startup(app: FastAPI) -> None:
     engine = build_writer_engine() if settings.query_log_enabled or keys_in_db else None
     app.state.writer_engine = engine
     app.state.query_log = engine if settings.query_log_enabled else None
+    app.state.history = build_history_engine() if settings.query_log_enabled and settings.history_enabled else None
     app.state.api_keys = build_key_store(engine) if settings.require_api_key else None
 
 
 def shutdown(app: FastAPI) -> None:
 
-    if getattr(app.state, "writer_engine", None) is not None:
-        app.state.writer_engine.dispose()
+    for name in ("writer_engine", "history"):
+        if getattr(app.state, name, None) is not None:
+            getattr(app.state, name).dispose()
 
 
 @asynccontextmanager

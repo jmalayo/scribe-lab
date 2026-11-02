@@ -15,7 +15,7 @@ from app.main import app
 from app.manage_keys import create
 from mcp_server import tools
 from shared import ingest
-from shared.db import build_writer_engine, load_active_keys
+from shared.db import build_history_engine, build_writer_engine, load_active_keys
 from shared.ingest import Chunk, sync_index
 from shared.pipeline import Pipeline
 from shared.settings import settings
@@ -88,17 +88,21 @@ def service(db, indexed, monkeypatch):
     with engine.begin() as conn:
         key = create(conn, "integracion", 60)
 
-    writer = build_writer_engine(engine.url.render_as_string(hide_password=False))
+    url = engine.url.render_as_string(hide_password=False)
+    writer = build_writer_engine(url)
+    reader = build_history_engine(url)
     pipeline, _ = indexed
 
     monkeypatch.setattr(app.state, "api_keys", KeyStore(lambda: load_active_keys(writer)), raising=False)
     monkeypatch.setattr(app.state, "query_log", writer, raising=False)
+    monkeypatch.setattr(app.state, "history", reader, raising=False)
     app.dependency_overrides[get_pipeline] = lambda: pipeline
 
     yield TestClient(app), key, engine
 
     app.dependency_overrides.clear()
     writer.dispose()
+    reader.dispose()
 
 
 def test_indexing_is_searchable_and_idempotent(indexed, qdrant):
@@ -174,3 +178,37 @@ def test_mcp_tool_reaches_the_api_with_its_key(service, monkeypatch):
 
     with pytest.raises(RuntimeError, match="401"):
         tools.buscar_documentos("audio")
+
+
+def test_a_stored_session_numbers_its_turns_and_belongs_to_its_client(service):
+
+    client, key, engine = service
+    session = str(uuid.uuid4())
+    owner = {"X-API-Key": key, "X-Client-Id": str(uuid.uuid4())}
+
+    for question in ("¿Qué separa HPSS?", "¿Y qué descarga el motor?"):
+        resp = client.post("/v1/query", json={"question": question, "session_id": session}, headers=owner)
+        assert resp.status_code == 200
+
+    other = client.post(
+        "/v1/query",
+        json={"question": "¿Y Random Forest?", "session_id": session},
+        headers={"X-API-Key": key, "X-Client-Id": str(uuid.uuid4())},
+    )
+
+    assert other.status_code == 404
+
+    with engine.connect() as conn:
+        turns = conn.execute(
+            text("SELECT turno, pregunta FROM consultas WHERE sesion_id = :s ORDER BY turno"), {"s": session}
+        ).all()
+        stored = conn.execute(
+            text("SELECT cliente_id, titulo FROM sesiones WHERE id = :s"), {"s": session}
+        ).one()
+        texts = conn.execute(
+            text("SELECT count(*) FROM consulta_chunks WHERE texto IS NOT NULL AND tablas = '[]'")
+        ).scalar()
+
+    assert [tuple(t) for t in turns] == [(1, "¿Qué separa HPSS?"), (2, "¿Y qué descarga el motor?")]
+    assert (str(stored.cliente_id), stored.titulo) == (owner["X-Client-Id"], "¿Qué separa HPSS?")
+    assert texts == 4

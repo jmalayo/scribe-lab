@@ -1,4 +1,6 @@
 import time
+from typing import Annotated
+from uuid import UUID
 
 import requests
 import structlog
@@ -6,13 +8,14 @@ from fastapi import (
     APIRouter,
     BackgroundTasks,
     Depends,
+    Header,
     HTTPException,
     Request,
     Response,
 )
 from fastapi.responses import JSONResponse
 
-from app import query_log
+from app import history, query_log
 from app.auth import require_api_key
 from app.deps import PipelineDep
 from app.schemas import (
@@ -53,25 +56,31 @@ def query(
     pipeline: PipelineDep,
     request: Request,
     background: BackgroundTasks,
+    x_client_id: Annotated[UUID | None, Header()] = None,
 ) -> QueryResponse:
 
-    record = query_log.start_record(request, req, pipeline)
+    context = history.resolve(request, req, x_client_id)
+    record = query_log.start_record(request, req, pipeline, context["turno"], context["session"])
 
     if pipeline.llm.provider == "none":
         raise LLMUnavailableError("Este despliegue no tiene modelo de lenguaje configurado.")
 
-    history = [(turn.question, turn.answer) for turn in req.history]
-    result = pipeline.run(req.question, top_k=req.top_k, history=history)
+    result = pipeline.run(req.question, top_k=req.top_k, history=context["history"])
 
     query_log.finish_success(record, result, pipeline.score_key)
-    background.add_task(query_log.save, getattr(request.app.state, "query_log", None), record)
+    engine = getattr(request.app.state, "query_log", None)
+
+    if context["stored"]:
+        query_log.save(engine, record)
+    else:
+        background.add_task(query_log.save, engine, record)
 
     logger.info(
         "query",
         latencies_ms=result.latencies_ms,
         tokens_in=result.tokens_in,
         tokens_out=result.tokens_out,
-        history_turns=len(history),
+        history_turns=len(context["history"]),
         rewritten=result.rewritten_question is not None,
         abstained=result.abstained,
         chunk_ids=[c["chunk_id"] for c in result.chunks],

@@ -1,3 +1,4 @@
+import json
 import time
 import uuid
 
@@ -20,7 +21,13 @@ STAGE_COLUMNS = {
 }
 
 
-def start_record(request: Request, req: QueryRequest, pipeline: Pipeline) -> dict:
+def start_record(
+    request: Request,
+    req: QueryRequest,
+    pipeline: Pipeline,
+    turno: int | None = None,
+    session: dict | None = None,
+) -> dict:
 
     record = {
         "row": {
@@ -28,12 +35,13 @@ def start_record(request: Request, req: QueryRequest, pipeline: Pipeline) -> dic
             "request_id": request.state.request_id,
             "api_key_id": getattr(request.state, "api_key_id", None),
             "sesion_id": req.session_id,
-            "turno": len(req.history) + 1 if req.session_id else None,
+            "turno": turno,
             "pregunta": req.question,
             "pipeline_version": pipeline.config.pipeline_version,
             "prompt_version": pipeline.config.prompt_version,
         },
         "chunks": [],
+        "session": session,
         "t0": time.perf_counter(),
     }
     request.state.query_record = record
@@ -68,6 +76,8 @@ def finish_success(record: dict, result: PipelineResult, score_key: str) -> None
             "chunk_id": chunk["chunk_id"],
             "doc_id": chunk["doc_id"],
             "score": chunk.get(score_key),
+            "texto": chunk.get("text"),
+            "tablas": json.dumps([t["text_content"] for t in chunk.get("tables") or []], ensure_ascii=False),
         }
             for position, chunk in enumerate(result.chunks, start=1)
     ]
@@ -90,6 +100,6 @@ def save(engine, record: dict) -> None:
         return
 
     try:
-        insert_query(engine, record["row"], record["chunks"])
+        insert_query(engine, record["row"], record["chunks"], record.get("session"))
     except Exception as exc:
         logger.warning("query_log_failed", error=type(exc).__name__)
