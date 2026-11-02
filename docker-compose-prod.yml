@@ -166,6 +166,7 @@ services:
     environment:
       <<: *app-env
       QUERY_LOG_ENABLED: "true"
+      HISTORY_ENABLED: "true"
       REQUIRE_API_KEY: "true"
       OTEL_EXPORTER_OTLP_ENDPOINT: http://phoenix:6006
     volumes:

@@ -212,3 +212,42 @@ def test_a_stored_session_numbers_its_turns_and_belongs_to_its_client(service):
     assert [tuple(t) for t in turns] == [(1, "¿Qué separa HPSS?"), (2, "¿Y qué descarga el motor?")]
     assert (str(stored.cliente_id), stored.titulo) == (owner["X-Client-Id"], "¿Qué separa HPSS?")
     assert texts == 4
+
+
+def test_sessions_can_be_listed_opened_renamed_and_deleted(service):
+
+    client, key, _ = service
+    owner = {"X-API-Key": key, "X-Client-Id": str(uuid.uuid4())}
+    stranger = {"X-API-Key": key, "X-Client-Id": str(uuid.uuid4())}
+    first, second = str(uuid.uuid4()), str(uuid.uuid4())
+
+    client.post("/v1/query", json={"question": "¿Qué separa HPSS?", "session_id": first}, headers=owner)
+    client.post("/v1/query", json={"question": "¿Y qué descarga el motor?", "session_id": first}, headers=owner)
+    client.post("/v1/query", json={"question": "¿Qué obtuvo Random Forest?", "session_id": second}, headers=owner)
+
+    listed = client.get("/v1/sessions", headers=owner).json()
+
+    assert [(s["id"], s["turnos"], s["titulo"]) for s in listed] == [
+        (second, 1, "¿Qué obtuvo Random Forest?"),
+        (first, 2, "¿Qué separa HPSS?"),
+    ]
+    assert client.get("/v1/sessions", headers=stranger).json() == []
+    assert [s["id"] for s in client.get(f"/v1/sessions?before={listed[0]['actualizada_en']}", headers=owner).json()] == [first]
+
+    detail = client.get(f"/v1/sessions/{first}", headers=owner).json()
+
+    assert [t["pregunta"] for t in detail["turnos"]] == ["¿Qué separa HPSS?", "¿Y qué descarga el motor?"]
+    assert detail["turnos"][0]["citas"][0]["doc_id"] == "music-tagger/genesis.md"
+    assert detail["turnos"][0]["citas"][0]["texto"].startswith("HPSS separa")
+    assert client.get(f"/v1/sessions/{first}", headers=stranger).status_code == 404
+
+    assert client.patch(f"/v1/sessions/{first}", json={"titulo": "HPSS"}, headers=stranger).status_code == 404
+    assert client.patch(f"/v1/sessions/{first}", json={"titulo": "HPSS"}, headers=owner).status_code == 204
+    assert client.get(f"/v1/sessions/{first}", headers=owner).json()["titulo"] == "HPSS"
+
+    assert client.delete(f"/v1/sessions/{first}", headers=owner).status_code == 204
+    assert [s["id"] for s in client.get("/v1/sessions", headers=owner).json()] == [second]
+    assert client.get(f"/v1/sessions/{first}", headers=owner).status_code == 404
+    assert client.post(
+        "/v1/query", json={"question": "¿Sigue?", "session_id": first}, headers=owner
+    ).status_code == 404

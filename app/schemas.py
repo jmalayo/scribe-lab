@@ -1,3 +1,4 @@
+from datetime import datetime
 from typing import Literal
 from uuid import UUID
 
@@ -64,3 +65,39 @@ class FeedbackRequest(BaseModel):
     consulta_id: UUID
     valor: Literal[1, -1]
     comentario: str | None = Field(default=None, max_length=2000)
+
+
+class SessionSummary(BaseModel):
+    id: UUID
+    titulo: str | None
+    creada_en: datetime
+    actualizada_en: datetime
+    turnos: int
+
+
+class SessionCitation(BaseModel):
+    chunk_id: str
+    doc_id: str
+    score: float | None
+    texto: str | None
+    tablas: list[str]
+
+
+class SessionTurn(BaseModel):
+    consulta_id: UUID
+    turno: int | None
+    pregunta: str
+    respuesta: str | None
+    abstencion: bool | None
+    citas: list[SessionCitation]
+    creada_en: datetime
+
+
+class SessionDetail(BaseModel):
+    id: UUID
+    titulo: str | None
+    turnos: list[SessionTurn]
+
+
+class SessionRename(BaseModel):
+    titulo: str = Field(min_length=1, max_length=80)

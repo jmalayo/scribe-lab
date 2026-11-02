@@ -4,16 +4,19 @@ import uuid
 import requests
 import structlog
 from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from qdrant_client.http.exceptions import ResponseHandlingException
 from starlette.background import BackgroundTask
 
 from app import query_log
+from app.api import sessions
 from app.api.v1 import router
 from app.deps import lifespan
 from app.log import configure_logging
 from app.telemetry import configure_tracing
 from shared.llm import LLMUnavailableError
+from shared.settings import settings
 
 configure_logging()
 configure_tracing()
@@ -21,6 +24,25 @@ logger = structlog.get_logger("app")
 
 app = FastAPI(title="scribe-lab API", version="0.1.0", lifespan=lifespan)
 app.include_router(router)
+app.include_router(sessions.router)
+
+
+def configure_cors(target: FastAPI, origins: list[str]) -> None:
+
+    if not origins:
+        return
+
+    target.add_middleware(
+        CORSMiddleware,
+        allow_origins=origins,
+        allow_methods=["GET", "POST", "PATCH", "DELETE"],
+        allow_headers=["Content-Type", "X-API-Key", "X-Client-Id", "X-Request-Id"],
+        expose_headers=["X-Request-Id", "Retry-After"],
+        max_age=600,
+    )
+
+
+configure_cors(app, settings.cors_origins)
 
 
 @app.middleware("http")

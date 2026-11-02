@@ -1,4 +1,6 @@
+import json
 import uuid
+from datetime import datetime
 
 from sqlalchemy import (
     Boolean,
@@ -455,3 +457,127 @@ def session_context(
         "history": [(row.pregunta, row.respuesta) for row in reversed(last)],
         "next_turno": (highest or 0) + 1,
     }
+
+
+def _owned(cliente_id: uuid.UUID, api_key_id: uuid.UUID | None):
+
+    return (
+        sesiones.c.cliente_id == cliente_id,
+        sesiones.c.api_key_id.is_not_distinct_from(api_key_id),
+        sesiones.c.borrada_en.is_(None),
+    )
+
+
+def list_sessions(
+    engine: Engine,
+    cliente_id: uuid.UUID,
+    api_key_id: uuid.UUID | None,
+    limit: int = 20,
+    before: datetime | None = None,
+) -> list[dict]:
+
+    answered = (
+        select(
+            consultas.c.sesion_id,
+            func.max(consultas.c.creada_en).label("ultima"),
+            func.count().label("turnos"),
+        )
+            .where(consultas.c.estado == 200)
+            .group_by(consultas.c.sesion_id)
+            .subquery()
+    )
+    actualizada = func.coalesce(answered.c.ultima, sesiones.c.creada_en).label("actualizada_en")
+    query = (
+        select(
+            sesiones.c.id,
+            sesiones.c.titulo,
+            sesiones.c.creada_en,
+            actualizada,
+            func.coalesce(answered.c.turnos, 0).label("turnos"),
+        )
+            .outerjoin(answered, answered.c.sesion_id == sesiones.c.id)
+            .where(*_owned(cliente_id, api_key_id))
+            .order_by(actualizada.desc())
+            .limit(limit)
+    )
+
+    if before is not None:
+        query = query.where(func.coalesce(answered.c.ultima, sesiones.c.creada_en) < before)
+
+    with engine.connect() as conn:
+        return [dict(row._mapping) for row in conn.execute(query)]
+
+
+def get_session(engine: Engine, sesion_id: uuid.UUID, cliente_id: uuid.UUID, api_key_id: uuid.UUID | None) -> dict | None:
+
+    with engine.connect() as conn:
+        session = conn.execute(
+            select(sesiones.c.id, sesiones.c.titulo).where(sesiones.c.id == sesion_id, *_owned(cliente_id, api_key_id))
+        ).one_or_none()
+
+        if session is None:
+            return None
+
+        turns = conn.execute(
+            select(
+                consultas.c.id,
+                consultas.c.turno,
+                consultas.c.pregunta,
+                consultas.c.respuesta,
+                consultas.c.abstencion,
+                consultas.c.creada_en,
+            )
+                .where(consultas.c.sesion_id == sesion_id, consultas.c.estado == 200)
+                .order_by(consultas.c.turno, consultas.c.creada_en)
+        ).all()
+        cited = conn.execute(
+            select(consulta_chunks)
+                .where(consulta_chunks.c.consulta_id.in_([t.id for t in turns]))
+                .order_by(consulta_chunks.c.consulta_id, consulta_chunks.c.posicion)
+        ).all() if turns else []
+
+    citations: dict[uuid.UUID, list[dict]] = {}
+
+    for row in cited:
+        citations.setdefault(row.consulta_id, []).append(
+            {
+                "chunk_id": row.chunk_id,
+                "doc_id": row.doc_id,
+                "score": row.score,
+                "texto": row.texto,
+                "tablas": json.loads(row.tablas) if row.tablas else [],
+            }
+        )
+
+    return {
+        "id": session.id,
+        "titulo": session.titulo,
+        "turnos": [
+            {
+                "consulta_id": t.id,
+                "turno": t.turno,
+                "pregunta": t.pregunta,
+                "respuesta": t.respuesta,
+                "abstencion": t.abstencion,
+                "citas": citations.get(t.id, []),
+                "creada_en": t.creada_en,
+            }
+                for t in turns
+        ],
+    }
+
+
+def update_session(
+    engine: Engine,
+    sesion_id: uuid.UUID,
+    cliente_id: uuid.UUID,
+    api_key_id: uuid.UUID | None,
+    values: dict,
+) -> bool:
+
+    with engine.begin() as conn:
+        result = conn.execute(
+            sesiones.update().where(sesiones.c.id == sesion_id, *_owned(cliente_id, api_key_id)).values(values)
+        )
+
+    return result.rowcount == 1
