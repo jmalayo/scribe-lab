@@ -333,6 +333,16 @@ canario_ejecuciones = Table(
 )
 
 
+LATENCY_COLUMNS = {
+    "total": "latencia_total_ms",
+    "embedding": "latencia_embedding_ms",
+    "retrieval": "latencia_busqueda_ms",
+    "rerank": "latencia_rerank_ms",
+    "llm": "latencia_llm_ms",
+    "grounding": "latencia_grounding_ms",
+}
+
+
 def build_engine(url: str | None = None) -> Engine:
 
     return create_engine(url or settings.database_url)
@@ -547,6 +557,14 @@ def get_session(engine: Engine, sesion_id: uuid.UUID, cliente_id: uuid.UUID, api
                 consultas.c.respuesta,
                 consultas.c.abstencion,
                 consultas.c.creada_en,
+                consultas.c.pregunta_reescrita,
+                consultas.c.tokens_entrada,
+                consultas.c.tokens_salida,
+                consultas.c.proveedor,
+                consultas.c.modelo,
+                consultas.c.pipeline_version,
+                consultas.c.prompt_version,
+                *[consultas.c[column] for column in LATENCY_COLUMNS.values()],
             )
                 .where(consultas.c.sesion_id == sesion_id, consultas.c.estado == 200, _live())
                 .order_by(consultas.c.turno, consultas.c.creada_en)
@@ -582,6 +600,18 @@ def get_session(engine: Engine, sesion_id: uuid.UUID, cliente_id: uuid.UUID, api
                 "abstencion": t.abstencion,
                 "citas": citations.get(t.id, []),
                 "creada_en": t.creada_en,
+                "pregunta_reescrita": t.pregunta_reescrita,
+                "tokens_entrada": t.tokens_entrada,
+                "tokens_salida": t.tokens_salida,
+                "proveedor": t.proveedor,
+                "modelo": t.modelo,
+                "pipeline_version": t.pipeline_version,
+                "prompt_version": t.prompt_version,
+                "latencias_ms": {
+                    stage: getattr(t, column)
+                        for stage, column in LATENCY_COLUMNS.items()
+                        if getattr(t, column) is not None
+                },
             }
                 for t in turns
         ],

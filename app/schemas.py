@@ -92,6 +92,14 @@ class SessionTurn(BaseModel):
     abstencion: bool | None
     citas: list[SessionCitation]
     creada_en: datetime
+    pregunta_reescrita: str | None = None
+    tokens_entrada: int | None = None
+    tokens_salida: int | None = None
+    proveedor: str | None = None
+    modelo: str | None = None
+    pipeline_version: str | None = None
+    prompt_version: str | None = None
+    latencias_ms: dict[str, float] = {}
 
 
 class SessionDetail(BaseModel):

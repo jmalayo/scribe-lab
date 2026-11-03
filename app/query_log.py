@@ -6,19 +6,12 @@ import structlog
 from fastapi import Request
 
 from app.schemas import QueryRequest
-from shared.db import insert_query
+from shared.db import LATENCY_COLUMNS, insert_query
 from shared.pipeline import Pipeline, PipelineResult
 
 logger = structlog.get_logger("app.query_log")
 
-STAGE_COLUMNS = {
-    "total": "latencia_total_ms",
-    "embedding": "latencia_embedding_ms",
-    "retrieval": "latencia_busqueda_ms",
-    "rerank": "latencia_rerank_ms",
-    "llm": "latencia_llm_ms",
-    "grounding": "latencia_grounding_ms",
-}
+STAGE_COLUMNS = LATENCY_COLUMNS
 
 
 def start_record(

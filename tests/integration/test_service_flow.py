@@ -239,6 +239,8 @@ def test_sessions_can_be_listed_opened_renamed_and_deleted(service):
     assert [t["pregunta"] for t in detail["turnos"]] == ["¿Qué separa HPSS?", "¿Y qué descarga el motor?"]
     assert detail["turnos"][0]["citas"][0]["doc_id"] == "music-tagger/genesis.md"
     assert detail["turnos"][0]["citas"][0]["texto"].startswith("HPSS separa")
+    assert detail["turnos"][0]["latencias_ms"]["total"] > 0
+    assert (detail["turnos"][0]["tokens_entrada"], detail["turnos"][0]["modelo"]) == (11, "fake-model")
     assert client.get(f"/v1/sessions/{first}", headers=stranger).status_code == 404
 
     assert client.patch(f"/v1/sessions/{first}", json={"titulo": "HPSS"}, headers=stranger).status_code == 404
