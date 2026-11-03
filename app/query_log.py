@@ -36,6 +36,7 @@ def start_record(
             "api_key_id": getattr(request.state, "api_key_id", None),
             "sesion_id": req.session_id,
             "turno": turno,
+            "reemplaza_id": req.reemplaza_consulta_id,
             "pregunta": req.question,
             "pipeline_version": pipeline.config.pipeline_version,
             "prompt_version": pipeline.config.prompt_version,

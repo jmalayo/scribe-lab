@@ -21,6 +21,7 @@ from sqlalchemy import (
     Uuid,
     create_engine,
     event,
+    exists,
     func,
     select,
     text,
@@ -250,6 +251,7 @@ consultas = Table(
     Column("modelo", Text),
     Column("pipeline_version", Text, nullable=False),
     Column("prompt_version", Text, nullable=False),
+    Column("reemplaza_id", Uuid),
     CheckConstraint("turno >= 1", name="consultas_turno"),
 )
 
@@ -419,12 +421,20 @@ def load_active_keys(engine: Engine) -> list[tuple]:
         return [tuple(row) for row in conn.execute(query)]
 
 
+def _live():
+
+    newer = consultas.alias("newer")
+
+    return ~exists().where(newer.c.reemplaza_id == consultas.c.id)
+
+
 def session_context(
     engine: Engine,
     sesion_id: uuid.UUID,
     cliente_id: uuid.UUID,
     api_key_id: uuid.UUID | None,
     turns: int = 2,
+    replaces: uuid.UUID | None = None,
 ) -> dict | None:
 
     with engine.connect() as conn:
@@ -436,26 +446,37 @@ def session_context(
             return None
 
         if owner.cliente_id != cliente_id or owner.api_key_id != api_key_id or owner.borrada_en is not None:
-            return {"owned": False, "history": [], "next_turno": None}
+            return {"owned": False, "history": [], "next_turno": None, "conflict": False}
 
         last = conn.execute(
+            select(consultas.c.id, consultas.c.turno)
+                .where(consultas.c.sesion_id == sesion_id, _live())
+                .order_by(consultas.c.turno.desc(), consultas.c.creada_en.desc())
+                .limit(1)
+        ).one_or_none()
+
+        if replaces is not None and (last is None or last.id != replaces):
+            return {"owned": True, "history": [], "next_turno": None, "conflict": True}
+
+        turno = last.turno if replaces is not None else (last.turno if last else 0) + 1
+        context = conn.execute(
             select(consultas.c.pregunta, consultas.c.respuesta)
                 .where(
                     consultas.c.sesion_id == sesion_id,
                     consultas.c.estado == 200,
                     consultas.c.respuesta.is_not(None),
+                    consultas.c.turno < turno,
+                    _live(),
                 )
                 .order_by(consultas.c.turno.desc())
                 .limit(turns)
         ).all()
-        highest = conn.execute(
-            select(func.max(consultas.c.turno)).where(consultas.c.sesion_id == sesion_id)
-        ).scalar()
 
     return {
         "owned": True,
-        "history": [(row.pregunta, row.respuesta) for row in reversed(last)],
-        "next_turno": (highest or 0) + 1,
+        "history": [(row.pregunta, row.respuesta) for row in reversed(context)],
+        "next_turno": turno,
+        "conflict": False,
     }
 
 
@@ -482,7 +503,7 @@ def list_sessions(
             func.max(consultas.c.creada_en).label("ultima"),
             func.count().label("turnos"),
         )
-            .where(consultas.c.estado == 200)
+            .where(consultas.c.estado == 200, _live())
             .group_by(consultas.c.sesion_id)
             .subquery()
     )
@@ -527,7 +548,7 @@ def get_session(engine: Engine, sesion_id: uuid.UUID, cliente_id: uuid.UUID, api
                 consultas.c.abstencion,
                 consultas.c.creada_en,
             )
-                .where(consultas.c.sesion_id == sesion_id, consultas.c.estado == 200)
+                .where(consultas.c.sesion_id == sesion_id, consultas.c.estado == 200, _live())
                 .order_by(consultas.c.turno, consultas.c.creada_en)
         ).all()
         cited = conn.execute(

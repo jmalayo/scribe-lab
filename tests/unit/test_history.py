@@ -16,7 +16,7 @@ BODY_HISTORY = [{"question": "del cuerpo", "answer": "respuesta del cuerpo"}]
 @pytest.fixture
 def run(monkeypatch):
 
-    saved, calls = [], []
+    saved, calls, seen = [], [], []
     pipeline = make_pipeline(chunks=[make_chunk(0, 0.9) | {"tables": [{"text_content": "| a | b |"}]}])
     original = pipeline.run
 
@@ -32,15 +32,18 @@ def run(monkeypatch):
 
     def post(context=None, headers=None, failure=None, **body):
 
-        def fake_context(engine, sesion_id, cliente_id, api_key_id, turns=2):
+        def fake_context(engine, sesion_id, cliente_id, api_key_id, turns=2, replaces=None):
+            seen.append(replaces)
             if failure:
                 raise failure
-            return context
+            return context if context is None else {"conflict": False} | context
 
         monkeypatch.setattr(history, "session_context", fake_context)
         payload = {"question": "¿Y por qué varía tanto?", "session_id": SESSION, "history": BODY_HISTORY} | body
 
         return TestClient(app, raise_server_exceptions=False).post("/v1/query", json=payload, headers=headers or {})
+
+    post.seen = seen
 
     yield post, saved, calls
 
@@ -142,3 +145,45 @@ def test_without_history_engine_nothing_is_read(run, monkeypatch):
     assert calls == [[("del cuerpo", "respuesta del cuerpo")]]
     assert len(saved) == 1
 
+
+def test_editing_the_last_turn_reuses_its_number_and_records_what_it_replaces(run):
+
+    post, saved, calls = run
+    replaced = "c7d0e1f2-a3b4-4c5d-8e6f-7a8b9c0d1e2f"
+
+    resp = post(
+        {"owned": True, "history": [("primera", "r1")], "next_turno": 2},
+        headers={"X-Client-Id": CLIENT},
+        reemplaza_consulta_id=replaced,
+    )
+    [(row, _, _)] = saved
+
+    assert resp.status_code == 200
+    assert str(post.seen[-1]) == replaced
+    assert (row["turno"], str(row["reemplaza_id"])) == (2, replaced)
+    assert calls == [[("primera", "r1")]]
+
+
+def test_editing_anything_but_the_last_turn_is_409(run):
+
+    post, saved, _ = run
+
+    resp = post(
+        {"owned": True, "history": [], "next_turno": None, "conflict": True},
+        headers={"X-Client-Id": CLIENT},
+        reemplaza_consulta_id="c7d0e1f2-a3b4-4c5d-8e6f-7a8b9c0d1e2f",
+    )
+
+    assert resp.status_code == 409
+    assert saved == []
+
+
+def test_editing_without_a_stored_session_is_409(run):
+
+    post, saved, _ = run
+
+    no_client = post(reemplaza_consulta_id="c7d0e1f2-a3b4-4c5d-8e6f-7a8b9c0d1e2f")
+    new_session = post(None, headers={"X-Client-Id": CLIENT}, reemplaza_consulta_id="c7d0e1f2-a3b4-4c5d-8e6f-7a8b9c0d1e2f")
+
+    assert (no_client.status_code, new_session.status_code) == (409, 409)
+    assert saved == []

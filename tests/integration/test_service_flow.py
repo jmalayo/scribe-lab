@@ -251,3 +251,38 @@ def test_sessions_can_be_listed_opened_renamed_and_deleted(service):
     assert client.post(
         "/v1/query", json={"question": "¿Sigue?", "session_id": first}, headers=owner
     ).status_code == 404
+
+
+def test_only_the_last_question_can_be_edited_and_the_old_one_disappears(service):
+
+    client, key, engine = service
+    owner = {"X-API-Key": key, "X-Client-Id": str(uuid.uuid4())}
+    session = str(uuid.uuid4())
+
+    def ask(question, **extra):
+        return client.post("/v1/query", json={"question": question, "session_id": session, **extra}, headers=owner)
+
+    first = ask("¿Qué separa HPSS?").json()["consulta_id"]
+    second = ask("¿Y Random Forest?").json()["consulta_id"]
+
+    assert ask("Editada", reemplaza_consulta_id=first).status_code == 409
+
+    edited = ask("¿Y qué descarga el motor?", reemplaza_consulta_id=second)
+
+    assert edited.status_code == 200
+    assert ask("Otra vez", reemplaza_consulta_id=second).status_code == 409
+
+    detail = client.get(f"/v1/sessions/{session}", headers=owner).json()
+    listed = client.get("/v1/sessions", headers=owner).json()
+
+    assert [(t["turno"], t["pregunta"]) for t in detail["turnos"]] == [(1, "¿Qué separa HPSS?"), (2, "¿Y qué descarga el motor?")]
+    assert listed[0]["turnos"] == 2
+
+    with engine.connect() as conn:
+        stored = conn.execute(
+            text("SELECT count(*), count(reemplaza_id) FROM consultas WHERE sesion_id = :s"), {"s": session}
+        ).one()
+
+    assert tuple(stored) == (3, 1)
+    assert ask("¿Y después?").status_code == 200
+    assert [t["turno"] for t in client.get(f"/v1/sessions/{session}", headers=owner).json()["turnos"]] == [1, 2, 3]

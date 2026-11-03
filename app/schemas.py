@@ -17,6 +17,7 @@ class QueryRequest(BaseModel):
     top_k: int | None = Field(default=None, ge=1, le=50)
     history: list[HistoryTurn] = Field(default_factory=list, max_length=20)
     session_id: UUID | None = None
+    reemplaza_consulta_id: UUID | None = None
 
 
 class RetrieveRequest(BaseModel):
