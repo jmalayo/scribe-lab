@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import time
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING, Literal, Protocol
@@ -131,6 +131,18 @@ def http_grounder(detector_url: str, nli_url: str, config: GroundingConfig) -> G
         return GroundingResult.model_validate(result)
 
     return ground
+
+
+StepCallback = Callable[[str, str, dict], None]
+
+
+class QueryCancelled(Exception):
+    pass
+
+
+def _no_step(step: str, status: str, data: dict) -> None:
+
+    return None
 
 
 def _get_time_ms(t0: float) -> float:
@@ -307,14 +319,19 @@ class Pipeline:
         question: str,
         history: Sequence[tuple[str, str]],
         top_k: int | None = None,
+        on_step: StepCallback = _no_step,
     ) -> tuple[RetrievalResult, str | None]:
 
         if not (self.config.memory.enabled and history):
+            on_step("busqueda", "en_curso", {})
             return self.retrieve(question, top_k), None
 
+        on_step("reescritura", "en_curso", {})
         t0 = time.perf_counter()
         rewritten = self.rewrite(question, history)
         rewrite_ms = _get_time_ms(t0)
+        on_step("reescritura", "hecho", {"ms": rewrite_ms, "pregunta": rewritten})
+        on_step("busqueda", "en_curso", {})
 
         if rewritten == question:
             retrieved = self.retrieve(question, top_k)
@@ -330,10 +347,12 @@ class Pipeline:
         question: str,
         top_k: int | None = None,
         history: Sequence[tuple[str, str]] = (),
+        on_step: StepCallback = _no_step,
+        cancelled: Callable[[], bool] = lambda: False,
     ) -> PipelineResult:
 
         with span("query", "CHAIN", input__value=question, scribe__history_turns=len(history)) as root:
-            result = self._run(question, top_k, history)
+            result = self._run(question, top_k, history, on_step, cancelled)
             set_attributes(
                 root,
                 output__value=result.answer,
@@ -348,20 +367,32 @@ class Pipeline:
         question: str,
         top_k: int | None,
         history: Sequence[tuple[str, str]],
+        on_step: StepCallback,
+        cancelled: Callable[[], bool],
     ) -> PipelineResult:
 
         t_total = time.perf_counter()
 
-        retrieved, rewritten = self.retrieve_with_history(question, history, top_k)
+        retrieved, rewritten = self.retrieve_with_history(question, history, top_k, on_step)
         question_to_answer = rewritten or question
         latencies = dict(retrieved.latencies_ms)
         chunks = retrieved.chunks
+        search_ms = round(sum(latencies.get(stage, 0.0) for stage in ("embedding", "retrieval")), 2)
+        on_step("busqueda", "hecho", {"ms": search_ms, "chunks": chunks, "score_key": self.score_key})
+
+        if self.config.reranker:
+            on_step("reranking", "hecho", {"ms": latencies.get("rerank")})
+        else:
+            on_step("reranking", "omitido", {})
 
         abstain = self.config.abstention.enabled and should_abstain(
             chunks=chunks, 
             min_score=self.config.abstention.min_score, 
             score_key=self.score_key
         )
+
+        if self.config.abstention.enabled:
+            on_step("abstencion", "hecho", {"abstiene": abstain})
 
         if abstain:
             latencies["total"] = _get_time_ms(t_total)
@@ -382,6 +413,14 @@ class Pipeline:
             question=question_to_answer,
         )
 
+        if cancelled():
+            raise QueryCancelled()
+
+        on_step(
+            "llm",
+            "en_curso",
+            {"fragmentos": len(chunks), "proveedor": self.llm.provider, "modelo": self.llm.model},
+        )
         t0 = time.perf_counter()
 
         with span(
@@ -400,10 +439,16 @@ class Pipeline:
             )
 
         latencies["llm"] = _get_time_ms(t0)
+        on_step(
+            "llm",
+            "hecho",
+            {"ms": latencies["llm"], "tokens_entrada": completion.tokens_in, "tokens_salida": completion.tokens_out},
+        )
 
         grounding = None
         
         if self.config.grounding.enabled:
+            on_step("verificacion", "en_curso", {})
             t0 = time.perf_counter()
 
             with span("grounding", "GUARDRAIL") as current:
@@ -415,6 +460,11 @@ class Pipeline:
                 )
 
             latencies["grounding"] = _get_time_ms(t0)
+            on_step(
+                "verificacion",
+                "hecho",
+                {"ms": latencies["grounding"], "sin_respaldo": len(grounding.unsupported_sentences)},
+            )
 
         latencies["total"] = _get_time_ms(t_total)
 
