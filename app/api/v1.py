@@ -50,6 +50,43 @@ def _citations(chunks: list[dict], score_key: str) -> list[Citation]:
     ]
 
 
+def log_query(result, pipeline, history_turns: int) -> None:
+
+    logger.info(
+        "query",
+        latencies_ms=result.latencies_ms,
+        tokens_in=result.tokens_in,
+        tokens_out=result.tokens_out,
+        history_turns=history_turns,
+        rewritten=result.rewritten_question is not None,
+        abstained=result.abstained,
+        chunk_ids=[c["chunk_id"] for c in result.chunks],
+        provider=result.provider,
+        model=result.model,
+        pipeline_version=pipeline.config.pipeline_version,
+        prompt_version=pipeline.config.prompt_version,
+    )
+
+
+def build_response(record: dict, result, pipeline) -> QueryResponse:
+
+    return QueryResponse(
+        consulta_id=record["row"]["id"],
+        answer=result.answer,
+        abstained=result.abstained,
+        citations=_citations(result.chunks, pipeline.score_key),
+        grounding=result.grounding,
+        latency_ms=result.latencies_ms["total"],
+        latencies_ms=result.latencies_ms,
+        usage=Usage(tokens_in=result.tokens_in, tokens_out=result.tokens_out),
+        provider=result.provider,
+        model=result.model,
+        pipeline_version=pipeline.config.pipeline_version,
+        prompt_version=pipeline.config.prompt_version,
+        rewritten_question=result.rewritten_question,
+    )
+
+
 @router.post("/v1/query", response_model=QueryResponse, dependencies=[Depends(require_api_key)])
 def query(
     req: QueryRequest,
@@ -75,36 +112,9 @@ def query(
     else:
         background.add_task(query_log.save, engine, record)
 
-    logger.info(
-        "query",
-        latencies_ms=result.latencies_ms,
-        tokens_in=result.tokens_in,
-        tokens_out=result.tokens_out,
-        history_turns=len(context["history"]),
-        rewritten=result.rewritten_question is not None,
-        abstained=result.abstained,
-        chunk_ids=[c["chunk_id"] for c in result.chunks],
-        provider=result.provider,
-        model=result.model,
-        pipeline_version=pipeline.config.pipeline_version,
-        prompt_version=pipeline.config.prompt_version,
-    )
+    log_query(result, pipeline, len(context["history"]))
 
-    return QueryResponse(
-        consulta_id=record["row"]["id"],
-        answer=result.answer,
-        abstained=result.abstained,
-        citations=_citations(result.chunks, pipeline.score_key),
-        grounding=result.grounding,
-        latency_ms=result.latencies_ms["total"],
-        latencies_ms=result.latencies_ms,
-        usage=Usage(tokens_in=result.tokens_in, tokens_out=result.tokens_out),
-        provider=result.provider,
-        model=result.model,
-        pipeline_version=pipeline.config.pipeline_version,
-        prompt_version=pipeline.config.prompt_version,
-        rewritten_question=result.rewritten_question,
-    )
+    return build_response(record, result, pipeline)
 
 
 @router.post("/v1/feedback", status_code=204, dependencies=[Depends(require_api_key)])

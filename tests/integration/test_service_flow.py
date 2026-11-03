@@ -286,3 +286,24 @@ def test_only_the_last_question_can_be_edited_and_the_old_one_disappears(service
     assert tuple(stored) == (3, 1)
     assert ask("¿Y después?").status_code == 200
     assert [t["turno"] for t in client.get(f"/v1/sessions/{session}", headers=owner).json()["turnos"]] == [1, 2, 3]
+
+
+def test_query_events_stream_the_steps_and_store_the_turn(service):
+
+    import json
+
+    client, key, _ = service
+    owner = {"X-API-Key": key, "X-Client-Id": str(uuid.uuid4())}
+    session = str(uuid.uuid4())
+
+    resp = client.post("/v1/query/events", json={"question": "¿Qué separa HPSS?", "session_id": session}, headers=owner)
+    received = [
+        (block.split("\n")[0].removeprefix("event: "), json.loads(block.split("\n")[1].removeprefix("data: ")))
+        for block in resp.text.strip().split("\n\n")
+    ]
+    search = next(d for e, d in received if e == "paso" and d["paso"] == "busqueda" and d["estado"] == "hecho")
+
+    assert received[-1][0] == "resultado"
+    assert search["detalle"]["top"][0]["nombre"] == "genesis.md"
+    assert ("paso", {"paso": "guardado", "estado": "hecho", "ms": None, "detalle": {}}) in received
+    assert client.get(f"/v1/sessions/{session}", headers=owner).json()["turnos"][0]["pregunta"] == "¿Qué separa HPSS?"

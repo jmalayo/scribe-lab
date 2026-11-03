@@ -10,7 +10,7 @@ from qdrant_client.http.exceptions import ResponseHandlingException
 from starlette.background import BackgroundTask
 
 from app import query_log
-from app.api import sessions
+from app.api import events, sessions
 from app.api.v1 import router
 from app.deps import lifespan
 from app.log import configure_logging
@@ -25,6 +25,7 @@ logger = structlog.get_logger("app")
 app = FastAPI(title="scribe-lab API", version="0.1.0", lifespan=lifespan)
 app.include_router(router)
 app.include_router(sessions.router)
+app.include_router(events.router)
 
 
 def configure_cors(target: FastAPI, origins: list[str]) -> None:

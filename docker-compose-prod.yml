@@ -167,6 +167,7 @@ services:
       <<: *app-env
       QUERY_LOG_ENABLED: "true"
       HISTORY_ENABLED: "true"
+      CORS_ORIGINS: '["http://localhost:5173", "http://127.0.0.1:5173"]'
       REQUIRE_API_KEY: "true"
       OTEL_EXPORTER_OTLP_ENDPOINT: http://phoenix:6006
     volumes:

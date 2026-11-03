@@ -95,12 +95,15 @@ def finish_failure(record: dict, status: int, exc: Exception) -> None:
     )
 
 
-def save(engine, record: dict) -> None:
+def save(engine, record: dict) -> bool:
 
     if engine is None:
-        return
+        return False
 
     try:
         insert_query(engine, record["row"], record["chunks"], record.get("session"))
     except Exception as exc:
         logger.warning("query_log_failed", error=type(exc).__name__)
+        return False
+
+    return True
