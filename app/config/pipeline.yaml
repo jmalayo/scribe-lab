@@ -27,4 +27,5 @@ memory:
   rrf_k: 60
 router:
   enabled: true
+  model_path: app/config/router.npz
   active_routes: []

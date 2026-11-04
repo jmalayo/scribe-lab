@@ -113,3 +113,12 @@ def test_without_classifier_everything_goes_to_the_corpus():
     decision = Router(None).by_vector([0.1, 0.2, 0.3])
 
     assert (decision.route, decision.confidence, decision.source) == (CORPUS, None, "sin_clasificador")
+
+
+def test_the_shipped_model_matches_the_embedder_and_known_routes():
+
+    classifier = RouteClassifier.load(REPO_ROOT / "app/config/router.npz")
+
+    assert classifier.embedding_model == "paraphrase-multilingual-MiniLM-L12-v2"
+    assert classifier.coef.shape == (9, 384)
+    assert 0.0 <= classifier.min_confidence <= 1.0
