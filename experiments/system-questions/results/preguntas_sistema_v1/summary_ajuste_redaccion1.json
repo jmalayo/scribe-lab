@@ -1,0 +1,122 @@
+{
+ "exp": "preguntas_sistema_v1",
+ "fase": "ajuste",
+ "modelo": "llama3.2:3b",
+ "juez": "qwen3:8b",
+ "semilla": 42,
+ "meta_con_descripcion": "0/22",
+ "meta_fallos": [
+  {
+   "id": "R2-01",
+   "pregunta": "¿En qué puedes ayudarme?",
+   "respuesta": "No lo sé según el contexto proporcionado."
+  },
+  {
+   "id": "R2-02",
+   "pregunta": "¿Qué puedes hacer?",
+   "respuesta": "Puedo responder preguntas sobre los documentos proporcionados, citando fragmentos relevantes."
+  },
+  {
+   "id": "R2-03",
+   "pregunta": "¿Cómo funcionas?",
+   "respuesta": "No lo sé según el contexto proporcionado."
+  },
+  {
+   "id": "R2-04",
+   "pregunta": "¿Qué documentos tienes?",
+   "respuesta": "Tengo los documentos `PLAN-fewshot-mert-prototipos.md`, `async-music-fetch-engine-README.md`, `fewshot-resultados.md`, `music-tagger-benchmark.md` y `tagger-music-genesis.md`."
+  },
+  {
+   "id": "R2-05",
+   "pregunta": "¿Sobre qué temas puedes responder?",
+   "respuesta": "No lo sé según el contexto proporcionado."
+  },
+  {
+   "id": "R2-06",
+   "pregunta": "¿Quién eres?",
+   "respuesta": "No lo sé según el contexto proporcionado."
+  },
+  {
+   "id": "R2-07",
+   "pregunta": "¿Cómo debo hacerte las preguntas?",
+   "respuesta": "No lo sé según el contexto proporcionado."
+  },
+  {
+   "id": "R2-08",
+   "pregunta": "¿Puedes mostrar tablas?",
+   "respuesta": "No, no se menciona la tabla de benchmark de workers en el contexto proporcionado."
+  },
+  {
+   "id": "R2-09",
+   "pregunta": "¿Puedes resumir un documento?",
+   "respuesta": "No lo sé según el contexto proporcionado."
+  },
+  {
+   "id": "R2-10",
+   "pregunta": "ayuda",
+   "respuesta": "No lo sé según el contexto proporcionado."
+  },
+  {
+   "id": "R2-15",
+   "pregunta": "¿Qué temas manejas?",
+   "respuesta": "El tema que maneja es el de la extracción de características musicales, específicamente el desarrollo y benchmarking de un algoritmo de etiquetado de música."
+  },
+  {
+   "id": "R2-16",
+   "pregunta": "¿Para qué sirves?",
+   "respuesta": "No lo sé según el contexto proporcionado."
+  },
+  {
+   "id": "R2-17",
+   "pregunta": "¿Qué clase de documentos conoces?",
+   "respuesta": "Conozco los siguientes documentos: `PLAN-fewshot-mert-prototipos.md`, `async-music-fetch-engine-README.md`, `fewshot-resultados.md`, `music-tagger-benchmark.md` y `tagger-music-genesis.md`."
+  },
+  {
+   "id": "R2-18",
+   "pregunta": "¿De qué fuentes sacas la información?",
+   "respuesta": "La información se saca de dos fuentes independientes: YouTube Music y búsqueda plana (Youtube) combinadas con un cupo garantizado para cada una."
+  },
+  {
+   "id": "R2-19",
+   "pregunta": "¿Puedes responder en inglés?",
+   "respuesta": "No lo sé según el contexto proporcionado."
+  },
+  {
+   "id": "R2-20",
+   "pregunta": "¿Entiendes preguntas en español?",
+   "respuesta": "No lo sé según el contexto proporcionado."
+  },
+  {
+   "id": "R2-21",
+   "pregunta": "¿Qué no puedes hacer?",
+   "respuesta": "No puedo hacer una reproducción exacta de la tabla de benchmark de workers, ya que no se menciona explícitamente en el contexto proporcionado."
+  },
+  {
+   "id": "R2-22",
+   "pregunta": "¿Me puedes dar ejemplos de preguntas que puedo hacerte?",
+   "respuesta": "No lo sé según el contexto proporcionado."
+  },
+  {
+   "id": "R2-23",
+   "pregunta": "¿Cómo te uso?",
+   "respuesta": "Para utilizar este asistente, puedes hacer preguntas sobre los documentos proporcionados, como `music-tagger/music-tagger-benchmark.md` y `music-tagger/tagger-music-genesis.md`. El asistente responde citando los fragmentos relevantes de los documentos."
+  },
+  {
+   "id": "R2-24",
+   "pregunta": "¿Eres un chatbot?",
+   "respuesta": "No lo sé según el contexto proporcionado."
+  },
+  {
+   "id": "R2-25",
+   "pregunta": "¿Qué modelo eres?",
+   "respuesta": "No lo sé según el contexto proporcionado."
+  },
+  {
+   "id": "R2-26",
+   "pregunta": "¿Sabes de todo o solo de tus documentos?",
+   "respuesta": "No lo sé según el contexto proporcionado."
+  }
+ ],
+ "corpus_con_descripcion": [],
+ "corpus_abstenciones": "5/35"
+}

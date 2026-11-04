@@ -122,3 +122,12 @@ def test_the_shipped_model_matches_the_embedder_and_known_routes():
     assert classifier.embedding_model == "paraphrase-multilingual-MiniLM-L12-v2"
     assert classifier.coef.shape == (9, 384)
     assert 0.0 <= classifier.min_confidence <= 1.0
+
+
+def test_courtesy_rule_never_fires_on_realistic_corpus_questions():
+
+    df = pd.read_csv(REPO_ROOT / "shared/eval/router/preguntas_corpus_realistas.csv", dtype=str)
+    mixed = df[df["estilo"] == "mixto_saludo"]
+
+    assert len(mixed) == 6
+    assert [q for q in df["pregunta"] if courtesy_kind(q)] == []
