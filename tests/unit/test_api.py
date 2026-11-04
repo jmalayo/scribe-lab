@@ -364,3 +364,36 @@ def test_feedback_without_a_database_is_503(client_for, monkeypatch):
     )
 
     assert resp.status_code == 503
+
+
+def test_the_route_is_recorded_and_returned(client_for, saved_queries):
+
+    from shared.router import Router
+    from tests.unit.test_pipeline import make_config
+
+    pipeline = make_pipeline(config=make_config(router={"enabled": True}), router=Router(None))
+    content = client_for(pipeline).post("/v1/query", json={"question": "¿qué pasó?"}).json()
+    greeting = client_for(pipeline).post("/v1/query", json={"question": "hola"}).json()
+    [(_, content_row, content_chunks), (_, greeting_row, greeting_chunks)] = saved_queries
+
+    assert (content["route"], content_row["ruta"], content_row["ruta_origen"]) == ("corpus", "corpus", "sin_clasificador")
+    assert len(content_chunks) == 3
+    assert (greeting["route"], greeting["route_confidence"], greeting["citations"]) == ("saludo_cortesia", 1.0, [])
+    assert (greeting_row["ruta"], greeting_row["ruta_predicha"], greeting_row["ruta_confianza"]) == ("saludo_cortesia", "saludo_cortesia", 1.0)
+    assert greeting_row["respuesta"].startswith("¡Hola!") and greeting_chunks == []
+
+
+def test_a_router_trained_with_another_embedder_is_rejected(tmp_path):
+
+    from app.deps import build_router
+    from shared.pipeline import RouterConfig
+    from tests.unit.test_router import make_classifier
+
+    path = tmp_path / "router.npz"
+    make_classifier().save(path)
+
+    with pytest.raises(ValueError, match="modelo-test"):
+        build_router(RouterConfig(enabled=True, model_path=str(path)))
+
+    assert build_router(RouterConfig(enabled=False, model_path=str(path))) is None
+    assert build_router(RouterConfig(enabled=True)).classifier is None

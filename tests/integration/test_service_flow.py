@@ -309,3 +309,35 @@ def test_query_events_stream_the_steps_and_store_the_turn(service):
     assert search["detalle"]["top"][0]["nombre"] == "genesis.md"
     assert ("paso", {"paso": "guardado", "estado": "hecho", "ms": None, "detalle": {}}) in received
     assert client.get(f"/v1/sessions/{session}", headers=owner).json()["turnos"][0]["pregunta"] == "¿Qué separa HPSS?"
+
+
+def test_each_turn_stores_and_returns_its_route(service, indexed, monkeypatch):
+
+    from shared.router import Router
+
+    client, key, engine = service
+    pipeline, _ = indexed
+    monkeypatch.setattr(pipeline, "router", Router(None))
+    owner = {"X-API-Key": key, "X-Client-Id": str(uuid.uuid4())}
+    session = str(uuid.uuid4())
+
+    greeting = client.post("/v1/query", json={"question": "hola", "session_id": session}, headers=owner).json()
+    client.post("/v1/query", json={"question": "¿Qué separa HPSS?", "session_id": session}, headers=owner)
+    detail = client.get(f"/v1/sessions/{session}", headers=owner).json()
+
+    assert greeting["route"] == "saludo_cortesia"
+    assert "`benchmark.md`" in greeting["answer"]
+    assert [(t["ruta"], t["ruta_confianza"], len(t["citas"])) for t in detail["turnos"]] == [
+        ("saludo_cortesia", 1.0, 0),
+        ("corpus", None, 2),
+    ]
+
+    with engine.connect() as conn:
+        stored = conn.execute(
+            text("SELECT ruta, ruta_predicha, ruta_origen FROM consultas WHERE sesion_id = :s ORDER BY turno"), {"s": session}
+        ).all()
+
+    assert [tuple(r) for r in stored] == [
+        ("saludo_cortesia", "saludo_cortesia", "regla"),
+        ("corpus", "corpus", "sin_clasificador"),
+    ]

@@ -59,6 +59,9 @@ def log_query(result, pipeline, history_turns: int) -> None:
         tokens_out=result.tokens_out,
         history_turns=history_turns,
         rewritten=result.rewritten_question is not None,
+        route=result.route,
+        route_predicted=result.route_predicted,
+        route_confidence=result.route_confidence,
         abstained=result.abstained,
         chunk_ids=[c["chunk_id"] for c in result.chunks],
         provider=result.provider,
@@ -84,6 +87,8 @@ def build_response(record: dict, result, pipeline) -> QueryResponse:
         pipeline_version=pipeline.config.pipeline_version,
         prompt_version=pipeline.config.prompt_version,
         rewritten_question=result.rewritten_question,
+        route=result.route,
+        route_confidence=result.route_confidence,
     )
 
 

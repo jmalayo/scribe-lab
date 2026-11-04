@@ -53,6 +53,8 @@ class QueryResponse(BaseModel):
     pipeline_version: str
     prompt_version: str
     rewritten_question: str | None = None
+    route: str | None = None
+    route_confidence: float | None = None
 
 
 class RetrieveResponse(BaseModel):
@@ -99,6 +101,8 @@ class SessionTurn(BaseModel):
     modelo: str | None = None
     pipeline_version: str | None = None
     prompt_version: str | None = None
+    ruta: str | None = None
+    ruta_confianza: float | None = None
     latencias_ms: dict[str, float] = {}
 
 

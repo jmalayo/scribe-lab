@@ -57,6 +57,10 @@ def finish_success(record: dict, result: PipelineResult, score_key: str) -> None
             "tokens_salida": result.tokens_out,
             "proveedor": result.provider,
             "modelo": result.model,
+            "ruta": result.route,
+            "ruta_predicha": result.route_predicted,
+            "ruta_confianza": result.route_confidence,
+            "ruta_origen": result.route_source,
             **{
                 column: result.latencies_ms.get(stage)
                     for stage, column in STAGE_COLUMNS.items()

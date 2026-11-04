@@ -25,6 +25,13 @@ from shared.retrieval import (
     fetch_all_chunks,
     reciprocal_rank_fusion,
 )
+from shared.router import (
+    FIXED_ROUTES,
+    RouteDecision,
+    Router,
+    courtesy_kind,
+    fixed_answer,
+)
 from shared.tracing import document_attributes, set_attributes, span
 
 if TYPE_CHECKING:
@@ -53,6 +60,11 @@ class MemoryConfig(BaseModel):
     prompt_version: str = "v2"
     rrf_k: int = 60
 
+class RouterConfig(BaseModel):
+    enabled: bool = False
+    model_path: str | None = None
+    active_routes: list[str] = []
+
 class PipelineConfig(BaseModel):
     pipeline_version: str
     collection: str
@@ -68,6 +80,7 @@ class PipelineConfig(BaseModel):
     abstention: AbstentionConfig = AbstentionConfig()
     grounding: GroundingConfig = GroundingConfig()
     memory: MemoryConfig = MemoryConfig()
+    router: RouterConfig = RouterConfig()
 
     @classmethod
     def from_yaml(cls, path: str | Path) -> PipelineConfig:
@@ -90,6 +103,10 @@ class PipelineResult:
     provider: str | None = None
     model: str | None = None
     rewritten_question: str | None = None
+    route: str | None = None
+    route_predicted: str | None = None
+    route_confidence: float | None = None
+    route_source: str | None = None
 
 @dataclass
 class RetrievalResult:
@@ -145,6 +162,16 @@ def _no_step(step: str, status: str, data: dict) -> None:
     return None
 
 
+def _add_latencies(first: dict[str, float], second: dict[str, float]) -> dict[str, float]:
+
+    latencies = dict(first)
+
+    for stage, ms in second.items():
+        latencies[stage] = round(latencies.get(stage, 0.0) + ms, 2)
+
+    return latencies
+
+
 def _get_time_ms(t0: float) -> float:
 
     return round((time.perf_counter() - t0) * 1000, 2)
@@ -159,6 +186,7 @@ class Pipeline:
         llm: LLMClient,
         grounder: Grounder | None = None,
         rewriter: LLMClient | None = None,
+        router: Router | None = None,
     ):
         if config.prompt_version not in ANSWER_PROMPTS:
             raise ValueError(f"prompt_version desconocida: {config.prompt_version}")
@@ -172,6 +200,9 @@ class Pipeline:
         if config.memory.enabled and rewriter is None:
             raise ValueError("memory.enabled requiere un rewriter")
 
+        if config.router.enabled and router is None:
+            raise ValueError("router.enabled requiere un router")
+
         if config.memory.prompt_version not in REWRITE_PROMPTS:
             raise ValueError(f"memory.prompt_version desconocida: {config.memory.prompt_version}")
 
@@ -181,7 +212,9 @@ class Pipeline:
         self.llm = llm
         self.grounder = grounder
         self.rewriter = rewriter
+        self.router = router if config.router.enabled else None
         self._bm25: BM25Index | None = None
+        self._documents: list[str] | None = None
 
     @property
     def score_key(self) -> str:
@@ -198,7 +231,20 @@ class Pipeline:
 
         return self._bm25
 
-    def retrieve(self, question: str, top_k: int | None = None) -> RetrievalResult:
+    def documents(self) -> list[str]:
+
+        if self._documents is None:
+            names = {c["doc_id"].rsplit("/", 1)[-1] for c in fetch_all_chunks(self.client, self.config.collection)}
+            self._documents = sorted(names)
+
+        return self._documents
+
+    def embed(self, question: str) -> list[float]:
+
+        with span("embedding", "EMBEDDING"):
+            return self.embedder.encode(question, normalize_embeddings=True).tolist()
+
+    def retrieve(self, question: str, top_k: int | None = None, vector: list[float] | None = None) -> RetrievalResult:
 
         k = top_k or self.config.top_k
         pool = self.config.pool_size if self.config.reranker else k
@@ -209,12 +255,10 @@ class Pipeline:
 
             if self.config.method in ("dense", "hybrid_rrf"):
 
-                t0 = time.perf_counter()
-
-                with span("embedding", "EMBEDDING"):
-                    vector = self.embedder.encode(question, normalize_embeddings=True).tolist()
-
-                latencies["embedding"] = _get_time_ms(t0)
+                if vector is None:
+                    t0 = time.perf_counter()
+                    vector = self.embed(question)
+                    latencies["embedding"] = _get_time_ms(t0)
 
                 t0 = time.perf_counter()
 
@@ -296,15 +340,18 @@ class Pipeline:
 
         return rewritten
 
-    def retrieve_fused(self, question: str, rewritten: str, top_k: int | None = None) -> RetrievalResult:
+    def retrieve_fused(
+        self,
+        question: str,
+        rewritten: str,
+        top_k: int | None = None,
+        vector: list[float] | None = None,
+    ) -> RetrievalResult:
 
-        literal = self.retrieve(question, top_k)
+        literal = self.retrieve(question, top_k, vector)
         second = self.retrieve(rewritten, top_k)
 
-        latencies = dict(literal.latencies_ms)
-
-        for stage, ms in second.latencies_ms.items():
-            latencies[stage] = round(latencies.get(stage, 0.0) + ms, 2)
+        latencies = _add_latencies(literal.latencies_ms, second.latencies_ms)
 
         chunks = reciprocal_rank_fusion(
             rankings=[literal.chunks, second.chunks],
@@ -320,11 +367,12 @@ class Pipeline:
         history: Sequence[tuple[str, str]],
         top_k: int | None = None,
         on_step: StepCallback = _no_step,
+        vector: list[float] | None = None,
     ) -> tuple[RetrievalResult, str | None]:
 
         if not (self.config.memory.enabled and history):
             on_step("busqueda", "en_curso", {})
-            return self.retrieve(question, top_k), None
+            return self.retrieve(question, top_k, vector), None
 
         on_step("reescritura", "en_curso", {})
         t0 = time.perf_counter()
@@ -334,9 +382,9 @@ class Pipeline:
         on_step("busqueda", "en_curso", {})
 
         if rewritten == question:
-            retrieved = self.retrieve(question, top_k)
+            retrieved = self.retrieve(question, top_k, vector)
         else:
-            retrieved = self.retrieve_fused(question, rewritten, top_k)
+            retrieved = self.retrieve_fused(question, rewritten, top_k, vector)
 
         latencies = {"rewrite": rewrite_ms, **retrieved.latencies_ms}
 
@@ -358,9 +406,66 @@ class Pipeline:
                 output__value=result.answer,
                 scribe__abstained=result.abstained,
                 scribe__rewritten_question=result.rewritten_question,
+                scribe__route=result.route,
+                scribe__route_predicted=result.route_predicted,
             )
 
         return result
+
+    def route(self, question: str, on_step: StepCallback) -> tuple[RouteDecision, list[float] | None, dict[str, float]]:
+
+        latencies: dict[str, float] = {}
+        vector = None
+        t0 = time.perf_counter()
+
+        with span("router", "CHAIN", input__value=question) as current:
+            decision = self.router.by_rule(question)
+
+            if decision is None:
+                t_embed = time.perf_counter()
+                vector = self.embed(question)
+                latencies["embedding"] = _get_time_ms(t_embed)
+                decision = self.router.by_vector(vector)
+
+            set_attributes(
+                current,
+                scribe__route=decision.route,
+                scribe__route_predicted=decision.predicted,
+                scribe__route_confidence=decision.confidence,
+                scribe__route_source=decision.source,
+            )
+
+        latencies["router"] = _get_time_ms(t0)
+        on_step(
+            "enrutador",
+            "hecho",
+            {
+                "ms": latencies["router"],
+                "ruta": decision.route,
+                "ruta_predicha": decision.predicted,
+                "confianza": decision.confidence,
+                "origen": decision.source,
+            },
+        )
+
+        return decision, vector, latencies
+
+    def fixed_result(self, question: str, decision: RouteDecision, latencies: dict[str, float], t_total: float) -> PipelineResult:
+
+        answer = fixed_answer(decision.route, self.documents(), courtesy_kind(question))
+        latencies["total"] = _get_time_ms(t_total)
+
+        return PipelineResult(
+            answer=answer,
+            chunks=[],
+            abstained=False,
+            grounding=None,
+            latencies_ms=latencies,
+            route=decision.route,
+            route_predicted=decision.predicted,
+            route_confidence=decision.confidence,
+            route_source=decision.source,
+        )
 
     def _run(
         self,
@@ -372,10 +477,25 @@ class Pipeline:
     ) -> PipelineResult:
 
         t_total = time.perf_counter()
+        decision = None
+        vector = None
+        latencies: dict[str, float] = {}
 
-        retrieved, rewritten = self.retrieve_with_history(question, history, top_k, on_step)
+        if self.router is not None:
+            decision, vector, latencies = self.route(question, on_step)
+
+            if decision.route in FIXED_ROUTES:
+                return self.fixed_result(question, decision, latencies, t_total)
+
+        retrieved, rewritten = self.retrieve_with_history(question, history, top_k, on_step, vector)
         question_to_answer = rewritten or question
-        latencies = dict(retrieved.latencies_ms)
+        latencies = _add_latencies(latencies, retrieved.latencies_ms)
+        route_fields = {
+            "route": decision.route if decision else None,
+            "route_predicted": decision.predicted if decision else None,
+            "route_confidence": decision.confidence if decision else None,
+            "route_source": decision.source if decision else None,
+        }
         chunks = retrieved.chunks
         search_ms = round(sum(latencies.get(stage, 0.0) for stage in ("embedding", "retrieval")), 2)
         on_step("busqueda", "hecho", {"ms": search_ms, "chunks": chunks, "score_key": self.score_key})
@@ -406,6 +526,7 @@ class Pipeline:
                 provider=self.llm.provider,
                 model=self.llm.model,
                 rewritten_question=rewritten,
+                **route_fields,
             )
 
         prompt = ANSWER_PROMPTS[self.config.prompt_version].format(
@@ -479,4 +600,5 @@ class Pipeline:
             provider=self.llm.provider,
             model=self.llm.model,
             rewritten_question=rewritten,
+            **route_fields,
         )

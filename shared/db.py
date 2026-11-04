@@ -252,6 +252,10 @@ consultas = Table(
     Column("pipeline_version", Text, nullable=False),
     Column("prompt_version", Text, nullable=False),
     Column("reemplaza_id", Uuid),
+    Column("ruta", Text),
+    Column("ruta_predicha", Text),
+    Column("ruta_confianza", Float),
+    Column("ruta_origen", Text),
     CheckConstraint("turno >= 1", name="consultas_turno"),
 )
 
@@ -564,6 +568,8 @@ def get_session(engine: Engine, sesion_id: uuid.UUID, cliente_id: uuid.UUID, api
                 consultas.c.modelo,
                 consultas.c.pipeline_version,
                 consultas.c.prompt_version,
+                consultas.c.ruta,
+                consultas.c.ruta_confianza,
                 *[consultas.c[column] for column in LATENCY_COLUMNS.values()],
             )
                 .where(consultas.c.sesion_id == sesion_id, consultas.c.estado == 200, _live())
@@ -607,6 +613,8 @@ def get_session(engine: Engine, sesion_id: uuid.UUID, cliente_id: uuid.UUID, api
                 "modelo": t.modelo,
                 "pipeline_version": t.pipeline_version,
                 "prompt_version": t.prompt_version,
+                "ruta": t.ruta,
+                "ruta_confianza": t.ruta_confianza,
                 "latencias_ms": {
                     stage: getattr(t, column)
                         for stage, column in LATENCY_COLUMNS.items()

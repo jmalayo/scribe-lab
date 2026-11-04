@@ -19,6 +19,7 @@ source_modules =
     shared.retrieval
     shared.ingest
     shared.prompts
+    shared.router
 forbidden_modules =
     shared.tracking
     shared.eval.metrics
@@ -26,6 +27,7 @@ forbidden_modules =
     shared.eval.data
     mlflow
     pandas
+    sklearn
 
 [importlinter:contract:clientes-por-protocolo]
 name = Agente y servidor MCP solo usan la API por protocolo

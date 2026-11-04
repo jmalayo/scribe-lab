@@ -25,3 +25,6 @@ memory:
   max_tokens: 120
   prompt_version: v2
   rrf_k: 60
+router:
+  enabled: true
+  active_routes: []

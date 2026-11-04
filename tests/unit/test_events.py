@@ -176,3 +176,19 @@ def test_top_documents_are_ranked_by_their_best_fragment():
     ranked = events.top_documents(chunks, "s")
 
     assert [(d["nombre"], d["fragmentos"], d["mejor_score"]) for d in ranked] == [("x.md", 2, 0.9), ("y.md", 1, 0.5), ("z.md", 1, 0.1)]
+
+
+def test_a_greeting_streams_the_router_step_and_the_fixed_answer(post, saved):
+
+    from shared.router import Router
+    from tests.unit.test_pipeline import make_config
+
+    resp = post(make_pipeline(config=make_config(router={"enabled": True}), router=Router(None)), question="buenas")
+    received = parse(resp.text)
+    steps = [(d["paso"], d["estado"]) for e, d in received if e == "paso"]
+    router_step = next(d for e, d in received if e == "paso" and d["paso"] == "enrutador")
+
+    assert steps == [("lectura", "hecho"), ("enrutador", "hecho"), ("guardado", "en_curso"), ("guardado", "hecho")]
+    assert router_step["detalle"] == {"ruta": "saludo_cortesia", "ruta_predicha": "saludo_cortesia", "confianza": 1.0, "origen": "regla"}
+    assert received[-1][1]["route"] == "saludo_cortesia"
+    assert saved[0]["ruta"] == "saludo_cortesia"

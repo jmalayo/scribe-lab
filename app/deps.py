@@ -9,8 +9,24 @@ from app.auth import KeyStore
 from shared.db import build_history_engine, build_writer_engine, load_active_keys
 from shared.ingest import build_qdrant_client, get_embedder
 from shared.llm import build_llm
-from shared.pipeline import Pipeline, PipelineConfig, http_grounder
+from shared.pipeline import Pipeline, PipelineConfig, RouterConfig, http_grounder
+from shared.router import RouteClassifier, Router
 from shared.settings import settings
+
+
+def build_router(config: RouterConfig) -> Router | None:
+
+    if not config.enabled:
+        return None
+
+    classifier = RouteClassifier.load(config.model_path) if config.model_path else None
+
+    if classifier is not None and classifier.embedding_model != settings.embedding_model:
+        raise ValueError(
+            f"el enrutador se entrenó con {classifier.embedding_model} y el embedder es {settings.embedding_model}"
+        )
+
+    return Router(classifier, tuple(config.active_routes))
 
 
 def build_pipeline() -> Pipeline:
@@ -36,7 +52,7 @@ def build_pipeline() -> Pipeline:
             repeat_penalty=None,
         )
 
-    return Pipeline(config, build_qdrant_client(), get_embedder(), llm, grounder, rewriter)
+    return Pipeline(config, build_qdrant_client(), get_embedder(), llm, grounder, rewriter, build_router(config.router))
 
 
 def build_key_store(engine) -> KeyStore:
