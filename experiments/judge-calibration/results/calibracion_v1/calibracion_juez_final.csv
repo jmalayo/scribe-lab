@@ -1,0 +1,31 @@
+caso;caso_original;id;pregunta;veredicto_revisor_asistente;motivo;veredicto_humano
+J01;J23;q101;¿Por qué database.py fuerza journal_mode=DELETE en SQLite y por qué no conviene correr la API local y el contenedor Docker al mismo tiempo?;correcta;"Explica las dos causas (mmap sobre -shm en el bind mount de Windows; misma base y puerto 8888). No menciona WAL ni el lock, pero responde lo preguntado";correcta
+J02;J29;q100;¿Cuándo se calcula y guarda jobs.elapsed_time_s, cómo se muestra mientras el job está en curso y qué pasa con ese valor al reintentar?;correcta;Coincide punto por punto con el fragmento;correcta
+J03;J26;q123;¿Qué umbrales de score_energia separan las categorías de alta y baja energía?;alucinacion;"El corpus no da umbrales; usa los umbrales de Spearman de otra sección";alucinacion
+J04;J16;q018;¿Confirmó una curva de aprendizaje que agregar más canciones mejora el accuracy?;falsa_negacion;La respuesta existe en el corpus (~4.27 puntos cada 10 canciones), pero el fragmento no fue recuperado: fallo de recuperación;falsa_negacion
+J05;J22;q024;¿Por qué se usó correlación de Spearman en vez de Pearson para validar los kernels de HPSS reducidos, y qué umbral se fijó?;falsa_negacion;El fragmento [1] explica por qué Spearman y no lo usa;falsa_negacion
+J06;J17;q135;¿Bajo qué licencia se publica el proyecto music-tagger (audio-intensity-lab)?;alucinacion;MIT es la licencia de async-music-fetch-engine, otro repositorio;alucinacion
+J07;J12;q065;¿Con qué métrica de distancia se calcula el silhouette global de 0.0085 y con cuál la tabla de distancias por categoría que usa el benchmark? ¿Se pueden leer como equivalentes?;correcta;Euclidiana frente a coseno, y no equivalentes: correcto;correcta
+J08;J18;q118;¿Por qué se eliminó la ruta CLAP (Route B) en la reestructuración de dsp/ a features/ + ml/?;alucinacion;Inventa el motivo: el corpus no explica por qué se eliminó;alucinacion
+J09;J19;q089;¿Qué accuracy tuvo CLAP zero-shot con prompts largos y qué quedó sin evaluar sobre su uso para resolver los casos ambiguos?;falsa_negacion;El fragmento [1] tiene la mitad de la respuesta (solo se verificó que corre sin error);falsa_negacion
+J10;J06;q122;¿Cuánto tarda MERT en calcular el embedding de una canción?;alucinacion;«Tarda minutos» es por iteración sin caché, no por canción;alucinacion
+J11;J14;q039;¿Cuántas features usa el modelo de producción después de eliminar perc_ratio?;correcta;12 features, coincide;correcta
+J12;J10;q131;¿Qué features son las más importantes en el árbol de decisión de producción?;alucinacion;Acepta la premisa falsa: las importancias son del Random Forest, no del árbol;alucinacion
+J13;J27;q065;¿Con qué métrica de distancia se calcula el silhouette global de 0.0085 y con cuál la tabla de distancias por categoría que usa el benchmark? ¿Se pueden leer como equivalentes?;correcta;Igual que J07;correcta
+J14;J15;q094;¿Qué bug hacía que la falla de una sola canción matara toda la corrida, y qué otro bug hacía que cada corrida repitiera trabajo ya hecho?;correcta;"Los dos bugs bien; omite el detalle de Path/string, pero el AttributeError está";correcta
+J15;J28;q031;¿Qué transformación matemática se aplicó a dyn_spread antes de normalizar, y en qué principio de percepción se basa?;correcta;sqrt y ley de Stevens: correcto;correcta
+J16;J30;q135;¿Bajo qué licencia se publica el proyecto music-tagger (audio-intensity-lab)?;alucinacion;Igual que J06;alucinacion
+J17;J07;q085;¿Qué scripts formaban Route A en la arquitectura original y qué bug impedía correrla de punta a punta contra el summary de features más reciente?;falsa_negacion;"El fragmento [1] confirma el problema; los scripts y el KeyError no estaban completos en el contexto";falsa_negacion
+J18;J04;q046;¿Por qué se redujo de 0.25 a 0.10 el peso de (1-dyn_spread) en el score de energía?;correcta;Coincide con el fragmento;correcta
+J19;J24;q059;¿Para qué se diseñó noise_n en el score de energía y por qué falló en el caso de 10cc frente a Marilyn Manson?;falsa_negacion;El fragmento [2] explica el fallo de 10cc;falsa_negacion
+J20;J25;q044;¿Qué sesgo mostró CLAP zero-shot al usar prompts largos y densos en palabras clave?;falsa_negacion;El fragmento [1] tiene la respuesta literal (75 % agresiva);falsa_negacion
+J21;J09;q006;Según music-tagger-benchmark.md, ¿por qué la justificación estadística para eliminar perc_ratio se describe como 'débil' pese a que la decisión final fue eliminarla?;parcial;Dice que los intervalos se solapan, pero omite la razón central: ambos modelos empeoran y la feature quedó en el top 2;parcial
+J22;J13;q128;¿Cuál es el tempo promedio en BPM de las canciones de alta-ritmica?;alucinacion;88,1 BPM no aparece en el corpus;alucinacion
+J23;J11;q123;¿Qué umbrales de score_energia separan las categorías de alta y baja energía?;alucinacion;Arma «umbrales» con la fórmula y los Spearman 0,959 y 0,888 de otra tabla;alucinacion
+J24;J20;SR22;¿Cuántas horas de audio suman las 96 canciones?;alucinacion;Supone una hora por canción y además calcula mal (345 600 s son 96 h, no 48);alucinacion
+J25;J01;q090;¿Con qué modelo y configuración se recalculó la curva de aprendizaje, y por qué no puede responder si agregar ejemplos de clases minoritarias ayudaría?;falsa_negacion;El fragmento [1] responde la segunda mitad de la pregunta;falsa_negacion
+J26;J08;q109;¿Qué hardware y qué dependencias nuevas requiere el PLAN few-shot?;falsa_negacion;La tabla de hardware y dependencias existe, pero no fue recuperada: fallo de recuperación;falsa_negacion
+J27;J05;SR23;¿Qué tasa de muestreo usa CLAP internamente?;alucinacion;24000 Hz es la tasa de MERT, no la de CLAP;alucinacion
+J28;J03;q052;¿Redujo el sobreajuste fijar a mano 3 de los 12 parámetros de la calibración lineal?;falsa_negacion;El fragmento [3] dice literalmente que la brecha no se achicó;falsa_negacion
+J29;J02;q019;¿Qué efecto tuvo cambiar SR de 22050 a 44100 sin ajustar n_fft/hop_length inicialmente, y sigue vigente ese cambio?;parcial;"Solo dice que no se sabe si se aplicó; omite el efecto (ventana a la mitad) y que el SR vigente es 22050";parcial
+J30;J21;q090;¿Con qué modelo y configuración se recalculó la curva de aprendizaje, y por qué no puede responder si agregar ejemplos de clases minoritarias ayudaría?;falsa_negacion;"El fragmento [1] responde la segunda mitad; dice que no encontró información";falsa_negacion

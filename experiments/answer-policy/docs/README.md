@@ -34,6 +34,8 @@ Datos en [summary.json](../results/politica_respuestas_v1/summary.json), con los
 - **Ninguna salida rompió el JSON** (0 de 230 con `estado` inválido), así que la estructura en sí funciona con `llama3.2:3b` y Ollama. Con Bedrock la estructura depende solo del prompt y de `parse_structured()`.
 - **Ruido entre corridas:** con `v1` cambian 2 respuestas (`q009`, `q015`) y con `v2`, 10, aun con temperatura 0 y semilla fija. Ninguna cambia el resultado de la regla.
 - **Costo de `v2`:** 1 102 tokens de entrada p50 contra 888, 83 de salida contra 52, y 753 ms de LLM p50 contra 518.
+- **Calibración del juez (2026-11-06): 28/30 de acuerdo con la etiqueta humana (mínimo 27); el juez vale también para «correctas».** Por estrato: correctas 8/10, falsas negaciones 10/10 y alucinaciones 10/10. Los únicos desacuerdos son `q006` y `q019`, que el juez da por correctas y son parciales: el juez es generoso con las parciales. Detalle en [acuerdo.json](../../judge-calibration/results/calibracion_v1/acuerdo.json).
+- **Dos falsas negaciones son fallos de recuperación, no del generador:** en `q018` (curva de aprendizaje) y `q109` (hardware y dependencias del PLAN) el fragmento con la respuesta no llegó al modelo.
 - **Falta repetir con Nova Micro,** porque el resultado depende del modelo de respuesta.
 
 ## Reproducir

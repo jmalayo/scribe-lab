@@ -1,0 +1,29 @@
+{
+ "acuerdo": "28/30",
+ "por_estrato": {
+  "correcta": "8/10",
+  "falsa_negacion": "10/10",
+  "alucinacion": "10/10"
+ },
+ "desacuerdos": [
+  {
+   "caso": "J21",
+   "caso_original": "J09",
+   "id": "q006",
+   "estrato": "correcta",
+   "veredicto_humano": "parcial",
+   "motivo": "Dice que los intervalos se solapan, pero omite la razón central: ambos modelos empeoran y la feature quedó en el top 2"
+  },
+  {
+   "caso": "J29",
+   "caso_original": "J02",
+   "id": "q019",
+   "estrato": "correcta",
+   "veredicto_humano": "parcial",
+   "motivo": "Solo dice que no se sabe si se aplicó; omite el efecto (ventana a la mitad) y que el SR vigente es 22050"
+  }
+ ],
+ "minimo": 27,
+ "el_juez_sirve": true,
+ "llamadas_llm": 0
+}
