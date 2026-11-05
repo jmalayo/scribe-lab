@@ -66,6 +66,11 @@ class FakeLLM:
         self.prompts.append(prompt)
         return LLMResult(text=self.text, tokens_in=11, tokens_out=3)
 
+    def chat(self, messages, json_format=False):
+        self.prompts.append(messages[-1]["content"])
+        self.formats = getattr(self, "formats", []) + [json_format]
+        return LLMResult(text=self.text, tokens_in=11, tokens_out=3)
+
     def ping(self):
         return True
 

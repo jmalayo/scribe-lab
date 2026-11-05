@@ -89,6 +89,7 @@ def build_response(record: dict, result, pipeline) -> QueryResponse:
         rewritten_question=result.rewritten_question,
         route=result.route,
         route_confidence=result.route_confidence,
+        answer_status=result.answer_status,
     )
 
 

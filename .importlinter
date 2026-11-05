@@ -20,6 +20,7 @@ source_modules =
     shared.ingest
     shared.prompts
     shared.router
+    shared.answers
 forbidden_modules =
     shared.tracking
     shared.eval.metrics

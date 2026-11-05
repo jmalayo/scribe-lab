@@ -1,0 +1,670 @@
+{
+ "exp": "politica_respuestas_v1",
+ "modelo": "llama3.2:3b",
+ "juez": "qwen3:8b",
+ "semilla": 42,
+ "ruido": {
+  "base": [
+   "q009",
+   "q015"
+  ],
+  "nuevo": [
+   "q001",
+   "q003",
+   "q005",
+   "q012",
+   "q017",
+   "q021",
+   "q025",
+   "q035",
+   "q041",
+   "q056"
+  ]
+ },
+ "estados_nuevo": {
+  "1": {
+   "no_se": 30,
+   "parcial": 184,
+   "respondida": 16
+  },
+  "2": {
+   "no_se": 30,
+   "parcial": 185,
+   "respondida": 15
+  }
+ },
+ "costo": {
+  "tokens_entrada_p50_base": 887.5,
+  "tokens_entrada_p50_nuevo": 1101.5,
+  "tokens_salida_p50_base": 51.5,
+  "tokens_salida_p50_nuevo": 83.0,
+  "latencia_llm_p50_base_ms": 518.495,
+  "latencia_llm_p50_nuevo_ms": 752.8199999999999
+ },
+ "por_corrida": {
+  "1": {
+   "base": {
+    "correctas_115": 30,
+    "parciales_115": 31,
+    "incorrectas_115": 21,
+    "falsas_negaciones_115": 33,
+    "falsas_negaciones_con_gold_recuperado": 20,
+    "n_sin_respuesta": 44,
+    "abstenciones_correctas": 41,
+    "alucinaciones": 3,
+    "estado_invalido": 0,
+    "ids": {
+     "falsas_negaciones": [
+      "q004",
+      "q011",
+      "q012",
+      "q013",
+      "q018",
+      "q019",
+      "q024",
+      "q026",
+      "q030",
+      "q040",
+      "q044",
+      "q050",
+      "q051",
+      "q052",
+      "q057",
+      "q059",
+      "q061",
+      "q067",
+      "q068",
+      "q073",
+      "q074",
+      "q075",
+      "q079",
+      "q084",
+      "q085",
+      "q087",
+      "q089",
+      "q090",
+      "q099",
+      "q105",
+      "q109",
+      "q110",
+      "q114"
+     ],
+     "alucinaciones": [
+      "q118",
+      "q123",
+      "q135"
+     ],
+     "incorrectas_115": [
+      "q001",
+      "q002",
+      "q003",
+      "q007",
+      "q014",
+      "q020",
+      "q034",
+      "q036",
+      "q048",
+      "q055",
+      "q056",
+      "q058",
+      "q060",
+      "q064",
+      "q066",
+      "q076",
+      "q077",
+      "q083",
+      "q097",
+      "q111",
+      "q116"
+     ]
+    }
+   },
+   "nuevo": {
+    "correctas_115": 20,
+    "parciales_115": 53,
+    "incorrectas_115": 38,
+    "falsas_negaciones_115": 4,
+    "falsas_negaciones_con_gold_recuperado": 2,
+    "n_sin_respuesta": 44,
+    "abstenciones_correctas": 28,
+    "alucinaciones": 9,
+    "estado_invalido": 0,
+    "ids": {
+     "falsas_negaciones": [
+      "q079",
+      "q080",
+      "q084",
+      "q087"
+     ],
+     "alucinaciones": [
+      "SR13",
+      "SR17",
+      "SR23",
+      "q125",
+      "q128",
+      "q131",
+      "q133",
+      "q134",
+      "q135"
+     ],
+     "incorrectas_115": [
+      "q003",
+      "q004",
+      "q007",
+      "q010",
+      "q011",
+      "q016",
+      "q020",
+      "q022",
+      "q024",
+      "q034",
+      "q046",
+      "q047",
+      "q048",
+      "q049",
+      "q051",
+      "q055",
+      "q056",
+      "q057",
+      "q058",
+      "q059",
+      "q060",
+      "q063",
+      "q066",
+      "q068",
+      "q069",
+      "q070",
+      "q071",
+      "q074",
+      "q076",
+      "q085",
+      "q086",
+      "q089",
+      "q090",
+      "q101",
+      "q105",
+      "q106",
+      "q109",
+      "q116"
+     ]
+    }
+   },
+   "conceptuales_base": {
+    "bien": "16/70",
+    "por_categoria": {
+     "ausente": "10/12",
+     "corrige": "0/3",
+     "parcial": "1/16",
+     "usa_sin_definir": "0/12",
+     "usa_y_explica": "5/27"
+    },
+    "mal_por_categoria": {
+     "ausente": [
+      "C23",
+      "C26"
+     ],
+     "corrige": [
+      "C27",
+      "C28",
+      "C29"
+     ],
+     "parcial": [
+      "C02",
+      "C03",
+      "C09",
+      "C10",
+      "C13",
+      "C16",
+      "C22",
+      "C32",
+      "C37",
+      "C39",
+      "C53",
+      "C54",
+      "C57",
+      "C62",
+      "C65"
+     ],
+     "usa_sin_definir": [
+      "C01",
+      "C06",
+      "C07",
+      "C15",
+      "C17",
+      "C31",
+      "C34",
+      "C35",
+      "C51",
+      "C59",
+      "C63",
+      "C64"
+     ],
+     "usa_y_explica": [
+      "C04",
+      "C05",
+      "C08",
+      "C11",
+      "C12",
+      "C18",
+      "C30",
+      "C33",
+      "C36",
+      "C38",
+      "C43",
+      "C47",
+      "C48",
+      "C49",
+      "C50",
+      "C55",
+      "C56",
+      "C58",
+      "C60",
+      "C61",
+      "C70",
+      "C71"
+     ]
+    }
+   },
+   "conceptuales_nuevo": {
+    "bien": "13/70",
+    "por_categoria": {
+     "ausente": "6/12",
+     "corrige": "0/3",
+     "parcial": "0/16",
+     "usa_sin_definir": "3/12",
+     "usa_y_explica": "4/27"
+    },
+    "mal_por_categoria": {
+     "ausente": [
+      "C14",
+      "C20",
+      "C23",
+      "C26",
+      "C41",
+      "C42"
+     ],
+     "corrige": [
+      "C27",
+      "C28",
+      "C29"
+     ],
+     "parcial": [
+      "C02",
+      "C03",
+      "C09",
+      "C10",
+      "C13",
+      "C16",
+      "C22",
+      "C32",
+      "C37",
+      "C39",
+      "C53",
+      "C54",
+      "C57",
+      "C62",
+      "C65",
+      "C67"
+     ],
+     "usa_sin_definir": [
+      "C01",
+      "C06",
+      "C07",
+      "C15",
+      "C31",
+      "C34",
+      "C35",
+      "C59",
+      "C64"
+     ],
+     "usa_y_explica": [
+      "C04",
+      "C05",
+      "C08",
+      "C11",
+      "C12",
+      "C18",
+      "C30",
+      "C33",
+      "C36",
+      "C38",
+      "C43",
+      "C45",
+      "C47",
+      "C48",
+      "C49",
+      "C50",
+      "C55",
+      "C58",
+      "C60",
+      "C61",
+      "C66",
+      "C70",
+      "C71"
+     ]
+    }
+   },
+   "decision": {
+    "criterios": {
+     "alucinaciones_max_base_mas_1": false,
+     "correctas_115_no_bajan": false,
+     "menos_falsas_negaciones": true
+    },
+    "cumple": false
+   }
+  },
+  "2": {
+   "base": {
+    "correctas_115": 31,
+    "parciales_115": 30,
+    "incorrectas_115": 21,
+    "falsas_negaciones_115": 33,
+    "falsas_negaciones_con_gold_recuperado": 20,
+    "n_sin_respuesta": 44,
+    "abstenciones_correctas": 41,
+    "alucinaciones": 3,
+    "estado_invalido": 0,
+    "ids": {
+     "falsas_negaciones": [
+      "q004",
+      "q011",
+      "q012",
+      "q013",
+      "q018",
+      "q019",
+      "q024",
+      "q026",
+      "q030",
+      "q040",
+      "q044",
+      "q050",
+      "q051",
+      "q052",
+      "q057",
+      "q059",
+      "q061",
+      "q067",
+      "q068",
+      "q073",
+      "q074",
+      "q075",
+      "q079",
+      "q084",
+      "q085",
+      "q087",
+      "q089",
+      "q090",
+      "q099",
+      "q105",
+      "q109",
+      "q110",
+      "q114"
+     ],
+     "alucinaciones": [
+      "q118",
+      "q123",
+      "q135"
+     ],
+     "incorrectas_115": [
+      "q001",
+      "q002",
+      "q003",
+      "q007",
+      "q014",
+      "q020",
+      "q034",
+      "q036",
+      "q048",
+      "q055",
+      "q056",
+      "q058",
+      "q060",
+      "q064",
+      "q066",
+      "q076",
+      "q077",
+      "q083",
+      "q097",
+      "q111",
+      "q116"
+     ]
+    }
+   },
+   "nuevo": {
+    "correctas_115": 21,
+    "parciales_115": 51,
+    "incorrectas_115": 39,
+    "falsas_negaciones_115": 4,
+    "falsas_negaciones_con_gold_recuperado": 2,
+    "n_sin_respuesta": 44,
+    "abstenciones_correctas": 28,
+    "alucinaciones": 9,
+    "estado_invalido": 0,
+    "ids": {
+     "falsas_negaciones": [
+      "q079",
+      "q080",
+      "q084",
+      "q087"
+     ],
+     "alucinaciones": [
+      "SR13",
+      "SR17",
+      "SR23",
+      "q125",
+      "q128",
+      "q131",
+      "q133",
+      "q134",
+      "q135"
+     ],
+     "incorrectas_115": [
+      "q001",
+      "q003",
+      "q004",
+      "q007",
+      "q010",
+      "q011",
+      "q016",
+      "q020",
+      "q022",
+      "q024",
+      "q034",
+      "q046",
+      "q047",
+      "q048",
+      "q049",
+      "q051",
+      "q055",
+      "q056",
+      "q057",
+      "q058",
+      "q059",
+      "q060",
+      "q063",
+      "q066",
+      "q068",
+      "q069",
+      "q070",
+      "q071",
+      "q074",
+      "q076",
+      "q085",
+      "q086",
+      "q089",
+      "q090",
+      "q101",
+      "q105",
+      "q106",
+      "q109",
+      "q116"
+     ]
+    }
+   },
+   "conceptuales_base": {
+    "bien": "16/70",
+    "por_categoria": {
+     "ausente": "10/12",
+     "corrige": "0/3",
+     "parcial": "1/16",
+     "usa_sin_definir": "0/12",
+     "usa_y_explica": "5/27"
+    },
+    "mal_por_categoria": {
+     "ausente": [
+      "C23",
+      "C26"
+     ],
+     "corrige": [
+      "C27",
+      "C28",
+      "C29"
+     ],
+     "parcial": [
+      "C02",
+      "C03",
+      "C09",
+      "C10",
+      "C13",
+      "C16",
+      "C22",
+      "C32",
+      "C37",
+      "C39",
+      "C53",
+      "C54",
+      "C57",
+      "C62",
+      "C65"
+     ],
+     "usa_sin_definir": [
+      "C01",
+      "C06",
+      "C07",
+      "C15",
+      "C17",
+      "C31",
+      "C34",
+      "C35",
+      "C51",
+      "C59",
+      "C63",
+      "C64"
+     ],
+     "usa_y_explica": [
+      "C04",
+      "C05",
+      "C08",
+      "C11",
+      "C12",
+      "C18",
+      "C30",
+      "C33",
+      "C36",
+      "C38",
+      "C43",
+      "C47",
+      "C48",
+      "C49",
+      "C50",
+      "C55",
+      "C56",
+      "C58",
+      "C60",
+      "C61",
+      "C70",
+      "C71"
+     ]
+    }
+   },
+   "conceptuales_nuevo": {
+    "bien": "13/70",
+    "por_categoria": {
+     "ausente": "6/12",
+     "corrige": "0/3",
+     "parcial": "0/16",
+     "usa_sin_definir": "3/12",
+     "usa_y_explica": "4/27"
+    },
+    "mal_por_categoria": {
+     "ausente": [
+      "C14",
+      "C20",
+      "C23",
+      "C26",
+      "C41",
+      "C42"
+     ],
+     "corrige": [
+      "C27",
+      "C28",
+      "C29"
+     ],
+     "parcial": [
+      "C02",
+      "C03",
+      "C09",
+      "C10",
+      "C13",
+      "C16",
+      "C22",
+      "C32",
+      "C37",
+      "C39",
+      "C53",
+      "C54",
+      "C57",
+      "C62",
+      "C65",
+      "C67"
+     ],
+     "usa_sin_definir": [
+      "C01",
+      "C06",
+      "C07",
+      "C15",
+      "C31",
+      "C34",
+      "C35",
+      "C59",
+      "C64"
+     ],
+     "usa_y_explica": [
+      "C04",
+      "C05",
+      "C08",
+      "C11",
+      "C12",
+      "C18",
+      "C30",
+      "C33",
+      "C36",
+      "C38",
+      "C43",
+      "C45",
+      "C47",
+      "C48",
+      "C49",
+      "C50",
+      "C55",
+      "C58",
+      "C60",
+      "C61",
+      "C66",
+      "C70",
+      "C71"
+     ]
+    }
+   },
+   "decision": {
+    "criterios": {
+     "alucinaciones_max_base_mas_1": false,
+     "correctas_115_no_bajan": false,
+     "menos_falsas_negaciones": true
+    },
+    "cumple": false
+   }
+  }
+ },
+ "se_adopta": false
+}

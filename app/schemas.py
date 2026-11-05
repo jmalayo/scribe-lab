@@ -55,6 +55,7 @@ class QueryResponse(BaseModel):
     rewritten_question: str | None = None
     route: str | None = None
     route_confidence: float | None = None
+    answer_status: str | None = None
 
 
 class RetrieveResponse(BaseModel):

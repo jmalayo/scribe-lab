@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING, Literal, Protocol
 import requests
 from pydantic import BaseModel
 
+from shared.answers import ANSWER_SCHEMA, parse_structured, render
 from shared.eval.grounding import GroundingResult, should_abstain
 from shared.llm import LLMClient
 from shared.memory import build_messages, parse_rewrite
@@ -16,6 +17,7 @@ from shared.prompts import (
     ABSTENTION_ANSWER,
     ANSWER_PROMPTS,
     REWRITE_PROMPTS,
+    STRUCTURED_PROMPTS,
     build_context_text,
     chunk_block,
 )
@@ -107,6 +109,7 @@ class PipelineResult:
     route_predicted: str | None = None
     route_confidence: float | None = None
     route_source: str | None = None
+    answer_status: str | None = None
 
 @dataclass
 class RetrievalResult:
@@ -551,7 +554,11 @@ class Pipeline:
             llm__model_name=self.llm.model,
             llm__provider=self.llm.provider,
         ) as current:
-            completion = self.llm.complete(prompt)
+            if self.config.prompt_version in STRUCTURED_PROMPTS:
+                completion = self.llm.chat([{"role": "user", "content": prompt}], json_format=ANSWER_SCHEMA)
+            else:
+                completion = self.llm.complete(prompt)
+
             set_attributes(
                 current,
                 output__value=completion.text,
@@ -560,6 +567,11 @@ class Pipeline:
             )
 
         latencies["llm"] = _get_time_ms(t0)
+        answer, status = completion.text, None
+
+        if self.config.prompt_version in STRUCTURED_PROMPTS:
+            parsed = parse_structured(completion.text)
+            answer, status = render(parsed, chunks), parsed.state
         on_step(
             "llm",
             "hecho",
@@ -573,7 +585,7 @@ class Pipeline:
             t0 = time.perf_counter()
 
             with span("grounding", "GUARDRAIL") as current:
-                grounding = self.grounder(question_to_answer, completion.text, [chunk_block(c) for c in chunks])
+                grounding = self.grounder(question_to_answer, answer, [chunk_block(c) for c in chunks])
                 set_attributes(
                     current,
                     scribe__grounding_score=grounding.score,
@@ -590,9 +602,9 @@ class Pipeline:
         latencies["total"] = _get_time_ms(t_total)
 
         return PipelineResult(
-            answer=completion.text,
+            answer=answer,
             chunks=chunks,
-            abstained=False,
+            abstained=status == "no_se",
             grounding=grounding,
             latencies_ms=latencies,
             tokens_in=completion.tokens_in,
@@ -600,5 +612,6 @@ class Pipeline:
             provider=self.llm.provider,
             model=self.llm.model,
             rewritten_question=rewritten,
+            answer_status=status,
             **route_fields,
         )

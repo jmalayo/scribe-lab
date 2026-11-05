@@ -13,9 +13,33 @@ ANSWER_PROMPT_V1 = dedent("""
     Responde en español, de forma concisa (2-3 oraciones):
     """)
 
+ANSWER_PROMPT_V2 = dedent("""
+    Responde la pregunta usando ÚNICAMENTE el contexto de abajo. No uses conocimiento general.
+
+    Elige un estado:
+    - "respondida": el contexto responde la pregunta. Escribe la respuesta en "respuesta".
+    - "parcial": el contexto responde solo una parte. En "respuesta" pon lo que sí está y en "falta" lo que no está.
+    - "no_se": el contexto no tiene nada que responda la pregunta. Deja "respuesta" vacía y pon en "tema", en pocas palabras, de qué trata la pregunta.
+
+    Reglas para "respuesta":
+    - Si el contexto usa un término pero no lo define, dilo así: «Los documentos no definen X, pero lo usan así: ...».
+    - Si la pregunta da por cierto algo que el contexto contradice, corrígelo con lo que dice el contexto.
+    - Si el contexto dice que algo se eliminó, no se ejecutó o es histórico, dilo.
+    - Si piden ver una tabla o los datos tal cual, copia la tabla del contexto en Markdown.
+    - En español y concisa.
+
+    Contexto: {context}
+    Pregunta: {question}
+
+    Responde solo con un objeto JSON con las claves "estado", "respuesta", "falta" y "tema".
+    """)
+
 ANSWER_PROMPTS = {
-    "v1": ANSWER_PROMPT_V1
+    "v1": ANSWER_PROMPT_V1,
+    "v2": ANSWER_PROMPT_V2,
 }
+
+STRUCTURED_PROMPTS = frozenset({"v2"})
 
 REWRITE_SYSTEM_V2 = dedent("""
     Reescribís la última pregunta de una conversación para que se entienda sola y sirva para buscar en documentos técnicos.
