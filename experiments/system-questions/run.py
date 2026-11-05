@@ -281,7 +281,7 @@ def option_c(answers: pd.DataFrame) -> dict:
     }
 
 
-def option_a(sets: dict[str, pd.DataFrame]) -> dict:
+def router_frames(sets: dict[str, pd.DataFrame]) -> tuple[pd.DataFrame, pd.DataFrame]:
 
     router, realistic, real = sets["router"], sets["realistic"], sets["real"]
     others = router[router["ruta"] != CORPUS]
@@ -296,7 +296,12 @@ def option_a(sets: dict[str, pd.DataFrame]) -> dict:
             parts.append(router[(router["ruta"] == CORPUS) & (router["split"] == "test")][["id", "pregunta", "ruta", "dificil"]])
         return pd.concat(parts, ignore_index=True)
 
-    train, test = frame("train"), frame("test")
+    return frame("train"), frame("test")
+
+
+def option_a(sets: dict[str, pd.DataFrame]) -> dict:
+
+    train, test = router_frames(sets)
     embedder = get_embedder()
     X_train = encode(embedder, train["pregunta"].tolist())
     X_test = encode(embedder, test["pregunta"].tolist())
