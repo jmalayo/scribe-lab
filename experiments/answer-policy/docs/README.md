@@ -43,4 +43,4 @@ docker compose -f docker-compose-dev.yml up -d qdrant embedder ollama mlflow-ser
 python experiments/answer-policy/run.py
 ```
 
-Necesita la colección `exp_paired_293_73`, `llama3.2:3b` y `qwen3:8b` en Ollama. Corre cada prompt dos veces sobre las 230 preguntas, y `v2` también sobre las preguntas meta y fuera de alcance de prueba que usa el experimento N.º 10. Guarda cada bloque en `answers_<prompt>_<corrida>.csv` para poder retomar, juzga las respuestas distintas, escribe `results/<EXP>/summary.json` y registra una corrida por prompt en MLflow. Si el `summary.json` ya existe, se detiene. Las respuestas en CSV no se versionan.
+Necesita la colección `exp_paired_293_73`, `llama3.2:3b` y `qwen3:8b` en Ollama. Corre cada prompt dos veces sobre las 230 preguntas, y `v2` también sobre las preguntas meta y fuera de alcance de prueba que usa el experimento N.º 10. Guarda cada bloque en `answers_<prompt>_<corrida>.csv` para poder retomar, juzga las respuestas distintas, escribe `results/<EXP>/summary.json` y registra una corrida por prompt en MLflow. Si el `summary.json` ya existe, se detiene. Las respuestas en CSV se versionan en la carpeta de resultados.

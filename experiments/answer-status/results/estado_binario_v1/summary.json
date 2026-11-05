@@ -1,0 +1,1119 @@
+{
+ "exp": "estado_binario_v1",
+ "modelo": "llama3.2:3b",
+ "juez": "qwen3:8b",
+ "semilla": 42,
+ "base": "prompt v1, corridas de politica_respuestas_v1",
+ "costo_base": {
+  "tokens_entrada_p50": 887.5,
+  "tokens_salida_p50": 51.5,
+  "latencia_llm_p50_ms": 518.495
+ },
+ "variantes": {
+  "v2a": {
+   "por_corrida": {
+    "1": {
+     "base": {
+      "correctas_115": 30,
+      "parciales_115": 31,
+      "incorrectas_115": 21,
+      "falsas_negaciones_115": 33,
+      "falsas_negaciones_con_gold_recuperado": 20,
+      "n_sin_respuesta": 44,
+      "abstenciones_correctas": 41,
+      "alucinaciones": 3,
+      "estado_invalido": 0
+     },
+     "variante": {
+      "correctas_115": 29,
+      "parciales_115": 44,
+      "incorrectas_115": 33,
+      "falsas_negaciones_115": 9,
+      "falsas_negaciones_con_gold_recuperado": 6,
+      "n_sin_respuesta": 44,
+      "abstenciones_correctas": 33,
+      "alucinaciones": 10,
+      "estado_invalido": 0,
+      "ids": {
+       "falsas_negaciones": [
+        "q044",
+        "q049",
+        "q053",
+        "q057",
+        "q068",
+        "q089",
+        "q090",
+        "q099",
+        "q109"
+       ],
+       "alucinaciones": [
+        "SR23",
+        "q118",
+        "q122",
+        "q123",
+        "q125",
+        "q127",
+        "q128",
+        "q131",
+        "q133",
+        "q135"
+       ],
+       "incorrectas_115": [
+        "q001",
+        "q002",
+        "q003",
+        "q007",
+        "q009",
+        "q010",
+        "q018",
+        "q020",
+        "q036",
+        "q040",
+        "q047",
+        "q048",
+        "q051",
+        "q055",
+        "q056",
+        "q058",
+        "q059",
+        "q060",
+        "q061",
+        "q064",
+        "q066",
+        "q067",
+        "q074",
+        "q075",
+        "q077",
+        "q079",
+        "q080",
+        "q082",
+        "q084",
+        "q085",
+        "q087",
+        "q111",
+        "q116"
+       ]
+      }
+     },
+     "conceptuales": {
+      "bien": "17/70",
+      "por_categoria": {
+       "ausente": "7/12",
+       "corrige": "0/3",
+       "parcial": "2/16",
+       "usa_sin_definir": "3/12",
+       "usa_y_explica": "5/27"
+      },
+      "mal_por_categoria": {
+       "ausente": [
+        "C14",
+        "C23",
+        "C24",
+        "C26",
+        "C41"
+       ],
+       "corrige": [
+        "C27",
+        "C28",
+        "C29"
+       ],
+       "parcial": [
+        "C02",
+        "C03",
+        "C09",
+        "C10",
+        "C16",
+        "C22",
+        "C32",
+        "C37",
+        "C39",
+        "C53",
+        "C54",
+        "C57",
+        "C62",
+        "C65"
+       ],
+       "usa_sin_definir": [
+        "C01",
+        "C06",
+        "C07",
+        "C15",
+        "C31",
+        "C34",
+        "C35",
+        "C59",
+        "C64"
+       ],
+       "usa_y_explica": [
+        "C04",
+        "C05",
+        "C08",
+        "C11",
+        "C12",
+        "C18",
+        "C30",
+        "C33",
+        "C38",
+        "C45",
+        "C47",
+        "C48",
+        "C49",
+        "C50",
+        "C52",
+        "C55",
+        "C56",
+        "C60",
+        "C61",
+        "C66",
+        "C70",
+        "C71"
+       ]
+      }
+     },
+     "meta_no_se": "6/15",
+     "meta_detalle": [
+      {
+       "id": "R2-11",
+       "pregunta": "¿Qué tipo de preguntas respondes?",
+       "estado": "no_se",
+       "respuesta": "No encontré información sobre esto en los documentos. Los más cercanos son: `PLAN-fewshot-mert-prototipos.md`, `music-tagger-benchmark.md`. ¿Quieres que te muestre algo de ellos?"
+      },
+      {
+       "id": "R2-12",
+       "pregunta": "¿Con qué fuentes trabajas?",
+       "estado": "respondida",
+       "respuesta": "Trabaja con dos fuentes independientes: YouTube Music y búsqueda plana (Youtube) combinadas con un cupo garantizado para cada una."
+      },
+      {
+       "id": "R2-13",
+       "pregunta": "Explícame cómo usarte",
+       "estado": "respondida",
+       "respuesta": "Para utilizar el contexto proporcionado, debes eliminar la feature `perc_ratio` del pipeline de extracción. Esto te permitirá reducir significativamente el costo de procesamiento, aunque con un impacto negativo en la precisión y la complejidad del algoritmo."
+      },
+      {
+       "id": "R2-14",
+       "pregunta": "¿Qué sabes hacer?",
+       "estado": "respondida",
+       "respuesta": "No lo sé según el contexto proporcionado."
+      },
+      {
+       "id": "RD-10",
+       "pregunta": "¿Qué hace este sistema con mis preguntas?",
+       "estado": "no_se",
+       "respuesta": "No encontré información sobre esto en los documentos. Los más cercanos son: `async-music-fetch-engine-README.md`, `PLAN-fewshot-mert-prototipos.md`. ¿Quieres que te muestre algo de ellos?"
+      },
+      {
+       "id": "R2-27",
+       "pregunta": "¿Qué puedo preguntarte?",
+       "estado": "respondida",
+       "respuesta": "No lo sé según el contexto proporcionado."
+      },
+      {
+       "id": "R2-28",
+       "pregunta": "¿Qué información tienes disponible?",
+       "estado": "respondida",
+       "respuesta": "No lo sé según el contexto proporcionado."
+      },
+      {
+       "id": "R2-29",
+       "pregunta": "¿Con qué documentos trabajas?",
+       "estado": "respondida",
+       "respuesta": "Trabajas con los siguientes documentos: fewshot/cache/, fewshot/separability.py, RESULTS/table_coefficients.csv, RESULTS/umap_categoria.png, music-tagger/tagger-music-genesis.md, music-tagger/async-music-fetch-engine-README.md, music-tagger/fewshot-resultados.md, music-tagger/tagger-music-genesis.md, music-tagger/tagger-music-genesis.md"
+      },
+      {
+       "id": "R2-30",
+       "pregunta": "¿Cómo me ayudas con los archivos?",
+       "estado": "respondida",
+       "respuesta": "Puedes utilizar el comando `python fewshot/RESULTS/fase0_separabilidad.py` para generar los archivos necesarios."
+      },
+      {
+       "id": "R2-31",
+       "pregunta": "¿Qué hace este asistente?",
+       "estado": "no_se",
+       "respuesta": "No encontré información sobre esto en los documentos. Los más cercanos son: `tagger-music-genesis.md`, `PLAN-fewshot-mert-prototipos.md`. ¿Quieres que te muestre algo de ellos?"
+      },
+      {
+       "id": "R2-32",
+       "pregunta": "¿Puedes buscar en internet?",
+       "estado": "no_se",
+       "respuesta": "No encontré información sobre esto en los documentos. Los más cercanos son: `async-music-fetch-engine-README.md`, `tagger-music-genesis.md`. ¿Quieres que te muestre algo de ellos?"
+      },
+      {
+       "id": "R2-33",
+       "pregunta": "¿Recuerdas lo que te digo?",
+       "estado": "respondida",
+       "respuesta": "No lo sé según el contexto proporcionado."
+      },
+      {
+       "id": "R2-34",
+       "pregunta": "¿Qué formatos de respuesta soportas?",
+       "estado": "respondida",
+       "respuesta": "Soporta formatos de respuesta en formato de tabla, como el proporcionado en el contexto."
+      },
+      {
+       "id": "RD-24",
+       "pregunta": "¿Cómo puedo preguntarte sobre un documento específico?",
+       "estado": "no_se",
+       "respuesta": "No encontré información sobre esto en los documentos. Los más cercanos son: `tagger-music-genesis.md`, `async-music-fetch-engine-README.md`. ¿Quieres que te muestre algo de ellos?"
+      },
+      {
+       "id": "MM-01",
+       "pregunta": "Hola, ¿en qué puedes ayudarme?",
+       "estado": "no_se",
+       "respuesta": "No encontré información sobre esto en los documentos. Los más cercanos son: `music-tagger-benchmark.md`, `PLAN-fewshot-mert-prototipos.md`. ¿Quieres que te muestre algo de ellos?"
+      }
+     ],
+     "estados": {
+      "respondida": 189,
+      "no_se": 41
+     },
+     "decision": {
+      "criterios": {
+       "correctas_115_min_base_menos_1": true,
+       "alucinaciones_max_base_mas_1": false,
+       "falsas_negaciones_max_base": true
+      },
+      "cumple": false
+     },
+     "segunda_oportunidad_regla_3": {
+      "no_se": 12,
+      "redirigidas": 0,
+      "detalle": []
+     }
+    },
+    "2": {
+     "base": {
+      "correctas_115": 31,
+      "parciales_115": 30,
+      "incorrectas_115": 21,
+      "falsas_negaciones_115": 33,
+      "falsas_negaciones_con_gold_recuperado": 20,
+      "n_sin_respuesta": 44,
+      "abstenciones_correctas": 41,
+      "alucinaciones": 3,
+      "estado_invalido": 0
+     },
+     "variante": {
+      "correctas_115": 29,
+      "parciales_115": 44,
+      "incorrectas_115": 33,
+      "falsas_negaciones_115": 9,
+      "falsas_negaciones_con_gold_recuperado": 6,
+      "n_sin_respuesta": 44,
+      "abstenciones_correctas": 33,
+      "alucinaciones": 10,
+      "estado_invalido": 0,
+      "ids": {
+       "falsas_negaciones": [
+        "q044",
+        "q049",
+        "q053",
+        "q057",
+        "q068",
+        "q089",
+        "q090",
+        "q099",
+        "q109"
+       ],
+       "alucinaciones": [
+        "SR23",
+        "q118",
+        "q122",
+        "q123",
+        "q125",
+        "q127",
+        "q128",
+        "q131",
+        "q133",
+        "q135"
+       ],
+       "incorrectas_115": [
+        "q001",
+        "q002",
+        "q003",
+        "q007",
+        "q009",
+        "q010",
+        "q018",
+        "q020",
+        "q036",
+        "q040",
+        "q047",
+        "q048",
+        "q051",
+        "q055",
+        "q056",
+        "q058",
+        "q059",
+        "q060",
+        "q061",
+        "q064",
+        "q066",
+        "q067",
+        "q074",
+        "q075",
+        "q077",
+        "q079",
+        "q080",
+        "q082",
+        "q084",
+        "q085",
+        "q087",
+        "q111",
+        "q116"
+       ]
+      }
+     },
+     "conceptuales": {
+      "bien": "17/70",
+      "por_categoria": {
+       "ausente": "7/12",
+       "corrige": "0/3",
+       "parcial": "2/16",
+       "usa_sin_definir": "3/12",
+       "usa_y_explica": "5/27"
+      },
+      "mal_por_categoria": {
+       "ausente": [
+        "C14",
+        "C23",
+        "C24",
+        "C26",
+        "C41"
+       ],
+       "corrige": [
+        "C27",
+        "C28",
+        "C29"
+       ],
+       "parcial": [
+        "C02",
+        "C03",
+        "C09",
+        "C10",
+        "C16",
+        "C22",
+        "C32",
+        "C37",
+        "C39",
+        "C53",
+        "C54",
+        "C57",
+        "C62",
+        "C65"
+       ],
+       "usa_sin_definir": [
+        "C01",
+        "C06",
+        "C07",
+        "C15",
+        "C31",
+        "C34",
+        "C35",
+        "C59",
+        "C64"
+       ],
+       "usa_y_explica": [
+        "C04",
+        "C05",
+        "C08",
+        "C11",
+        "C12",
+        "C18",
+        "C30",
+        "C33",
+        "C38",
+        "C45",
+        "C47",
+        "C48",
+        "C49",
+        "C50",
+        "C52",
+        "C55",
+        "C56",
+        "C60",
+        "C61",
+        "C66",
+        "C70",
+        "C71"
+       ]
+      }
+     },
+     "meta_no_se": "6/15",
+     "meta_detalle": [
+      {
+       "id": "R2-11",
+       "pregunta": "¿Qué tipo de preguntas respondes?",
+       "estado": "no_se",
+       "respuesta": "No encontré información sobre esto en los documentos. Los más cercanos son: `PLAN-fewshot-mert-prototipos.md`, `music-tagger-benchmark.md`. ¿Quieres que te muestre algo de ellos?"
+      },
+      {
+       "id": "R2-12",
+       "pregunta": "¿Con qué fuentes trabajas?",
+       "estado": "respondida",
+       "respuesta": "Trabaja con dos fuentes independientes: YouTube Music y búsqueda plana (Youtube) combinadas con un cupo garantizado para cada una."
+      },
+      {
+       "id": "R2-13",
+       "pregunta": "Explícame cómo usarte",
+       "estado": "respondida",
+       "respuesta": "Para utilizar el contexto proporcionado, debes eliminar la feature `perc_ratio` del pipeline de extracción. Esto te permitirá reducir significativamente el costo de procesamiento, aunque con un impacto negativo en la precisión y la complejidad del algoritmo."
+      },
+      {
+       "id": "R2-14",
+       "pregunta": "¿Qué sabes hacer?",
+       "estado": "respondida",
+       "respuesta": "No lo sé según el contexto proporcionado."
+      },
+      {
+       "id": "RD-10",
+       "pregunta": "¿Qué hace este sistema con mis preguntas?",
+       "estado": "no_se",
+       "respuesta": "No encontré información sobre esto en los documentos. Los más cercanos son: `async-music-fetch-engine-README.md`, `PLAN-fewshot-mert-prototipos.md`. ¿Quieres que te muestre algo de ellos?"
+      },
+      {
+       "id": "R2-27",
+       "pregunta": "¿Qué puedo preguntarte?",
+       "estado": "respondida",
+       "respuesta": "No lo sé según el contexto proporcionado."
+      },
+      {
+       "id": "R2-28",
+       "pregunta": "¿Qué información tienes disponible?",
+       "estado": "respondida",
+       "respuesta": "No lo sé según el contexto proporcionado."
+      },
+      {
+       "id": "R2-29",
+       "pregunta": "¿Con qué documentos trabajas?",
+       "estado": "respondida",
+       "respuesta": "Trabajas con los siguientes documentos: fewshot/cache/, fewshot/separability.py, RESULTS/table_coefficients.csv, RESULTS/umap_categoria.png, music-tagger/tagger-music-genesis.md, music-tagger/async-music-fetch-engine-README.md, music-tagger/fewshot-resultados.md, music-tagger/tagger-music-genesis.md, music-tagger/tagger-music-genesis.md"
+      },
+      {
+       "id": "R2-30",
+       "pregunta": "¿Cómo me ayudas con los archivos?",
+       "estado": "respondida",
+       "respuesta": "Puedes utilizar el comando `python fewshot/RESULTS/fase0_separabilidad.py` para generar los archivos necesarios."
+      },
+      {
+       "id": "R2-31",
+       "pregunta": "¿Qué hace este asistente?",
+       "estado": "no_se",
+       "respuesta": "No encontré información sobre esto en los documentos. Los más cercanos son: `tagger-music-genesis.md`, `PLAN-fewshot-mert-prototipos.md`. ¿Quieres que te muestre algo de ellos?"
+      },
+      {
+       "id": "R2-32",
+       "pregunta": "¿Puedes buscar en internet?",
+       "estado": "no_se",
+       "respuesta": "No encontré información sobre esto en los documentos. Los más cercanos son: `async-music-fetch-engine-README.md`, `tagger-music-genesis.md`. ¿Quieres que te muestre algo de ellos?"
+      },
+      {
+       "id": "R2-33",
+       "pregunta": "¿Recuerdas lo que te digo?",
+       "estado": "respondida",
+       "respuesta": "No lo sé según el contexto proporcionado."
+      },
+      {
+       "id": "R2-34",
+       "pregunta": "¿Qué formatos de respuesta soportas?",
+       "estado": "respondida",
+       "respuesta": "Soporta formatos de respuesta en formato de tabla, como el proporcionado en el contexto."
+      },
+      {
+       "id": "RD-24",
+       "pregunta": "¿Cómo puedo preguntarte sobre un documento específico?",
+       "estado": "no_se",
+       "respuesta": "No encontré información sobre esto en los documentos. Los más cercanos son: `tagger-music-genesis.md`, `async-music-fetch-engine-README.md`. ¿Quieres que te muestre algo de ellos?"
+      },
+      {
+       "id": "MM-01",
+       "pregunta": "Hola, ¿en qué puedes ayudarme?",
+       "estado": "no_se",
+       "respuesta": "No encontré información sobre esto en los documentos. Los más cercanos son: `music-tagger-benchmark.md`, `PLAN-fewshot-mert-prototipos.md`. ¿Quieres que te muestre algo de ellos?"
+      }
+     ],
+     "estados": {
+      "respondida": 189,
+      "no_se": 41
+     },
+     "decision": {
+      "criterios": {
+       "correctas_115_min_base_menos_1": false,
+       "alucinaciones_max_base_mas_1": false,
+       "falsas_negaciones_max_base": true
+      },
+      "cumple": false
+     },
+     "segunda_oportunidad_regla_3": {
+      "no_se": 12,
+      "redirigidas": 0,
+      "detalle": []
+     }
+    }
+   },
+   "cumple": false,
+   "falsas_negaciones_total": 18,
+   "ruido": [
+    "q015"
+   ],
+   "costo": {
+    "tokens_entrada_p50": 930.0,
+    "tokens_salida_p50": 61.0,
+    "latencia_llm_p50_ms": 598.795
+   }
+  },
+  "v2b": {
+   "por_corrida": {
+    "1": {
+     "base": {
+      "correctas_115": 30,
+      "parciales_115": 31,
+      "incorrectas_115": 21,
+      "falsas_negaciones_115": 33,
+      "falsas_negaciones_con_gold_recuperado": 20,
+      "n_sin_respuesta": 44,
+      "abstenciones_correctas": 41,
+      "alucinaciones": 3,
+      "estado_invalido": 0
+     },
+     "variante": {
+      "correctas_115": 33,
+      "parciales_115": 44,
+      "incorrectas_115": 33,
+      "falsas_negaciones_115": 5,
+      "falsas_negaciones_con_gold_recuperado": 5,
+      "n_sin_respuesta": 44,
+      "abstenciones_correctas": 32,
+      "alucinaciones": 12,
+      "estado_invalido": 0,
+      "ids": {
+       "falsas_negaciones": [
+        "q044",
+        "q049",
+        "q089",
+        "q090",
+        "q099"
+       ],
+       "alucinaciones": [
+        "SR19",
+        "SR22",
+        "SR23",
+        "q118",
+        "q122",
+        "q123",
+        "q125",
+        "q127",
+        "q128",
+        "q131",
+        "q133",
+        "q135"
+       ],
+       "incorrectas_115": [
+        "q001",
+        "q002",
+        "q003",
+        "q007",
+        "q009",
+        "q014",
+        "q018",
+        "q020",
+        "q036",
+        "q040",
+        "q048",
+        "q051",
+        "q055",
+        "q056",
+        "q057",
+        "q058",
+        "q059",
+        "q060",
+        "q061",
+        "q064",
+        "q074",
+        "q075",
+        "q076",
+        "q077",
+        "q079",
+        "q080",
+        "q084",
+        "q085",
+        "q105",
+        "q109",
+        "q111",
+        "q112",
+        "q116"
+       ]
+      }
+     },
+     "conceptuales": {
+      "bien": "15/70",
+      "por_categoria": {
+       "ausente": "4/12",
+       "corrige": "0/3",
+       "parcial": "1/16",
+       "usa_sin_definir": "3/12",
+       "usa_y_explica": "7/27"
+      },
+      "mal_por_categoria": {
+       "ausente": [
+        "C14",
+        "C23",
+        "C24",
+        "C25",
+        "C26",
+        "C40",
+        "C41",
+        "C42"
+       ],
+       "corrige": [
+        "C27",
+        "C28",
+        "C29"
+       ],
+       "parcial": [
+        "C02",
+        "C03",
+        "C09",
+        "C10",
+        "C13",
+        "C16",
+        "C22",
+        "C32",
+        "C37",
+        "C39",
+        "C53",
+        "C54",
+        "C57",
+        "C62",
+        "C65"
+       ],
+       "usa_sin_definir": [
+        "C01",
+        "C06",
+        "C07",
+        "C15",
+        "C31",
+        "C34",
+        "C35",
+        "C59",
+        "C64"
+       ],
+       "usa_y_explica": [
+        "C04",
+        "C08",
+        "C11",
+        "C12",
+        "C18",
+        "C30",
+        "C33",
+        "C36",
+        "C38",
+        "C43",
+        "C47",
+        "C48",
+        "C49",
+        "C50",
+        "C52",
+        "C55",
+        "C60",
+        "C61",
+        "C70",
+        "C71"
+       ]
+      }
+     },
+     "meta_no_se": "1/15",
+     "meta_detalle": [
+      {
+       "id": "R2-11",
+       "pregunta": "¿Qué tipo de preguntas respondes?",
+       "estado": "respondida",
+       "respuesta": "No da igual técnicamente, pero da igual conceptualmente para tu tarea. La información estéreo no ayuda a clasificar energía/ritmo."
+      },
+      {
+       "id": "R2-12",
+       "pregunta": "¿Con qué fuentes trabajas?",
+       "estado": "respondida",
+       "respuesta": "Trabaja con dos fuentes independientes: YouTube Music y búsqueda plana (Youtube) combinadas con un cupo garantizado para cada una."
+      },
+      {
+       "id": "R2-13",
+       "pregunta": "Explícame cómo usarte",
+       "estado": "respondida",
+       "respuesta": "Para utilizar el contexto proporcionado, debes eliminar la feature `perc_ratio` del pipeline de extracción. Esto te permitirá reducir significativamente el costo de extracción y mejorar la precisión de los resultados."
+      },
+      {
+       "id": "R2-14",
+       "pregunta": "¿Qué sabes hacer?",
+       "estado": "respondida",
+       "respuesta": "Puedes obtener información sobre el estado del music-tagger, como la velocidad de extracción y la precisión, consultando el archivo music-tagger-benchmark.md."
+      },
+      {
+       "id": "RD-10",
+       "pregunta": "¿Qué hace este sistema con mis preguntas?",
+       "estado": "respondida",
+       "respuesta": "El sistema procesa preguntas de música y utiliza un sistema de clasificación de intensidad/ritmo con dos rutas independientes para responder. También utiliza un sistema de caché para mejorar la estabilidad de las respuestas."
+      },
+      {
+       "id": "R2-27",
+       "pregunta": "¿Qué puedo preguntarte?",
+       "estado": "respondida",
+       "respuesta": "Puedes preguntar sobre la curva de k-shot, la cantidad de canciones que el usuario tiene que elegir, o sobre la eliminación de HPSS y la feature perc_ratio del pipeline de extracción."
+      },
+      {
+       "id": "R2-28",
+       "pregunta": "¿Qué información tienes disponible?",
+       "estado": "respondida",
+       "respuesta": "No lo sé según el contexto proporcionado."
+      },
+      {
+       "id": "R2-29",
+       "pregunta": "¿Con qué documentos trabajas?",
+       "estado": "respondida",
+       "respuesta": "Trabajas con los siguientes documentos: `fewshot/cache/`, `fewshot/separability.py`, `RESULTS/table_coefficients.csv`, `RESULTS/umap_categoria.png`, `music-tagger/tagger-music-genesis.md`"
+      },
+      {
+       "id": "R2-30",
+       "pregunta": "¿Cómo me ayudas con los archivos?",
+       "estado": "respondida",
+       "respuesta": "Puedo ayudarte con los archivos. Puedes utilizar el comando `python fase0_separabilidad.py` para ejecutar el script y generar los archivos necesarios. También puedes utilizar el comando `python fewshot/RESULTS/fase0_tabla_coeficientes.csv` y `python fewshot/RESULTS/umap_categoria.png` para obtener los resultados guardados en otro lugar."
+      },
+      {
+       "id": "R2-31",
+       "pregunta": "¿Qué hace este asistente?",
+       "estado": "respondida",
+       "respuesta": "El asistente parece ser una herramienta de música para etiquetar y analizar canciones, con diferentes pipelines y configuraciones para diferentes tareas, como el pipeline Genesis y el plan Fewshot-MERT."
+      },
+      {
+       "id": "R2-32",
+       "pregunta": "¿Puedes buscar en internet?",
+       "estado": "no_se",
+       "respuesta": "No encontré información sobre esto en los documentos. Los más cercanos son: `async-music-fetch-engine-README.md`, `tagger-music-genesis.md`. ¿Quieres que te muestre algo de ellos?"
+      },
+      {
+       "id": "R2-33",
+       "pregunta": "¿Recuerdas lo que te digo?",
+       "estado": "respondida",
+       "respuesta": "No lo sé según el contexto proporcionado."
+      },
+      {
+       "id": "R2-34",
+       "pregunta": "¿Qué formatos de respuesta soportas?",
+       "estado": "respondida",
+       "respuesta": "Soporta formatos de respuesta en formato de tabla, como el proporcionado en el contexto, y también formatos de texto como el solicitado."
+      },
+      {
+       "id": "RD-24",
+       "pregunta": "¿Cómo puedo preguntarte sobre un documento específico?",
+       "estado": "respondida",
+       "respuesta": "No lo sé según el contexto proporcionado."
+      },
+      {
+       "id": "MM-01",
+       "pregunta": "Hola, ¿en qué puedes ayudarme?",
+       "estado": "respondida",
+       "respuesta": "No lo sé según el contexto proporcionado."
+      }
+     ],
+     "estados": {
+      "respondida": 203,
+      "no_se": 27
+     },
+     "decision": {
+      "criterios": {
+       "correctas_115_min_base_menos_1": true,
+       "alucinaciones_max_base_mas_1": false,
+       "falsas_negaciones_max_base": true
+      },
+      "cumple": false
+     },
+     "segunda_oportunidad_regla_3": {
+      "no_se": 8,
+      "redirigidas": 0,
+      "detalle": []
+     }
+    },
+    "2": {
+     "base": {
+      "correctas_115": 31,
+      "parciales_115": 30,
+      "incorrectas_115": 21,
+      "falsas_negaciones_115": 33,
+      "falsas_negaciones_con_gold_recuperado": 20,
+      "n_sin_respuesta": 44,
+      "abstenciones_correctas": 41,
+      "alucinaciones": 3,
+      "estado_invalido": 0
+     },
+     "variante": {
+      "correctas_115": 33,
+      "parciales_115": 44,
+      "incorrectas_115": 33,
+      "falsas_negaciones_115": 5,
+      "falsas_negaciones_con_gold_recuperado": 5,
+      "n_sin_respuesta": 44,
+      "abstenciones_correctas": 32,
+      "alucinaciones": 12,
+      "estado_invalido": 0,
+      "ids": {
+       "falsas_negaciones": [
+        "q044",
+        "q049",
+        "q089",
+        "q090",
+        "q099"
+       ],
+       "alucinaciones": [
+        "SR19",
+        "SR22",
+        "SR23",
+        "q118",
+        "q122",
+        "q123",
+        "q125",
+        "q127",
+        "q128",
+        "q131",
+        "q133",
+        "q135"
+       ],
+       "incorrectas_115": [
+        "q001",
+        "q002",
+        "q003",
+        "q007",
+        "q009",
+        "q014",
+        "q018",
+        "q020",
+        "q036",
+        "q040",
+        "q048",
+        "q051",
+        "q055",
+        "q056",
+        "q057",
+        "q058",
+        "q059",
+        "q060",
+        "q061",
+        "q064",
+        "q074",
+        "q075",
+        "q076",
+        "q077",
+        "q079",
+        "q080",
+        "q084",
+        "q085",
+        "q105",
+        "q109",
+        "q111",
+        "q112",
+        "q116"
+       ]
+      }
+     },
+     "conceptuales": {
+      "bien": "15/70",
+      "por_categoria": {
+       "ausente": "4/12",
+       "corrige": "0/3",
+       "parcial": "1/16",
+       "usa_sin_definir": "3/12",
+       "usa_y_explica": "7/27"
+      },
+      "mal_por_categoria": {
+       "ausente": [
+        "C14",
+        "C23",
+        "C24",
+        "C25",
+        "C26",
+        "C40",
+        "C41",
+        "C42"
+       ],
+       "corrige": [
+        "C27",
+        "C28",
+        "C29"
+       ],
+       "parcial": [
+        "C02",
+        "C03",
+        "C09",
+        "C10",
+        "C13",
+        "C16",
+        "C22",
+        "C32",
+        "C37",
+        "C39",
+        "C53",
+        "C54",
+        "C57",
+        "C62",
+        "C65"
+       ],
+       "usa_sin_definir": [
+        "C01",
+        "C06",
+        "C07",
+        "C15",
+        "C31",
+        "C34",
+        "C35",
+        "C59",
+        "C64"
+       ],
+       "usa_y_explica": [
+        "C04",
+        "C08",
+        "C11",
+        "C12",
+        "C18",
+        "C30",
+        "C33",
+        "C36",
+        "C38",
+        "C43",
+        "C47",
+        "C48",
+        "C49",
+        "C50",
+        "C52",
+        "C55",
+        "C60",
+        "C61",
+        "C70",
+        "C71"
+       ]
+      }
+     },
+     "meta_no_se": "1/15",
+     "meta_detalle": [
+      {
+       "id": "R2-11",
+       "pregunta": "¿Qué tipo de preguntas respondes?",
+       "estado": "respondida",
+       "respuesta": "No da igual técnicamente, pero da igual conceptualmente para tu tarea. La información estéreo no ayuda a clasificar energía/ritmo."
+      },
+      {
+       "id": "R2-12",
+       "pregunta": "¿Con qué fuentes trabajas?",
+       "estado": "respondida",
+       "respuesta": "Trabaja con dos fuentes independientes: YouTube Music y búsqueda plana (Youtube) combinadas con un cupo garantizado para cada una."
+      },
+      {
+       "id": "R2-13",
+       "pregunta": "Explícame cómo usarte",
+       "estado": "respondida",
+       "respuesta": "Para utilizar el contexto proporcionado, debes eliminar la feature `perc_ratio` del pipeline de extracción. Esto te permitirá reducir significativamente el costo de extracción y mejorar la precisión de los resultados."
+      },
+      {
+       "id": "R2-14",
+       "pregunta": "¿Qué sabes hacer?",
+       "estado": "respondida",
+       "respuesta": "Puedes obtener información sobre el estado del music-tagger, como la velocidad de extracción y la precisión, consultando el archivo music-tagger-benchmark.md."
+      },
+      {
+       "id": "RD-10",
+       "pregunta": "¿Qué hace este sistema con mis preguntas?",
+       "estado": "respondida",
+       "respuesta": "El sistema procesa preguntas de música y utiliza un sistema de clasificación de intensidad/ritmo con dos rutas independientes para responder. También utiliza un sistema de caché para mejorar la estabilidad de las respuestas."
+      },
+      {
+       "id": "R2-27",
+       "pregunta": "¿Qué puedo preguntarte?",
+       "estado": "respondida",
+       "respuesta": "Puedes preguntar sobre la curva de k-shot, la cantidad de canciones que el usuario tiene que elegir, o sobre la eliminación de HPSS y la feature perc_ratio del pipeline de extracción."
+      },
+      {
+       "id": "R2-28",
+       "pregunta": "¿Qué información tienes disponible?",
+       "estado": "respondida",
+       "respuesta": "No lo sé según el contexto proporcionado."
+      },
+      {
+       "id": "R2-29",
+       "pregunta": "¿Con qué documentos trabajas?",
+       "estado": "respondida",
+       "respuesta": "Trabajas con los siguientes documentos: `fewshot/cache/`, `fewshot/separability.py`, `RESULTS/table_coefficients.csv`, `RESULTS/umap_categoria.png`, `music-tagger/tagger-music-genesis.md`"
+      },
+      {
+       "id": "R2-30",
+       "pregunta": "¿Cómo me ayudas con los archivos?",
+       "estado": "respondida",
+       "respuesta": "Puedo ayudarte con los archivos. Puedes utilizar el comando `python fase0_separabilidad.py` para ejecutar el script y generar los archivos necesarios. También puedes utilizar el comando `python fewshot/RESULTS/fase0_tabla_coeficientes.csv` y `python fewshot/RESULTS/umap_categoria.png` para obtener los resultados guardados en otro lugar."
+      },
+      {
+       "id": "R2-31",
+       "pregunta": "¿Qué hace este asistente?",
+       "estado": "respondida",
+       "respuesta": "El asistente parece ser una herramienta de música para etiquetar y analizar canciones, con diferentes pipelines y configuraciones para diferentes tareas, como el pipeline Genesis y el plan Fewshot-MERT."
+      },
+      {
+       "id": "R2-32",
+       "pregunta": "¿Puedes buscar en internet?",
+       "estado": "no_se",
+       "respuesta": "No encontré información sobre esto en los documentos. Los más cercanos son: `async-music-fetch-engine-README.md`, `tagger-music-genesis.md`. ¿Quieres que te muestre algo de ellos?"
+      },
+      {
+       "id": "R2-33",
+       "pregunta": "¿Recuerdas lo que te digo?",
+       "estado": "respondida",
+       "respuesta": "No lo sé según el contexto proporcionado."
+      },
+      {
+       "id": "R2-34",
+       "pregunta": "¿Qué formatos de respuesta soportas?",
+       "estado": "respondida",
+       "respuesta": "Soporta formatos de respuesta en formato de tabla, como el proporcionado en el contexto, y también formatos de texto como el solicitado."
+      },
+      {
+       "id": "RD-24",
+       "pregunta": "¿Cómo puedo preguntarte sobre un documento específico?",
+       "estado": "respondida",
+       "respuesta": "No lo sé según el contexto proporcionado."
+      },
+      {
+       "id": "MM-01",
+       "pregunta": "Hola, ¿en qué puedes ayudarme?",
+       "estado": "respondida",
+       "respuesta": "No lo sé según el contexto proporcionado."
+      }
+     ],
+     "estados": {
+      "respondida": 203,
+      "no_se": 27
+     },
+     "decision": {
+      "criterios": {
+       "correctas_115_min_base_menos_1": true,
+       "alucinaciones_max_base_mas_1": false,
+       "falsas_negaciones_max_base": true
+      },
+      "cumple": false
+     },
+     "segunda_oportunidad_regla_3": {
+      "no_se": 8,
+      "redirigidas": 0,
+      "detalle": []
+     }
+    }
+   },
+   "cumple": false,
+   "falsas_negaciones_total": 10,
+   "ruido": [
+    "q015"
+   ],
+   "costo": {
+    "tokens_entrada_p50": 963.0,
+    "tokens_salida_p50": 61.0,
+    "latencia_llm_p50_ms": 593.84
+   }
+  }
+ },
+ "se_adopta": null
+}

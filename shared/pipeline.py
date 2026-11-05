@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING, Literal, Protocol
 import requests
 from pydantic import BaseModel
 
-from shared.answers import ANSWER_SCHEMA, parse_structured, render
+from shared.answers import SCHEMAS, parse_structured, render
 from shared.eval.grounding import GroundingResult, should_abstain
 from shared.llm import LLMClient
 from shared.memory import build_messages, parse_rewrite
@@ -555,7 +555,10 @@ class Pipeline:
             llm__provider=self.llm.provider,
         ) as current:
             if self.config.prompt_version in STRUCTURED_PROMPTS:
-                completion = self.llm.chat([{"role": "user", "content": prompt}], json_format=ANSWER_SCHEMA)
+                completion = self.llm.chat(
+                    [{"role": "user", "content": prompt}],
+                    json_format=SCHEMAS[self.config.prompt_version],
+                )
             else:
                 completion = self.llm.complete(prompt)
 

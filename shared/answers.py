@@ -20,6 +20,18 @@ ANSWER_SCHEMA = {
 }
 
 
+BINARY_SCHEMA = {
+    "type": "object",
+    "required": ["estado", "respuesta"],
+    "properties": {
+        "estado": {"type": "string", "enum": ["respondida", "no_se"]},
+        "respuesta": {"type": "string"},
+    },
+}
+
+SCHEMAS = {"v2": ANSWER_SCHEMA, "v2a": BINARY_SCHEMA, "v2b": BINARY_SCHEMA}
+
+
 @dataclass(frozen=True)
 class StructuredAnswer:
     state: str

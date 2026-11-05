@@ -34,4 +34,4 @@ docker compose -f docker-compose-dev.yml up -d embedder mlflow-server
 python experiments/router-fallback/run.py
 ```
 
-Necesita `answers_juzgadas.csv` del experimento N.º 11 en su carpeta de resultados. Reentrena el clasificador con el TEI del puerto 1010, escribe `results/<EXP>/summary.json` y `router_reentrenado.npz`, y registra una corrida en MLflow. Si el `summary.json` ya existe, se detiene. Las respuestas con su ruta (`answers_con_ruta.csv`) no se versionan.
+Necesita `answers_juzgadas.csv` del experimento N.º 11 en su carpeta de resultados. Reentrena el clasificador con el TEI del puerto 1010, escribe `results/<EXP>/summary.json` y `router_reentrenado.npz`, y registra una corrida en MLflow. Si el `summary.json` ya existe, se detiene. Las respuestas con su ruta (`answers_con_ruta.csv`) se versionan en la carpeta de resultados.

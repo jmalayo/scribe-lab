@@ -72,3 +72,19 @@ def test_prompt_v1_keeps_free_text_and_no_status():
     result = make_pipeline(llm=FakeLLM(text="No lo sé según el contexto proporcionado.")).run("q")
 
     assert (result.answer_status, result.abstained) == (None, False)
+
+
+@pytest.mark.parametrize("version", ["v2a", "v2b"])
+def test_binary_prompts_extend_v1_and_ask_for_two_states(version):
+
+    from shared.answers import BINARY_SCHEMA
+    from shared.prompts import ANSWER_PROMPT_V1, ANSWER_PROMPTS
+
+    llm = FakeLLM(text=json.dumps({"estado": "respondida", "respuesta": "16 workers."}))
+    result = make_pipeline(config=make_config(prompt_version=version), llm=llm).run("q")
+
+    assert ANSWER_PROMPTS[version].startswith(ANSWER_PROMPT_V1)
+    assert ("Usa \"no_se\" solo si" in ANSWER_PROMPTS[version]) == (version == "v2b")
+    assert "parcial" not in ANSWER_PROMPTS[version] and "no definen" not in ANSWER_PROMPTS[version]
+    assert llm.formats == [BINARY_SCHEMA]
+    assert (result.answer, result.answer_status) == ("16 workers.", "respondida")

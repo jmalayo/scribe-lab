@@ -34,12 +34,28 @@ ANSWER_PROMPT_V2 = dedent("""
     Responde solo con un objeto JSON con las claves "estado", "respuesta", "falta" y "tema".
     """)
 
+BINARY_STATUS_INSTRUCTION = (
+    'Devuelve solo un objeto JSON con las claves "estado" y "respuesta". "estado" es "respondida" si respondes '
+    'con el contexto, o "no_se" si el contexto no contiene la respuesta; en ese caso deja "respuesta" vacía.\n'
+)
+
+FALSE_NEGATION_INSTRUCTION = (
+    'Usa "no_se" solo si el contexto no tiene nada que responda la pregunta. Si el contexto responde una parte, '
+    "responde esa parte.\n"
+)
+
+ANSWER_PROMPT_V2A = ANSWER_PROMPT_V1 + BINARY_STATUS_INSTRUCTION
+
+ANSWER_PROMPT_V2B = ANSWER_PROMPT_V2A + FALSE_NEGATION_INSTRUCTION
+
 ANSWER_PROMPTS = {
     "v1": ANSWER_PROMPT_V1,
     "v2": ANSWER_PROMPT_V2,
+    "v2a": ANSWER_PROMPT_V2A,
+    "v2b": ANSWER_PROMPT_V2B,
 }
 
-STRUCTURED_PROMPTS = frozenset({"v2"})
+STRUCTURED_PROMPTS = frozenset({"v2", "v2a", "v2b"})
 
 REWRITE_SYSTEM_V2 = dedent("""
     Reescribís la última pregunta de una conversación para que se entienda sola y sirva para buscar en documentos técnicos.
