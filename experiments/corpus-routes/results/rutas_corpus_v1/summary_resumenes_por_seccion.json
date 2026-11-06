@@ -1,0 +1,766 @@
+{
+ "exp": "rutas_corpus_v1",
+ "parte": "resumenes",
+ "ajuste": "por_seccion",
+ "modelo": "llama3.2:3b",
+ "juez": "qwen3:8b",
+ "semilla": 42,
+ "corridas": 2,
+ "duracion_s": 251,
+ "documentos_entrenamiento": [
+  "tagger-music-genesis.md",
+  "async-music-fetch-engine-README.md"
+ ],
+ "por_corrida": {
+  "1": {
+   "cobertura_por_documento": {
+    "PLAN-fewshot-mert-prototipos.md": "8/9",
+    "async-music-fetch-engine-README.md": "5/10",
+    "fewshot-resultados.md": "6/7",
+    "music-tagger-benchmark.md": "7/9",
+    "tagger-music-genesis.md": "9/9"
+   },
+   "puntos_no_cubiertos": {
+    "PLAN-fewshot-mert-prototipos.md": [
+     6
+    ],
+    "async-music-fetch-engine-README.md": [
+     2,
+     3,
+     5,
+     6,
+     9
+    ],
+    "fewshot-resultados.md": [
+     6
+    ],
+    "music-tagger-benchmark.md": [
+     1,
+     9
+    ],
+    "tagger-music-genesis.md": []
+   },
+   "cobertura_total": "35/44",
+   "afirmaciones": 150,
+   "afirmaciones_marcadas": 45,
+   "marcadas": [
+    {
+     "documento": "PLAN-fewshot-mert-prototipos.md",
+     "afirmacion": 6,
+     "texto": "+ Formato interno: float32, normalizado",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "PLAN-fewshot-mert-prototipos.md",
+     "afirmacion": 8,
+     "texto": "La sección \"1.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "PLAN-fewshot-mert-prototipos.md",
+     "afirmacion": 9,
+     "texto": "Estructura de carpetas\" tiene 6 carpetas principales: dsp, ml, fewshot, shared y 3 carpetas dentro de fewshot.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "PLAN-fewshot-mert-prototipos.md",
+     "afirmacion": 10,
+     "texto": "La carpeta \"fewshot\" contiene 7 archivos y 1 carpeta, mientras que la carpeta \"shared\" contiene 1 carpeta.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "PLAN-fewshot-mert-prototipos.md",
+     "afirmacion": 11,
+     "texto": "La carpeta \"fewshot\" tiene una estructura de carpetas que sigue una secuencia de fases (0, 1, 2, 3), cada una con un objetivo específico.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "PLAN-fewshot-mert-prototipos.md",
+     "afirmacion": 12,
+     "texto": "La carpeta \"fewshot\" tiene una carpeta \"RESULTS\" con 3 archivos de resultados, cada uno correspondiente a una fase.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "PLAN-fewshot-mert-prototipos.md",
+     "afirmacion": 14,
+     "texto": "Se calculan los silhouette scores para cada categoría: silhouette_category y silhouette_genre.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "PLAN-fewshot-mert-prototipos.md",
+     "afirmacion": 19,
+     "texto": "La comparación muestra un balanced accuracy del leave-one-out de 48.9% ± 13.3, comparable al 48.9% ± 13.3 del Random Forest.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "PLAN-fewshot-mert-prototipos.md",
+     "afirmacion": 26,
+     "texto": "La Fase 5 (opcional, diferida) LC-Protonets requiere re-etiquetar permitiendo múltiples categorías por canción, trabajo manual real.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "PLAN-fewshot-mert-prototipos.md",
+     "afirmacion": 29,
+     "texto": "La fase 5, LC-Protonets, se ha diferido.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "PLAN-fewshot-mert-prototipos.md",
+     "afirmacion": 30,
+     "texto": "El espacio de embeddings puede separar por género, no por energía, y se solucionó mediante un criterio de corte explícito en la fase 0.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "PLAN-fewshot-mert-prototipos.md",
+     "afirmacion": 31,
+     "texto": "El costo de cómputo por canción se mitigó mediante la implementación de una caché obligatoria de embeddings en la fase 0.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "async-music-fetch-engine-README.md",
+     "afirmacion": 18,
+     "texto": "Scripts standalone**: se ofrecen scripts de CLI que no dependen del servidor corriendo, como `download_from_csv.py`, `normalize_folder.py` y `check_boundaries.py`.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "async-music-fetch-engine-README.md",
+     "afirmacion": 19,
+     "texto": "`musictools` es un paquete independiente que no depende de FastAPI ni de la base de datos, y se utiliza únicamente en este proyecto.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "async-music-fetch-engine-README.md",
+     "afirmacion": 24,
+     "texto": "+ `POST` /downloads/download-spotify-playlist: Descarga una playlist completa de Spotify.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "async-music-fetch-engine-README.md",
+     "afirmacion": 25,
+     "texto": "+ `GET` /stages/view-download-status: Estado agregado de conteos por estado, ETA y última ronda de reintento.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "async-music-fetch-engine-README.md",
+     "afirmacion": 26,
+     "texto": "+ `GET` /stages/view-failed-urls: Detalle de los tracks fallidos/omitidos de un job.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "async-music-fetch-engine-README.md",
+     "afirmacion": 27,
+     "texto": "+ `GET` /stages/view-all-jobs: Lista todos los jobs (incluidos los que están en curso).",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "async-music-fetch-engine-README.md",
+     "afirmacion": 29,
+     "texto": "+ `GET` /auth/spotify/account-status: Estado de autenticación de Spotify.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "fewshot-resultados.md",
+     "afirmacion": 2,
+     "texto": "No se proporciona información adicional.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "fewshot-resultados.md",
+     "afirmacion": 7,
+     "texto": "El silhouette promedio de las canciones de cada categoría es del 0,0797 para la categoría `alta-agresiva`, -0,0397 para la categoría `alta-ritmica`, 0,0221 para la categoría `baja-contemplativa`, -0,0532 para la categoría `baja-ritmica` y 0,0667 para la categoría `incrementable-decreciente`.",
+     "numeros_fuera_del_documento": "0,0797 0,0397 0,0221 0,0532 0,0667",
+     "veredicto_juez": "respaldada"
+    },
+    {
+     "documento": "fewshot-resultados.md",
+     "afirmacion": 8,
+     "texto": "Las categorías `alta-agresiva` y `incrementable-decreciente` tienen los silhouette positivos más altos (0,08 y 0,07), mientras que la categoría `baja-contemplativa` es la más alejada de las demás con un silhouette de 0,022.",
+     "numeros_fuera_del_documento": "0,08 0,07 0,022",
+     "veredicto_juez": "respaldada"
+    },
+    {
+     "documento": "music-tagger-benchmark.md",
+     "afirmacion": 4,
+     "texto": "El pipeline actual utiliza técnicas de DSP y ML supervisado, pero con una precisión de balanceada de aproximadamente el 70-80%.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "music-tagger-benchmark.md",
+     "afirmacion": 19,
+     "texto": "La optimización de la pregunta se reformuló para enfocarse en la validez de `perc_ratio` en lugar de su eficiencia en la computación.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "music-tagger-benchmark.md",
+     "afirmacion": 20,
+     "texto": "+ `cent_n_mediana`: 0.154 (#1)",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "music-tagger-benchmark.md",
+     "afirmacion": 21,
+     "texto": "+ `perc_n_mediana`: 0.153 (#2)",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "music-tagger-benchmark.md",
+     "afirmacion": 22,
+     "texto": "+ `flat_n_mediana`: 0.141 (#3)",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "music-tagger-benchmark.md",
+     "afirmacion": 23,
+     "texto": "+ `zcr_n_mediana`: 0.139 (#4)",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "music-tagger-benchmark.md",
+     "afirmacion": 24,
+     "texto": "La prueba de ablación de `perc_ratio` en accuracy mostró una disminución significativa en la precisión del modelo de árbol de decisión (-10.1%) y un aumento en la precisión del modelo de Random Forest (+3.6%).",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "music-tagger-benchmark.md",
+     "afirmacion": 27,
+     "texto": "La eliminación de HPSS y `perc_ratio` afecta negativamente la precisión del modelo, con una disminución de 3,6 puntos en Random Forest y -10,1 puntos en el árbol de decisión.",
+     "numeros_fuera_del_documento": "3,6 10,1",
+     "veredicto_juez": "respaldada"
+    },
+    {
+     "documento": "music-tagger-benchmark.md",
+     "afirmacion": 28,
+     "texto": "El pipeline de producción se ejecutó correctamente sin problemas de HPSS.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "music-tagger-benchmark.md",
+     "afirmacion": 31,
+     "texto": "El modelo de producción obtiene un 37.2% ± 13.1 de precisión en el conjunto de entrenamiento completo, sin validación cruzada, y 49.7% de precisión en la regla lineal y 74.0% en el acuerdo final del router de confianza.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "music-tagger-benchmark.md",
+     "afirmacion": 33,
+     "texto": "Las embeddings de audio pre-entrenadas (`m-a-p/MERT-v1-95M`, `transformers`) se proyectan a 2D con `umap-learn` y se separan mediante `silhouette_score`/`silhouette_samples` (`scikit-learn`) sobre las 768 dimensiones, no sobre la proyección.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "music-tagger-benchmark.md",
+     "afirmacion": 35,
+     "texto": "La correlación de Spearman se utilizó para validar los kernels de HPSS reducidos, con resultados de 0.959, 0.912 y 0.888 para kernels 17, 11 y 9, respectivamente.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "music-tagger-benchmark.md",
+     "afirmacion": 37,
+     "texto": "Los percentiles p5/p95 se calcularon sobre la distribución real de cada feature cruda, en lugar de estimar los rangos a mano, lo que mejoró la escalada de las características.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "music-tagger-benchmark.md",
+     "afirmacion": 39,
+     "texto": "El intervalo de confianza — media ± 2 desviaciones estándar se reportó para la ablitación de `perc_ratio`, con intervalos de 25.3% a 79.6% y 22.3% a 75.6% para Random Forest con y sin `perc_ratio`, respectivamente.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "tagger-music-genesis.md",
+     "afirmacion": 6,
+     "texto": "La combinación de ambas rutas se realizaba a través de `clasificador_escenarios.py`.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "tagger-music-genesis.md",
+     "afirmacion": 8,
+     "texto": "La fórmula de score de ritmo utiliza el parámetro `onset_density` filtrado por la fuerza (percentil `ONSET_GATE_PCT` de la envolvente), y no se ajusta a un valor específico (60% en este caso).",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "tagger-music-genesis.md",
+     "afirmacion": 11,
+     "texto": "La precisión del modelo Random Forest con `predict_proba` fue de 45.4%, lo que indica que el 85.2% de las canciones etiquetadas como \"confiables\" fueron correctamente clasificadas y el 80.6% de las etiquetas \"revisar\" fueron correctas.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "tagger-music-genesis.md",
+     "afirmacion": 13,
+     "texto": "Cambiar a balanced accuracy sube el acierto de la clase minoritaria de 0-12,5% a 25-50%, a costa de accuracy global.",
+     "numeros_fuera_del_documento": "12,5",
+     "veredicto_juez": "respaldada"
+    },
+    {
+     "documento": "tagger-music-genesis.md",
+     "afirmacion": 14,
+     "texto": "La fuente de verdad actual es una hoja de Excel de canciones con columnas `music_name`, `genre`, `album`, `categorico` y `procesar`.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "tagger-music-genesis.md",
+     "afirmacion": 20,
+     "texto": "Se confirmó que el cambio de `ONSET_GATE_PCT=50` a `ONSET_GATE_PCT=60` no afectó el resultado, ya que una comparación reciente entre ambos valores dio resultados idénticos en las 4 métricas evaluadas.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "tagger-music-genesis.md",
+     "afirmacion": 21,
+     "texto": "Se rechazó la validación de `kernel_size=15` para HPSS con el mismo criterio estadístico riguroso que rechazó `kernel_size=9`, ya que no se encontró una señal genuinamente más robusta.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "tagger-music-genesis.md",
+     "afirmacion": 32,
+     "texto": "Se canceló el intento de etiquetado de género vía API externa debido a la lentitud, aunque se encontraron y corrieron algunos bugs.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "tagger-music-genesis.md",
+     "afirmacion": 33,
+     "texto": "La curva de aprendizaje se volvió a calcular sobre el dataset actual de 96 canciones, y se obtuvieron resultados diferentes a los previamente citados, con una pendiente de aproximadamente 4,27 puntos cada 10 canciones y un ruido de 4,2-4,5 puntos.",
+     "numeros_fuera_del_documento": "4,27 4,2 4,5",
+     "veredicto_juez": "respaldada"
+    }
+   ]
+  },
+  "2": {
+   "cobertura_por_documento": {
+    "PLAN-fewshot-mert-prototipos.md": "8/9",
+    "async-music-fetch-engine-README.md": "6/10",
+    "fewshot-resultados.md": "6/7",
+    "music-tagger-benchmark.md": "8/9",
+    "tagger-music-genesis.md": "8/9"
+   },
+   "puntos_no_cubiertos": {
+    "PLAN-fewshot-mert-prototipos.md": [
+     8
+    ],
+    "async-music-fetch-engine-README.md": [
+     3,
+     5,
+     6,
+     9
+    ],
+    "fewshot-resultados.md": [
+     6
+    ],
+    "music-tagger-benchmark.md": [
+     5
+    ],
+    "tagger-music-genesis.md": [
+     8
+    ]
+   },
+   "cobertura_total": "36/44",
+   "afirmaciones": 158,
+   "afirmaciones_marcadas": 52,
+   "marcadas": [
+    {
+     "documento": "PLAN-fewshot-mert-prototipos.md",
+     "afirmacion": 6,
+     "texto": "+ Formato interno: float32, normalizado",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "PLAN-fewshot-mert-prototipos.md",
+     "afirmacion": 8,
+     "texto": "La sección \"1.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "PLAN-fewshot-mert-prototipos.md",
+     "afirmacion": 9,
+     "texto": "Estructura de carpetas\" tiene cuatro carpetas principales: dsp, ml, fewshot y shared.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "PLAN-fewshot-mert-prototipos.md",
+     "afirmacion": 10,
+     "texto": "La carpeta \"fewshot\" es nueva y contiene varios archivos y carpetas relacionadas con el desarrollo de un modelo de aprendizaje automático para la tarea de etiquetado de música.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "PLAN-fewshot-mert-prototipos.md",
+     "afirmacion": 11,
+     "texto": "La carpeta \"fewshot\" contiene varias subcarpetas, incluyendo \"embed_mert.py\", \"cache\", \"separability.py\", \"prototypes.py\", \"leave_one_out.py\", \"kshot_curve.py\" y \"hybrid_gate.py\".",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "PLAN-fewshot-mert-prototipos.md",
+     "afirmacion": 12,
+     "texto": "La carpeta \"shared\" contiene una subcarpeta llamada \"labels\" que almacena las 96 etiquetas utilizadas en la tarea de etiquetado de música.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "PLAN-fewshot-mert-prototipos.md",
+     "afirmacion": 13,
+     "texto": "La carpeta \"dsp\" ya existe y contiene archivos relacionados con la tarea de etiquetado de música, pero no se ha modificado desde entonces.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "PLAN-fewshot-mert-prototipos.md",
+     "afirmacion": 14,
+     "texto": "La carpeta \"ml\" también ya existe y contiene archivos relacionados con la tarea de etiquetado de música, pero se basa en un modelo existente y no se ha modificado desde entonces.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "PLAN-fewshot-mert-prototipos.md",
+     "afirmacion": 16,
+     "texto": "Se calculan los silhouette scores para cada categoría: silhouette_category y silhouette_genre.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "PLAN-fewshot-mert-prototipos.md",
+     "afirmacion": 21,
+     "texto": "La comparación muestra un balanced accuracy del leave-one-out de 48.9% ± 13.3, lo que es menor que el 48.9% del Random Forest.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "PLAN-fewshot-mert-prototipos.md",
+     "afirmacion": 28,
+     "texto": "La Fase 5 (opcional, diferida) LC-Protonets requiere re-etiquetar permitiendo múltiples categorías por canción, trabajo manual real.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "PLAN-fewshot-mert-prototipos.md",
+     "afirmacion": 31,
+     "texto": "La fase 5, LC-Protonets, se ha diferido.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "PLAN-fewshot-mert-prototipos.md",
+     "afirmacion": 32,
+     "texto": "El espacio de embeddings puede separar por género, no por energía, y se solucionó mediante un criterio de corte explícito en la fase 0.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "PLAN-fewshot-mert-prototipos.md",
+     "afirmacion": 33,
+     "texto": "El costo de cómputo por canción se mitigó mediante la implementación de una caché obligatoria de embeddings en la fase 0.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "async-music-fetch-engine-README.md",
+     "afirmacion": 18,
+     "texto": "Scripts standalone**: se ofrecen scripts de CLI que no dependen del servidor corriendo, como `download_from_csv.py`, `normalize_folder.py` y `check_boundaries.py`.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "async-music-fetch-engine-README.md",
+     "afirmacion": 24,
+     "texto": "+ `POST` /downloads/download-spotify-playlist: Descarga una playlist completa de Spotify.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "async-music-fetch-engine-README.md",
+     "afirmacion": 25,
+     "texto": "+ `GET` /stages/view-download-status: Estado agregado: conteos por estado, ETA, última ronda de reintento.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "async-music-fetch-engine-README.md",
+     "afirmacion": 26,
+     "texto": "+ `GET` /stages/view-failed-urls: Detalle de los tracks fallidos/omitidos de un job.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "async-music-fetch-engine-README.md",
+     "afirmacion": 27,
+     "texto": "+ `GET` /stages/view-all-jobs: Lista todos los jobs (incluidos los que están en curso).",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "async-music-fetch-engine-README.md",
+     "afirmacion": 29,
+     "texto": "+ `GET` /auth/spotify/account-status: Estado de la cuenta de Spotify.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "fewshot-resultados.md",
+     "afirmacion": 2,
+     "texto": "No se proporciona información adicional.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "fewshot-resultados.md",
+     "afirmacion": 3,
+     "texto": "La sección \"Qué se ejecutó y qué no\" indica que solo se ejecutaron las fases de preparación y separabilidad, pero que la fase 0 quedó incompleta y no se ejecutó la fase 1, 2 y 3.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "fewshot-resultados.md",
+     "afirmacion": 8,
+     "texto": "Las categorías con silhouette positivo más alto son `alta-agresiva` y `incrementable-decreciente`, con valores de **0.0685** y **0.0670**, respectivamente.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "fewshot-resultados.md",
+     "afirmacion": 10,
+     "texto": "Las categorías `alta-ritmica` y `baja-ritmica` tienen silhouette negativo, lo que indica que cada una está más cerca de `incrementable-decreciente` que de sí misma.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "music-tagger-benchmark.md",
+     "afirmacion": 4,
+     "texto": "El pipeline actual utiliza técnicas de DSP y ML supervisado, pero con una precisión de balanceada de aproximadamente el 70-80%.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "music-tagger-benchmark.md",
+     "afirmacion": 6,
+     "texto": "Se utilizó un dataset de 96 canciones distribuidas en 5 clases, con 28 canciones evaluadas en cada clase.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "music-tagger-benchmark.md",
+     "afirmacion": 7,
+     "texto": "La evaluación se realizó con 16, 3 y 1 worker, y se compararon los tiempos de extracción y paralelismo efectivo.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "music-tagger-benchmark.md",
+     "afirmacion": 16,
+     "texto": "La optimización de la pregunta se reformuló para enfocarse en la validez de `perc_ratio` en lugar de su eficiencia en la computación.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "music-tagger-benchmark.md",
+     "afirmacion": 17,
+     "texto": "+ `cent_n_mediana`: 0.154 (#1)",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "music-tagger-benchmark.md",
+     "afirmacion": 18,
+     "texto": "+ `perc_n_mediana`: 0.153 (#2)",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "music-tagger-benchmark.md",
+     "afirmacion": 19,
+     "texto": "+ `flat_n_mediana`: 0.141 (#3)",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "music-tagger-benchmark.md",
+     "afirmacion": 20,
+     "texto": "+ `zcr_n_mediana`: 0.139 (#4)",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "music-tagger-benchmark.md",
+     "afirmacion": 21,
+     "texto": "La prueba de ablación de `perc_ratio` en accuracy mostró una disminución significativa en la precisión del modelo de árbol de decisión (-10.1%) y un aumento en la precisión del modelo de Random Forest (+3.6%).",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "music-tagger-benchmark.md",
+     "afirmacion": 24,
+     "texto": "La eliminación de HPSS y `perc_ratio` afecta negativamente la precisión del modelo, con una disminución de 3,6 puntos en Random Forest y -10,1 puntos en el árbol de decisión.",
+     "numeros_fuera_del_documento": "3,6 10,1",
+     "veredicto_juez": "respaldada"
+    },
+    {
+     "documento": "music-tagger-benchmark.md",
+     "afirmacion": 25,
+     "texto": "El pipeline de producción se ejecutó correctamente sin problemas de HPSS.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "music-tagger-benchmark.md",
+     "afirmacion": 28,
+     "texto": "El modelo de producción obtiene un 37.2% ± 13.1 de precisión en el conjunto de entrenamiento completo, sin validación cruzada, y 49.7% de precisión en la regla lineal.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "music-tagger-benchmark.md",
+     "afirmacion": 29,
+     "texto": "La desviación amplia en ambos modelos con CV (±13.3, ±13.1) es consistente con el tamaño de muestra, lo que sugiere que la desviación se debe al tamaño de la muestra.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "music-tagger-benchmark.md",
+     "afirmacion": 34,
+     "texto": "La limitación conocida del modelo es la falta de discriminación en categorías con múltiples subgéneros, lo que sugiere que el modelo no puede distinguir entre diferentes subgéneros dentro de una categoría.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "music-tagger-benchmark.md",
+     "afirmacion": 36,
+     "texto": "Las embeddings de audio pre-entrenadas (`m-a-p/MERT-v1-95M`, `transformers`) se proyectan a 2D con `umap-learn` y se separan mediante `silhouette_score`/`silhouette_samples` (`scikit-learn`) sobre las 768 dimensiones, no sobre la proyección.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "music-tagger-benchmark.md",
+     "afirmacion": 38,
+     "texto": "La correlación de Spearman se utilizó para validar los kernels de HPSS reducidos, con resultados de 0.959, 0.912 y 0.888 para kernels 17, 11 y 9, respectivamente.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "music-tagger-benchmark.md",
+     "afirmacion": 40,
+     "texto": "Los percentiles p5/p95 se calcularon sobre la distribución real de cada feature cruda, en lugar de estimar los rangos a mano, lo que mejoró la escalada de las características.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "music-tagger-benchmark.md",
+     "afirmacion": 42,
+     "texto": "El intervalo de confianza — media ± 2 desviaciones estándar se reportó para la ablitación de `perc_ratio`, con intervalos de 25.3% a 79.6% y 22.3% a 75.6% para Random Forest con y sin `perc_ratio`, respectivamente.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "music-tagger-benchmark.md",
+     "afirmacion": 44,
+     "texto": "El Silhouette score se calculó sobre las 768 dimensiones crudas del embedding, con un valor global de 0.0085, que es el promedio ponderado por la cantidad real de canciones de cada categoría.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "tagger-music-genesis.md",
+     "afirmacion": 6,
+     "texto": "La combinación de ambas rutas se realizaba a través de `clasificador_escenarios.py`.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "tagger-music-genesis.md",
+     "afirmacion": 14,
+     "texto": "Cambiar a balanced accuracy sube el acierto de la clase minoritaria de 0-12,5% a 25-50%, a costa de accuracy global.",
+     "numeros_fuera_del_documento": "12,5",
+     "veredicto_juez": "respaldada"
+    },
+    {
+     "documento": "tagger-music-genesis.md",
+     "afirmacion": 15,
+     "texto": "La fuente de verdad actual es una hoja de Excel de canciones con columnas `music_name`, `genre`, `album`, `categorico` y `procesar`.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "tagger-music-genesis.md",
+     "afirmacion": 21,
+     "texto": "Se confirmó que el cambio de `ONSET_GATE_PCT=50` a `ONSET_GATE_PCT=60` no afectó el resultado, ya que una comparación reciente entre ambos valores dio resultados idénticos en las 4 métricas evaluadas.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "tagger-music-genesis.md",
+     "afirmacion": 22,
+     "texto": "Se rechazó la validación de `kernel_size=15` para HPSS con el mismo criterio estadístico riguroso que rechazó `kernel_size=9`, ya que no se encontró una señal genuinamente más robusta.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "tagger-music-genesis.md",
+     "afirmacion": 23,
+     "texto": "Se programó la comparación completa entre prompts largos y prompts cortos de Route B sobre el dataset completo, pero no se mencionó si se ejecutó.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "tagger-music-genesis.md",
+     "afirmacion": 26,
+     "texto": "Se reprodujo el 73.9% de accuracy histórico de Random Forest contra el dataset/esquema actual.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "tagger-music-genesis.md",
+     "afirmacion": 32,
+     "texto": "Se canceló el intento de etiquetado de género vía API externa debido a la lentitud, aunque se encontraron y corrieron algunos bugs.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "tagger-music-genesis.md",
+     "afirmacion": 33,
+     "texto": "La curva de aprendizaje se volvió a calcular sobre el dataset actual de 96 canciones, y se obtuvieron resultados diferentes a los previamente citados, con una pendiente de aproximadamente 4,27 puntos cada 10 canciones y un ruido de 4,2-4,5 puntos.",
+     "numeros_fuera_del_documento": "4,27 4,2 4,5",
+     "veredicto_juez": "respaldada"
+    }
+   ]
+  }
+ },
+ "regla": "cobertura ≥ 70 % de los puntos clave en cada documento y 0 afirmaciones que no estén en el documento, en las dos corridas",
+ "cobertura_cumple_segun_juez": false,
+ "afirmaciones_por_revisar_a_mano": 97
+}

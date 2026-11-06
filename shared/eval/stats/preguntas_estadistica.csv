@@ -1,0 +1,54 @@
+id,pregunta,operacion,termino,documento
+ST01,¿Cuántas veces aparece HPSS en los documentos?,menciones,HPSS,todos
+ST02,¿Cuántas veces se menciona la separación armónico-percusiva?,menciones,HPSS,todos
+ST03,¿Cuántas menciones de MERT hay en el corpus?,menciones,MERT,todos
+ST04,¿Cuántas veces sale CLAP?,menciones,CLAP,todos
+ST05,¿Cuántas veces se habla de Random Forest?,menciones,Random Forest,todos
+ST06,¿Cuántas veces aparece la palabra silhouette?,menciones,silhouette,todos
+ST07,¿Cuántas veces se mencionan los workers?,menciones,workers,todos
+ST08,¿Cuántas veces aparece Spotify?,menciones,Spotify,todos
+ST09,¿Cuántas veces se nombra librosa?,menciones,librosa,todos
+ST10,¿Cuántas menciones tiene perc_ratio?,menciones,perc_ratio,todos
+ST11,¿Cuántas veces se usa Spearman?,menciones,Spearman,todos
+ST12,¿Cuántas veces aparecen las cookies?,menciones,cookies,todos
+ST13,¿Cuántas veces se menciona el kernel?,menciones,kernel,todos
+ST14,¿Cuántas veces salen los embeddings?,menciones,embeddings,todos
+ST15,¿Cuántas veces aparece Docker?,menciones,Docker,todos
+ST16,¿Cuántas veces aparece HPSS en tagger-music-genesis.md?,menciones,HPSS,tagger-music-genesis.md
+ST17,¿Cuántas veces se menciona MERT en fewshot-resultados.md?,menciones,MERT,fewshot-resultados.md
+ST18,¿Cuántas veces aparece Spotify en music-tagger-benchmark.md?,menciones,Spotify,music-tagger-benchmark.md
+ST19,¿Cuántas veces aparece XGBoost?,menciones,XGBoost,todos
+ST20,¿Cuántas veces se menciona Whisper?,menciones,Whisper,todos
+ST21,¿Cuántas veces aparece Nova Micro en los documentos?,menciones,Nova Micro,todos
+ST22,¿Cuántas veces se habla de SVM?,menciones,SVM,todos
+ST23,¿Cuántas veces sale PostgreSQL?,menciones,PostgreSQL,todos
+ST24,¿Cuántas menciones de Redis hay?,menciones,Redis,todos
+ST25,¿En qué documentos aparece yt-dlp?,documentos,yt-dlp,todos
+ST26,¿En qué documentos se menciona librosa?,documentos,librosa,todos
+ST27,¿Qué documentos hablan de balanced accuracy?,documentos,balanced accuracy,todos
+ST28,¿En qué archivos aparece k-shot?,documentos,k-shot,todos
+ST29,¿En qué documentos sale Random Forest?,documentos,Random Forest,todos
+ST30,¿Qué documentos mencionan zero-shot?,documentos,zero-shot,todos
+ST31,¿En qué documentos aparece CNN?,documentos,CNN,todos
+ST32,¿Qué documento menciona más HPSS?,documento_top,HPSS,todos
+ST33,¿Qué documento habla más de MERT?,documento_top,MERT,todos
+ST34,¿En qué documento aparece más silhouette?,documento_top,silhouette,todos
+ST35,¿Qué documento menciona más los prototipos?,documento_top,prototipos,todos
+ST36,¿Cuál es el documento que más habla de embeddings?,documento_top,embeddings,todos
+ST37,¿Qué documento menciona más el género?,documento_top,género,todos
+ST38,¿Qué documento habla más de workers?,documento_top,workers,todos
+ST39,¿Qué documento menciona más XGBoost?,documento_top,XGBoost,todos
+ST40,¿Cuántos documentos y fragmentos tiene el corpus?,tamano,ninguno,todos
+ST41,¿Cuántos fragmentos tiene music-tagger-benchmark.md?,tamano,ninguno,music-tagger-benchmark.md
+ST42,¿Cuántos documentos hay?,tamano,ninguno,todos
+ST43,¿Cuántos fragmentos tiene fewshot-resultados.md?,tamano,ninguno,fewshot-resultados.md
+ST44,¿Qué tan largo es async-music-fetch-engine-README.md?,tamano,ninguno,async-music-fetch-engine-README.md
+ST45,¿Cuáles son los temas principales de music-tagger-benchmark.md?,temas,ninguno,music-tagger-benchmark.md
+ST46,¿De qué temas habla más tagger-music-genesis.md?,temas,ninguno,tagger-music-genesis.md
+ST47,¿Cuáles son los términos principales de PLAN-fewshot-mert-prototipos.md?,temas,ninguno,PLAN-fewshot-mert-prototipos.md
+ST48,¿De qué trata principalmente fewshot-resultados.md según sus términos?,temas,ninguno,fewshot-resultados.md
+ST49,¿Cuáles son los temas más fuertes de async-music-fetch-engine-README.md?,temas,ninguno,async-music-fetch-engine-README.md
+ST50,¿Cuántas veces aparece Kubernetes?,menciones,ninguno,todos
+ST51,¿Cuántas veces se menciona TensorFlow?,menciones,ninguno,todos
+ST52,¿En qué documentos aparece la palabra mood?,documentos,ninguno,todos
+ST53,¿Qué documento habla más de Bach?,documento_top,ninguno,todos

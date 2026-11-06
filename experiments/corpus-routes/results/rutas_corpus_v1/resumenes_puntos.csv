@@ -1,0 +1,89 @@
+corrida;documento;punto;texto_punto;cubierto_juez
+1;PLAN-fewshot-mert-prototipos.md;1;Objetivo: eliminar la calibración global por género y permitir categorías con pocos ejemplos;True
+1;PLAN-fewshot-mert-prototipos.md;2;Backbone `m-a-p/MERT-v1-95M`, mono a 24000 Hz, sin fine-tuning;True
+1;PLAN-fewshot-mert-prototipos.md;3;Caché de embeddings en `.npy` obligatorio para la curva k-shot;True
+1;PLAN-fewshot-mert-prototipos.md;4;Fase 0 con criterio de corte explícito antes de construir nada;True
+1;PLAN-fewshot-mert-prototipos.md;5;Fase 1: baseline leave-one-out con multi-prototipo (k-means);True
+1;PLAN-fewshot-mert-prototipos.md;6;Fase 2: curva k-shot, cuántas canciones debe elegir el usuario;True
+1;PLAN-fewshot-mert-prototipos.md;7;Fase 3: gate híbrido con DSP para `incrementable-decreciente`;True
+1;PLAN-fewshot-mert-prototipos.md;8;Núcleo (Fases 0-3) estimado en ~2 días;True
+1;PLAN-fewshot-mert-prototipos.md;9;Regla de reporte: un hallazgo negativo bien documentado vale tanto como uno positivo;True
+1;async-music-fetch-engine-README.md;1;Descarga de música desde YouTube/Spotify en lotes y con ejecución multihilo;True
+1;async-music-fetch-engine-README.md;2;"Un candidato con score ≥ 60 se marca `successful`; si no, `incorrect`";False
+1;async-music-fetch-engine-README.md;3;Cinco tablas SQLite: jobs, tracks, attempts, retries y spotify_tokens;False
+1;async-music-fetch-engine-README.md;4;`THREADS` (descargas en paralelo, default 3) y riesgo de bloqueo por detección de bot;False
+1;async-music-fetch-engine-README.md;5;"`cookies.txt` para contenido con autenticación; la sesión expira y no se renueva sola";False
+1;async-music-fetch-engine-README.md;6;Fallback `notube` solo en casos acotados (geo_restricted, último recurso);False
+1;async-music-fetch-engine-README.md;7;"`musictools` es independiente de `app`; `check_boundaries.py` verifica las reglas";True
+1;async-music-fetch-engine-README.md;8;"Docker es una opción, no un requisito; `journal_mode=DELETE` por el bind mount de Windows";False
+1;async-music-fetch-engine-README.md;9;Optimización de metadata: de ~38-39 s a ~6.6 s por canción;False
+1;async-music-fetch-engine-README.md;10;No existe un endpoint `/retry`: reintentar es volver a llamar a la ruta de descarga;False
+1;fewshot-resultados.md;1;"Solo se ejecutó el caché y parte de la Fase 0; las Fases 1-3 no se ejecutaron";True
+1;fewshot-resultados.md;2;La Fase 0 quedó incompleta: falta el silhouette por género y no hay decisión registrada;True
+1;fewshot-resultados.md;3;`separability.py` calcula solo la versión por categoría;True
+1;fewshot-resultados.md;4;Silhouette global 0.0085;True
+1;fewshot-resultados.md;5;`alta-ritmica` y `baja-ritmica` tienen silhouette negativo;True
+1;fewshot-resultados.md;6;Embeddings: promedio de los 13 estados ocultos de MERT, un vector de 768 dimensiones por canción;True
+1;fewshot-resultados.md;7;Carga a 24000 Hz (el pipeline DSP usa 22050 Hz);False
+1;music-tagger-benchmark.md;1;"Dataset de 96 canciones en 5 clases; `baja-contemplativa` (9) es la minoritaria";True
+1;music-tagger-benchmark.md;2;HPSS concentra ~87 % del tiempo de extracción por segmento;True
+1;music-tagger-benchmark.md;3;Ningún kernel reducido (17, 11, 9) pasó el umbral de aceptación;True
+1;music-tagger-benchmark.md;4;Se eliminó HPSS y `perc_ratio` del pipeline: Random Forest -3.6 puntos, dentro del ruido (intervalos solapados);True
+1;music-tagger-benchmark.md;5;Con HPSS, 16 workers es el más rápido (3.70 s/canción);True
+1;music-tagger-benchmark.md;6;Sin HPSS el orden se invierte: 1 worker más rápido (2.50 s/canción) y 16 el más lento;True
+1;music-tagger-benchmark.md;7;Referencia vigente: Random Forest 48.9 % ± 13.3 de balanced accuracy (5-fold);True
+1;music-tagger-benchmark.md;8;Embeddings MERT: silhouette ~0.0085, sin un cluster limpio por categoría;True
+1;music-tagger-benchmark.md;9;Limitaciones: timbre (flatness/zcr) y multimodalidad por género (20 subgéneros);False
+1;tagger-music-genesis.md;1;Documento histórico: la fuente vigente de cifras es `music-tagger-benchmark.md`;True
+1;tagger-music-genesis.md;2;Arquitectura de dos rutas (A: DSP clásico, B: CLAP zero-shot) combinadas con un router de confianza;True
+1;tagger-music-genesis.md;3;Resultados históricos: lineal 38.7 % global, árbol 59.7 %, Random Forest 73.9 %, CLAP 16.8 %;False
+1;tagger-music-genesis.md;4;Fórmulas de score de energía y de ritmo, con normalización por percentiles p5/p95;True
+1;tagger-music-genesis.md;5;No asumir que el 73.9 % es reproducible sin re-verificar contra el dataset actual;False
+1;tagger-music-genesis.md;6;Descartes: score aditivo único (v1), reducción de 12 a 9 parámetros, etiquetado de género vía API;False
+1;tagger-music-genesis.md;7;Auditoría: el SR vigente es 22050 (no 44100);True
+1;tagger-music-genesis.md;8;Retroceso de dataset de 128 a 81 canciones documentado;False
+1;tagger-music-genesis.md;9;Bugs conocidos: mismatch de esquema de columnas, resumibilidad rota y crash al loguear fallos;True
+2;PLAN-fewshot-mert-prototipos.md;1;Objetivo: eliminar la calibración global por género y permitir categorías con pocos ejemplos;True
+2;PLAN-fewshot-mert-prototipos.md;2;Backbone `m-a-p/MERT-v1-95M`, mono a 24000 Hz, sin fine-tuning;False
+2;PLAN-fewshot-mert-prototipos.md;3;Caché de embeddings en `.npy` obligatorio para la curva k-shot;False
+2;PLAN-fewshot-mert-prototipos.md;4;Fase 0 con criterio de corte explícito antes de construir nada;True
+2;PLAN-fewshot-mert-prototipos.md;5;Fase 1: baseline leave-one-out con multi-prototipo (k-means);True
+2;PLAN-fewshot-mert-prototipos.md;6;Fase 2: curva k-shot, cuántas canciones debe elegir el usuario;True
+2;PLAN-fewshot-mert-prototipos.md;7;Fase 3: gate híbrido con DSP para `incrementable-decreciente`;True
+2;PLAN-fewshot-mert-prototipos.md;8;Núcleo (Fases 0-3) estimado en ~2 días;True
+2;PLAN-fewshot-mert-prototipos.md;9;Regla de reporte: un hallazgo negativo bien documentado vale tanto como uno positivo;False
+2;async-music-fetch-engine-README.md;1;Descarga de música desde YouTube/Spotify en lotes y con ejecución multihilo;True
+2;async-music-fetch-engine-README.md;2;"Un candidato con score ≥ 60 se marca `successful`; si no, `incorrect`";False
+2;async-music-fetch-engine-README.md;3;Cinco tablas SQLite: jobs, tracks, attempts, retries y spotify_tokens;True
+2;async-music-fetch-engine-README.md;4;`THREADS` (descargas en paralelo, default 3) y riesgo de bloqueo por detección de bot;False
+2;async-music-fetch-engine-README.md;5;"`cookies.txt` para contenido con autenticación; la sesión expira y no se renueva sola";False
+2;async-music-fetch-engine-README.md;6;Fallback `notube` solo en casos acotados (geo_restricted, último recurso);False
+2;async-music-fetch-engine-README.md;7;"`musictools` es independiente de `app`; `check_boundaries.py` verifica las reglas";True
+2;async-music-fetch-engine-README.md;8;"Docker es una opción, no un requisito; `journal_mode=DELETE` por el bind mount de Windows";True
+2;async-music-fetch-engine-README.md;9;Optimización de metadata: de ~38-39 s a ~6.6 s por canción;True
+2;async-music-fetch-engine-README.md;10;No existe un endpoint `/retry`: reintentar es volver a llamar a la ruta de descarga;False
+2;fewshot-resultados.md;1;"Solo se ejecutó el caché y parte de la Fase 0; las Fases 1-3 no se ejecutaron";True
+2;fewshot-resultados.md;2;La Fase 0 quedó incompleta: falta el silhouette por género y no hay decisión registrada;True
+2;fewshot-resultados.md;3;`separability.py` calcula solo la versión por categoría;True
+2;fewshot-resultados.md;4;Silhouette global 0.0085;True
+2;fewshot-resultados.md;5;`alta-ritmica` y `baja-ritmica` tienen silhouette negativo;True
+2;fewshot-resultados.md;6;Embeddings: promedio de los 13 estados ocultos de MERT, un vector de 768 dimensiones por canción;False
+2;fewshot-resultados.md;7;Carga a 24000 Hz (el pipeline DSP usa 22050 Hz);False
+2;music-tagger-benchmark.md;1;"Dataset de 96 canciones en 5 clases; `baja-contemplativa` (9) es la minoritaria";False
+2;music-tagger-benchmark.md;2;HPSS concentra ~87 % del tiempo de extracción por segmento;False
+2;music-tagger-benchmark.md;3;Ningún kernel reducido (17, 11, 9) pasó el umbral de aceptación;True
+2;music-tagger-benchmark.md;4;Se eliminó HPSS y `perc_ratio` del pipeline: Random Forest -3.6 puntos, dentro del ruido (intervalos solapados);True
+2;music-tagger-benchmark.md;5;Con HPSS, 16 workers es el más rápido (3.70 s/canción);False
+2;music-tagger-benchmark.md;6;Sin HPSS el orden se invierte: 1 worker más rápido (2.50 s/canción) y 16 el más lento;False
+2;music-tagger-benchmark.md;7;Referencia vigente: Random Forest 48.9 % ± 13.3 de balanced accuracy (5-fold);False
+2;music-tagger-benchmark.md;8;Embeddings MERT: silhouette ~0.0085, sin un cluster limpio por categoría;True
+2;music-tagger-benchmark.md;9;Limitaciones: timbre (flatness/zcr) y multimodalidad por género (20 subgéneros);False
+2;tagger-music-genesis.md;1;Documento histórico: la fuente vigente de cifras es `music-tagger-benchmark.md`;True
+2;tagger-music-genesis.md;2;Arquitectura de dos rutas (A: DSP clásico, B: CLAP zero-shot) combinadas con un router de confianza;True
+2;tagger-music-genesis.md;3;Resultados históricos: lineal 38.7 % global, árbol 59.7 %, Random Forest 73.9 %, CLAP 16.8 %;False
+2;tagger-music-genesis.md;4;Fórmulas de score de energía y de ritmo, con normalización por percentiles p5/p95;True
+2;tagger-music-genesis.md;5;No asumir que el 73.9 % es reproducible sin re-verificar contra el dataset actual;False
+2;tagger-music-genesis.md;6;Descartes: score aditivo único (v1), reducción de 12 a 9 parámetros, etiquetado de género vía API;False
+2;tagger-music-genesis.md;7;Auditoría: el SR vigente es 22050 (no 44100);True
+2;tagger-music-genesis.md;8;Retroceso de dataset de 128 a 81 canciones documentado;False
+2;tagger-music-genesis.md;9;Bugs conocidos: mismatch de esquema de columnas, resumibilidad rota y crash al loguear fallos;True
