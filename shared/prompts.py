@@ -158,6 +158,20 @@ def chunk_block(chunk: dict) -> str:
 
     return block
 
+HISTORY_BLOCK = (
+    "Conversación previa (úsala para entender a qué se refiere la pregunta; si la pregunta es sobre la "
+    "conversación o pide otro formato para la respuesta anterior, puedes usar lo que dice):\n{history}\n\n"
+)
+
+
+def with_history(prompt: str, history_text: str) -> str:
+
+    block = HISTORY_BLOCK.format(history=history_text)
+    index = prompt.find("Contexto:")
+
+    return prompt[:index] + block + prompt[index:] if index >= 0 else block + prompt
+
+
 def build_context_text(context_chunks: list[dict]) -> str:
 
     return "\n\n".join(

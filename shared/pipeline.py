@@ -12,7 +12,7 @@ from pydantic import BaseModel
 from shared.answers import SCHEMAS, parse_structured, render
 from shared.eval.grounding import GroundingResult, should_abstain
 from shared.llm import LLMClient
-from shared.memory import build_messages, parse_rewrite
+from shared.memory import build_messages, format_history, parse_rewrite
 from shared.prompts import (
     ABSTENTION_ANSWER,
     ANSWER_PROMPTS,
@@ -20,6 +20,7 @@ from shared.prompts import (
     STRUCTURED_PROMPTS,
     build_context_text,
     chunk_block,
+    with_history,
 )
 from shared.retrieval import (
     BM25Index,
@@ -61,6 +62,8 @@ class MemoryConfig(BaseModel):
     max_tokens: int = 120
     prompt_version: str = "v2"
     rrf_k: int = 60
+    answer_history: bool = False
+    reuse_sources: int = 0
 
 class RouterConfig(BaseModel):
     enabled: bool = False
@@ -164,6 +167,16 @@ def _no_step(step: str, status: str, data: dict) -> None:
 
     return None
 
+
+def add_previous_sources(chunks: list[dict], previous: Sequence[dict], limit: int) -> list[dict]:
+
+    if not limit or not previous:
+        return chunks
+
+    seen = {c["chunk_id"] for c in chunks}
+    extra = [c for c in previous if c["chunk_id"] not in seen][:limit]
+
+    return [*chunks, *extra]
 
 def _add_latencies(first: dict[str, float], second: dict[str, float]) -> dict[str, float]:
 
@@ -400,10 +413,11 @@ class Pipeline:
         history: Sequence[tuple[str, str]] = (),
         on_step: StepCallback = _no_step,
         cancelled: Callable[[], bool] = lambda: False,
+        previous_chunks: Sequence[dict] = (),
     ) -> PipelineResult:
 
         with span("query", "CHAIN", input__value=question, scribe__history_turns=len(history)) as root:
-            result = self._run(question, top_k, history, on_step, cancelled)
+            result = self._run(question, top_k, history, on_step, cancelled, previous_chunks)
             set_attributes(
                 root,
                 output__value=result.answer,
@@ -477,6 +491,7 @@ class Pipeline:
         history: Sequence[tuple[str, str]],
         on_step: StepCallback,
         cancelled: Callable[[], bool],
+        previous_chunks: Sequence[dict] = (),
     ) -> PipelineResult:
 
         t_total = time.perf_counter()
@@ -499,7 +514,7 @@ class Pipeline:
             "route_confidence": decision.confidence if decision else None,
             "route_source": decision.source if decision else None,
         }
-        chunks = retrieved.chunks
+        chunks = add_previous_sources(retrieved.chunks, previous_chunks, self.config.memory.reuse_sources)
         search_ms = round(sum(latencies.get(stage, 0.0) for stage in ("embedding", "retrieval")), 2)
         on_step("busqueda", "hecho", {"ms": search_ms, "chunks": chunks, "score_key": self.score_key})
 
@@ -536,6 +551,9 @@ class Pipeline:
             context=build_context_text(chunks),
             question=question_to_answer,
         )
+
+        if self.config.memory.answer_history and history:
+            prompt = with_history(prompt, format_history(history))
 
         if cancelled():
             raise QueryCancelled()
