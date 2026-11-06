@@ -12,6 +12,17 @@ from shared.pipeline import Pipeline, PipelineResult
 logger = structlog.get_logger("app.query_log")
 
 STAGE_COLUMNS = LATENCY_COLUMNS
+ORIGINS = ("usuario", "test")
+
+
+def origin(request: Request) -> str:
+
+    declared = (request.headers.get("x-origen") or "").strip().lower()
+
+    if declared in ORIGINS:
+        return declared
+
+    return "usuario" if request.headers.get("x-client-id") else "test"
 
 
 def start_record(
@@ -31,6 +42,7 @@ def start_record(
             "turno": turno,
             "reemplaza_id": req.reemplaza_consulta_id,
             "pregunta": req.question,
+            "origen": origin(request),
             "pipeline_version": pipeline.config.pipeline_version,
             "prompt_version": pipeline.config.prompt_version,
         },
@@ -43,11 +55,13 @@ def start_record(
     return record
 
 
-def finish_success(record: dict, result: PipelineResult, score_key: str) -> None:
+def finish_success(record: dict, result: PipelineResult, score_key: str, suggestion: dict | None = None) -> None:
 
+    record["suggestion"] = suggestion
     record["row"].update(
         {
             "estado": 200,
+            "sugerencia": suggestion["ruta"] if suggestion else None,
             "pregunta_reescrita": result.rewritten_question,
             "respuesta": result.answer,
             "abstencion": result.abstained,

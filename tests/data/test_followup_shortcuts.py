@@ -1,0 +1,35 @@
+import pandas as pd
+
+from shared.eval.data import load_questions
+from shared.followups import match_shortcut, summary_request
+
+
+def content_test_questions() -> list[str]:
+
+    router = pd.read_csv("shared/eval/router/preguntas_enrutador.csv", dtype=str)
+    realistic = pd.read_csv("shared/eval/router/preguntas_corpus_realistas.csv", dtype=str)
+    split = pd.read_csv("shared/eval/router/division_135_por_grupo.csv", dtype=str).set_index("id")["split"]
+    real = [q["question"] for q in load_questions() if split.get(q["id"]) == "test"]
+
+    return [
+        *realistic[realistic["split_sugerido"] == "test"]["pregunta"],
+        *router[(router["ruta"] == "corpus") & (router["split"] == "test")]["pregunta"],
+        *real,
+    ]
+
+
+def test_no_content_question_is_taken_by_a_text_shortcut():
+
+    questions = content_test_questions()
+    caught = [q for q in questions if match_shortcut(q)]
+
+    assert len(questions) == 130
+    assert caught == []
+
+
+def test_no_content_question_triggers_the_summary_route():
+
+    documents = sorted(p.name for p in __import__("pathlib").Path("corpus_demo/music-tagger").glob("*.md"))
+    caught = [q for q in content_test_questions() if summary_request(q, documents)]
+
+    assert caught == []

@@ -1,0 +1,8 @@
+- Registra qué se ejecutó del plan few-shot y qué no.
+- Solo se ejecutó el caché y parte de la Fase 0; las Fases 1-3 no se ejecutaron.
+- La Fase 0 quedó incompleta: falta el silhouette por género y no hay decisión registrada.
+- `separability.py` calcula solo la versión por categoría.
+- Silhouette global 0.0085.
+- `alta-ritmica` y `baja-ritmica` tienen silhouette negativo.
+- Embeddings: promedio de los 13 estados ocultos de MERT, un vector de 768 dimensiones por canción.
+- Carga a 24000 Hz (el pipeline DSP usa 22050 Hz).

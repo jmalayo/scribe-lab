@@ -341,3 +341,71 @@ def test_each_turn_stores_and_returns_its_route(service, indexed, monkeypatch):
         ("saludo_cortesia", "saludo_cortesia", "regla"),
         ("corpus", "corpus", "sin_clasificador"),
     ]
+
+
+def test_follow_up_buttons_and_text_shortcuts_reuse_the_stored_turn(service):
+
+    client, key, engine = service
+    owner = {"X-API-Key": key, "X-Client-Id": str(uuid.uuid4())}
+    session = str(uuid.uuid4())
+
+    first = client.post("/v1/query", json={"question": "¿Qué separa HPSS?", "session_id": session}, headers=owner).json()
+    base = f"/v1/sessions/{session}"
+    source = client.get(f"{base}/consultas/{first['consulta_id']}/fuente", headers=owner).json()
+    table = client.get(f"{base}/consultas/{first['consulta_id']}/tabla", headers=owner).json()
+    shortcut = client.post("/v1/query", json={"question": "Mostrar fuente literal", "session_id": session}, headers=owner).json()
+    state = client.post("/v1/query", json={"question": "¿Dónde nos quedamos?", "session_id": session}, headers=owner).json()
+    foreign = client.get(f"{base}/donde-quedamos", headers={"X-API-Key": key, "X-Client-Id": str(uuid.uuid4())})
+
+    assert source["encontrado"] and "HPSS separa la parte armónica de la percusiva" in source["markdown"]
+    assert table == {"tipo": "tabla", "markdown": "Las fuentes de la respuesta anterior no incluyen una tabla de los documentos.", "encontrado": False}
+    assert shortcut["route"] == "atajo_fuente" and shortcut["citations"] == []
+    assert "HPSS separa la parte armónica de la percusiva" in shortcut["answer"]
+    assert state["route"] == "atajo_estado" and "¿Qué separa HPSS?" in state["answer"]
+    assert foreign.status_code == 404
+
+    with engine.connect() as conn:
+        routes = conn.execute(text("SELECT ruta FROM consultas WHERE sesion_id = :s ORDER BY turno"), {"s": session}).scalars().all()
+
+    assert routes == [None, "atajo_fuente", "atajo_estado"]
+
+
+def test_a_suggestion_is_stored_and_its_acceptance_recorded(service, indexed, monkeypatch):
+
+    from shared.router import RouteDecision
+
+    client, key, engine = service
+    pipeline, _ = indexed
+    owner = {"X-API-Key": key, "X-Client-Id": str(uuid.uuid4())}
+    monkeypatch.setattr(pipeline, "router", object())
+    monkeypatch.setattr(pipeline, "documents", lambda: ["genesis.md", "benchmark.md"])
+    monkeypatch.setattr(pipeline, "route", lambda question, on_step: (RouteDecision("corpus", "resumen_documento", 0.97, "clasificador"), None, {}))
+
+    body = client.post("/v1/query", json={"question": "¿De qué trata genesis.md?", "session_id": str(uuid.uuid4())}, headers=owner).json()
+    accepted = client.post(f"/v1/consultas/{body['consulta_id']}/sugerencia/aceptar", headers=owner)
+    again = client.post(f"/v1/consultas/{body['consulta_id']}/sugerencia/aceptar", headers=owner)
+
+    with engine.connect() as conn:
+        row = conn.execute(
+            text("SELECT ruta, ruta_predicha, sugerencia, sugerencia_aceptada_en FROM consultas WHERE id = :i"), {"i": body["consulta_id"]}
+        ).one()
+
+    assert body["answer"] == "respuesta"
+    assert body["suggestion"] == {"ruta": "resumen_documento", "texto": "¿Querías el resumen de `genesis.md`?", "documento": "genesis.md"}
+    assert (accepted.status_code, again.status_code) == (204, 204)
+    assert (row.ruta, row.ruta_predicha, row.sugerencia) == ("corpus", "resumen_documento", "resumen_documento")
+    assert row.sugerencia_aceptada_en is not None
+
+
+def test_each_query_stores_its_origin(service):
+
+    client, key, engine = service
+    session = str(uuid.uuid4())
+
+    client.post("/v1/query", json={"question": "¿Qué separa HPSS?", "session_id": session}, headers={"X-API-Key": key, "X-Client-Id": str(uuid.uuid4())})
+    client.post("/v1/query", json={"question": "¿Qué separa HPSS?"}, headers={"X-API-Key": key, "X-Origen": "test"})
+
+    with engine.connect() as conn:
+        origins = conn.execute(text("SELECT origen FROM consultas ORDER BY creada_en DESC LIMIT 2")).scalars().all()
+
+    assert origins == ["test", "usuario"]

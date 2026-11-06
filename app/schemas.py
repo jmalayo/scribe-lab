@@ -39,6 +39,12 @@ class Usage(BaseModel):
     tokens_out: int | None = None
 
 
+class Suggestion(BaseModel):
+    ruta: str
+    texto: str
+    documento: str | None = None
+
+
 class QueryResponse(BaseModel):
     consulta_id: UUID
     answer: str
@@ -56,6 +62,7 @@ class QueryResponse(BaseModel):
     route: str | None = None
     route_confidence: float | None = None
     answer_status: str | None = None
+    suggestion: Suggestion | None = None
 
 
 class RetrieveResponse(BaseModel):
@@ -111,6 +118,17 @@ class SessionDetail(BaseModel):
     id: UUID
     titulo: str | None
     turnos: list[SessionTurn]
+
+
+class DocumentSummary(BaseModel):
+    documento: str
+    markdown: str
+
+
+class FollowupResponse(BaseModel):
+    tipo: str
+    markdown: str
+    encontrado: bool
 
 
 class SessionRename(BaseModel):

@@ -84,4 +84,20 @@ def claims(summary: str) -> list[str]:
 
 def render(name: str, summary: str) -> str:
 
-    return f"Resumen de `{name}` (generado al indexar a partir del documento completo):\n\n{summary}"
+    return f"Resumen de `{name}` (preparado y revisado a mano, no generado en la consulta):\n\n{summary}"
+
+
+REVIEWED_DIR = "revisados"
+DOCUMENT_NAME_RE = re.compile(r"^[\w.-]+\.md$")
+
+
+def reviewed_summary(summaries_dir: str, document: str) -> str | None:
+
+    from pathlib import Path
+
+    if not DOCUMENT_NAME_RE.match(document):
+        return None
+
+    path = Path(summaries_dir) / REVIEWED_DIR / document
+
+    return path.read_text(encoding="utf-8").strip() if path.is_file() else None

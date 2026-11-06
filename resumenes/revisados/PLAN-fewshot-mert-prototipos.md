@@ -1,0 +1,10 @@
+- Es un plan: según `fewshot-resultados.md`, solo se ejecutaron el caché y parte de la Fase 0; las Fases 1 a 3 no se ejecutaron.
+- Objetivo: eliminar la calibración global por género y permitir categorías con pocos ejemplos.
+- Backbone `m-a-p/MERT-v1-95M`, mono a 24000 Hz, sin fine-tuning.
+- Caché de embeddings en `.npy` obligatorio para la curva k-shot.
+- Fase 0 con criterio de corte explícito antes de construir nada.
+- Fase 1: baseline leave-one-out con multi-prototipo (k-means).
+- Fase 2: curva k-shot, cuántas canciones debe elegir el usuario.
+- Fase 3: gate híbrido con DSP para `incrementable-decreciente`.
+- Núcleo (Fases 0-3) estimado en ~2 días.
+- Regla de reporte: un hallazgo negativo bien documentado vale tanto como uno positivo.

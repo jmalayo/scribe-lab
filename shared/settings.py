@@ -56,6 +56,7 @@ class Settings(BaseSettings):
     api_keys_parameter: str = "/scribe-lab/api_keys"
 
     corpus_dir: str = "corpus_demo"
+    summaries_dir: str = "resumenes"
     questions_path: str = "shared/eval/questions"
 
 settings = Settings()

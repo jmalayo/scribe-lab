@@ -12,8 +12,8 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import StreamingResponse
 from qdrant_client.http.exceptions import ResponseHandlingException
 
-from app import history, query_log
-from app.api.v1 import build_response, log_query
+from app import followups, history, query_log
+from app.api.v1 import build_response, log_query, suggestion_for
 from app.auth import require_api_key
 from app.deps import PipelineDep
 from app.schemas import QueryRequest
@@ -83,6 +83,7 @@ def execute(
     engine,
     emit: Emit,
     cancelled: threading.Event,
+    shortcut=None,
 ) -> None:
 
     emit("meta", {"consulta_id": str(record["row"]["id"]), "turno": record["row"]["turno"]})
@@ -92,7 +93,7 @@ def execute(
         emit("paso", step_event(step, status, data))
 
     try:
-        result = pipeline.run(
+        result = shortcut or pipeline.run(
             req.question,
             top_k=req.top_k,
             history=context["history"],
@@ -112,7 +113,7 @@ def execute(
         emit("error", {"status": status, "detail": detail})
         return
 
-    query_log.finish_success(record, result, pipeline.score_key)
+    query_log.finish_success(record, result, pipeline.score_key, suggestion_for(result, req.question, pipeline))
 
     if cancelled.is_set():
         record["row"].update({"estado": 499, "error": "QueryCancelled"})
@@ -142,8 +143,9 @@ async def query_events(
 
     context = await run_in_threadpool(history.resolve, request, req, x_client_id)
     record = query_log.start_record(request, req, pipeline, context["turno"], context["session"])
+    shortcut = await run_in_threadpool(followups.shortcut_result, request, req, x_client_id, pipeline.config.corpus_dir, pipeline.documents)
 
-    if pipeline.llm.provider == "none":
+    if shortcut is None and pipeline.llm.provider == "none":
         raise LLMUnavailableError("Este despliegue no tiene modelo de lenguaje configurado.")
 
     engine = getattr(request.app.state, "query_log", None)
@@ -156,7 +158,7 @@ async def query_events(
 
     def work() -> None:
         try:
-            execute(pipeline, req, record, context, engine, emit, cancelled)
+            execute(pipeline, req, record, context, engine, emit, cancelled, shortcut)
         finally:
             loop.call_soon_threadsafe(queue.put_nowait, None)
 

@@ -256,6 +256,9 @@ consultas = Table(
     Column("ruta_predicha", Text),
     Column("ruta_confianza", Float),
     Column("ruta_origen", Text),
+    Column("sugerencia", Text),
+    Column("sugerencia_aceptada_en", DateTime(timezone=True)),
+    Column("origen", Text),
     CheckConstraint("turno >= 1", name="consultas_turno"),
 )
 
@@ -640,3 +643,19 @@ def update_session(
         )
 
     return result.rowcount == 1
+
+
+def accept_suggestion(engine: Engine, consulta_id: uuid.UUID, api_key_id: uuid.UUID | None) -> bool:
+
+    with engine.begin() as conn:
+        result = conn.execute(
+            consultas.update()
+                .where(
+                    consultas.c.id == consulta_id,
+                    consultas.c.sugerencia.is_not(None),
+                    consultas.c.api_key_id.is_not_distinct_from(api_key_id),
+                )
+                .values(sugerencia_aceptada_en=func.coalesce(consultas.c.sugerencia_aceptada_en, func.now()))
+        )
+
+    return result.rowcount > 0

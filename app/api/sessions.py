@@ -7,8 +7,11 @@ from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request, R
 from sqlalchemy import Engine
 
 from app.auth import require_api_key
-from app.schemas import SessionDetail, SessionRename, SessionSummary
+from app.deps import PipelineDep
+from app.followups import records
+from app.schemas import FollowupResponse, SessionDetail, SessionRename, SessionSummary
 from shared.db import get_session, list_sessions, update_session
+from shared.followups import sources_markdown, state_markdown, table_markdown
 
 router = APIRouter(prefix="/v1/sessions", dependencies=[Depends(require_api_key)])
 logger = structlog.get_logger("app.sessions")
@@ -76,3 +79,50 @@ def delete(sesion_id: UUID, request: Request, engine: HistoryEngine, x_client_id
     logger.info("session_deleted", sesion_id=str(sesion_id))
 
     return Response(status_code=204)
+
+
+def owned_turns(engine: Engine, sesion_id: UUID, request: Request, x_client_id: UUID) -> list[dict]:
+
+    found = get_session(engine, sesion_id, x_client_id, key_id(request))
+
+    if found is None:
+        raise HTTPException(status_code=404, detail=NOT_FOUND)
+
+    return found["turnos"]
+
+
+def turn_citations(turns: list[dict], consulta_id: UUID) -> list[dict]:
+
+    turn = next((t for t in turns if str(t["consulta_id"]) == str(consulta_id)), None)
+
+    if turn is None:
+        raise HTTPException(status_code=404, detail="No existe esa respuesta en la sesión.")
+
+    return turn["citas"]
+
+
+@router.get("/{sesion_id}/consultas/{consulta_id}/fuente", response_model=FollowupResponse)
+def source(sesion_id: UUID, consulta_id: UUID, request: Request, engine: HistoryEngine, x_client_id: ClientId) -> dict:
+
+    text, found = sources_markdown(turn_citations(owned_turns(engine, sesion_id, request, x_client_id), consulta_id))
+
+    return {"tipo": "fuente", "markdown": text, "encontrado": found}
+
+
+@router.get("/{sesion_id}/consultas/{consulta_id}/tabla", response_model=FollowupResponse)
+def table(
+    sesion_id: UUID, consulta_id: UUID, request: Request, engine: HistoryEngine, x_client_id: ClientId, pipeline: PipelineDep
+) -> dict:
+
+    citations = turn_citations(owned_turns(engine, sesion_id, request, x_client_id), consulta_id)
+    text, found = table_markdown(citations, records(pipeline.config.corpus_dir))
+
+    return {"tipo": "tabla", "markdown": text, "encontrado": found}
+
+
+@router.get("/{sesion_id}/donde-quedamos", response_model=FollowupResponse)
+def where_we_left(sesion_id: UUID, request: Request, engine: HistoryEngine, x_client_id: ClientId) -> dict:
+
+    text, found = state_markdown(owned_turns(engine, sesion_id, request, x_client_id))
+
+    return {"tipo": "estado", "markdown": text, "encontrado": found}

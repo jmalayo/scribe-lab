@@ -21,6 +21,8 @@ source_modules =
     shared.prompts
     shared.router
     shared.answers
+    shared.followups
+    shared.suggestions
     shared.corpus_stats
     shared.summaries
     shared.tables

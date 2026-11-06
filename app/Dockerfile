@@ -18,6 +18,7 @@ COPY app app
 COPY migrations migrations
 COPY alembic.ini alembic.ini
 COPY corpus_demo corpus_demo
+COPY resumenes resumenes
 
 RUN mkdir -p /home/app/.cache/huggingface && chown -R app:app /home/app/.cache
 
