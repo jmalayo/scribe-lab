@@ -1,0 +1,27 @@
+{
+ "exp": "rutas_corpus_v1",
+ "parte": "estadisticas_documento_por_codigo",
+ "ajuste": null,
+ "modelo": "llama3.2:3b",
+ "juez": "qwen3:8b",
+ "semilla": 42,
+ "corridas": 1,
+ "duracion_s": 21,
+ "n_preguntas": 53,
+ "validacion_sin_llm": {
+  "documento_por_codigo": "53/53",
+  "esperadas_sin_numeros_sin_respaldo": "53/53",
+  "erroneas_detectadas": "53/53"
+ },
+ "evaluador_valido": true,
+ "llamadas_llm": 53,
+ "detenido_en": "corrida completa",
+ "preguntas_corridas": 53,
+ "numeros_en_texto": 253,
+ "numeros_sin_respaldo": 0,
+ "documento_correcto": "53/53",
+ "parametros_correctos": "53/53",
+ "parametros_mal": [],
+ "regla": "0 números sin respaldo y documento correcto en 53/53",
+ "cumple": true
+}

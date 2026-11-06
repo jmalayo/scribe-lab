@@ -10,6 +10,7 @@ from shared.ingest import (
 )
 from shared.pipeline import PipelineConfig
 from shared.settings import settings
+from shared.tables import save_table_records
 
 logger = structlog.get_logger("app.reindex")
 
@@ -32,6 +33,12 @@ def main() -> None:
     
     chunks = chunk_documents(docs, tables, config.chunk_size, config.chunk_overlap)
 
+    try:
+        table_records = save_table_records(docs, config.corpus_dir)
+    except OSError as exc:
+        table_records = {}
+        logger.warning("registros_de_tablas_no_guardados", error=str(exc))
+
     result = sync_index(
         client,
         chunks,
@@ -49,6 +56,7 @@ def main() -> None:
         alias=config.collection,
         docs=len(docs),
         chunks=len(chunks),
+        table_records=table_records,
         result=result,
     )
 

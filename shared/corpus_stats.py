@@ -45,6 +45,14 @@ GLOSSARY: dict[str, tuple[str, ...]] = {
     "CNN": ("CNN",),
 }
 
+DOCUMENT_ALIASES: dict[str, tuple[str, ...]] = {
+    "music-tagger-benchmark.md": ("music-tagger-benchmark", "benchmark"),
+    "tagger-music-genesis.md": ("tagger-music-genesis", "genesis"),
+    "PLAN-fewshot-mert-prototipos.md": ("PLAN-fewshot-mert-prototipos", "plan few-shot", "plan fewshot"),
+    "fewshot-resultados.md": ("fewshot-resultados", "resultados few-shot", "resultados del few-shot"),
+    "async-music-fetch-engine-README.md": ("async-music-fetch-engine-README", "async-music-fetch-engine", "motor de descarga"),
+}
+
 OPERATIONS = ("menciones", "documentos", "documento_top", "tamano", "temas")
 TERM_OPERATIONS = {"menciones", "documentos", "documento_top"}
 ALL_DOCUMENTS = "todos"
@@ -173,17 +181,30 @@ class StatsAnswer:
     data: dict
 
 
-def params_schema(documents: list[str]) -> dict:
+def detect_document(question: str, documents: list[str]) -> str:
 
-    return {
-        "type": "object",
-        "properties": {
-            "operacion": {"type": "string", "enum": list(OPERATIONS)},
-            "termino": {"type": "string", "enum": [*GLOSSARY, NO_TERM]},
-            "documento": {"type": "string", "enum": [*documents, ALL_DOCUMENTS]},
-        },
-        "required": ["operacion", "termino", "documento"],
+    found = []
+
+    for name in documents:
+        for alias in (name, *DOCUMENT_ALIASES.get(name, ())):
+            match = term_pattern(alias).search(question)
+            if match:
+                found.append((match.start(), -len(alias), name))
+
+    return min(found)[2] if found else ALL_DOCUMENTS
+
+
+def params_schema(documents: list[str] | None) -> dict:
+
+    properties = {
+        "operacion": {"type": "string", "enum": list(OPERATIONS)},
+        "termino": {"type": "string", "enum": [*GLOSSARY, NO_TERM]},
     }
+
+    if documents is not None:
+        properties["documento"] = {"type": "string", "enum": [*documents, ALL_DOCUMENTS]}
+
+    return {"type": "object", "properties": properties, "required": list(properties)}
 
 
 def params_prompt(question: str, documents: list[str]) -> str:
@@ -193,9 +214,10 @@ def params_prompt(question: str, documents: list[str]) -> str:
     return PARAMS_PROMPT.format(terms=terms, documents=", ".join(documents), question=question)
 
 
-def extract_request(llm, question: str, documents: list[str]) -> StatsRequest:
+def extract_request(llm, question: str, documents: list[str], document_by_code: bool = False) -> StatsRequest:
 
-    raw = llm.chat([{"role": "user", "content": params_prompt(question, documents)}], json_format=params_schema(documents)).text
+    schema = params_schema(None if document_by_code else documents)
+    raw = llm.chat([{"role": "user", "content": params_prompt(question, documents)}], json_format=schema).text
 
     try:
         data = json.loads(raw)
@@ -209,7 +231,9 @@ def extract_request(llm, question: str, documents: list[str]) -> StatsRequest:
     if term != NO_TERM and not count_mentions(question, GLOSSARY[term]):
         term = NO_TERM
 
-    if document != ALL_DOCUMENTS and not term_pattern(document.removesuffix(".md")).search(question):
+    if document_by_code:
+        document = detect_document(question, documents)
+    elif document != ALL_DOCUMENTS and not term_pattern(document.removesuffix(".md")).search(question):
         document = ALL_DOCUMENTS
 
     return StatsRequest(operation, term, document)

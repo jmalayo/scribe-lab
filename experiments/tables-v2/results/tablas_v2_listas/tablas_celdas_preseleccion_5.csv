@@ -1,0 +1,22 @@
+tabla;fila_esperada;columna_esperada;esperado;fila_generada;columna_generada;mostrado;estado;motivo;correcta
+T01;1;Reloj de pared total (s);379.62;workers_1;Reloj de pared total (s);379.62;verificada;;True
+T01;1;Tiempo real por canción (s);13.56;workers_1;Tiempo real por canción (s);**13.56**;verificada;;True
+T01;3;Reloj de pared total (s);178.89;workers_3;Reloj de pared total (s);178.89;verificada;;True
+T01;3;Tiempo real por canción (s);6.39;workers_3;Tiempo real por canción (s);**6.39**;verificada;;True
+T01;16;Reloj de pared total (s);103.48;workers_16;Reloj de pared total (s);103.48;verificada;;True
+T01;16;Tiempo real por canción (s);3.70;workers_16;Tiempo real por canción (s);**3.70**;verificada;;True
+T05;alta-agresiva;Canciones;16;;Clases;;sin_celda;fila_faltante;False
+T05;alta-ritmica;Canciones;27;;Clases;;sin_celda;fila_faltante;False
+T05;baja-contemplativa;Canciones;9;;Clases;;sin_celda;fila_faltante;False
+T05;baja-ritmica;Canciones;21;;Clases;;sin_celda;fila_faltante;False
+T05;incrementable-decreciente;Canciones;23;;Clases;;sin_celda;fila_faltante;False
+T07;Preparación — caché;Estado;Ejecutada;Preparación — caché de embeddings;Estado;Ejecutada;verificada;;True
+T07;0 — Separabilidad;Estado;Ejecutada solo en parte;0 — Separabilidad;Estado;Ejecutada **solo en parte**;verificada;;True
+T07;1 — Baseline leave-one-out;Estado;No ejecutada;1 — Baseline leave-one-out con multi-prototipo;Estado;No ejecutada;verificada;;True
+T07;2 — Curva k-shot;Estado;No ejecutada;2 — Curva k-shot;Estado;No ejecutada;verificada;;True
+T07;3 — Gate híbrido;Estado;No ejecutada;3 — Gate híbrido para `incrementable-decreciente`;Estado;No ejecutada;verificada;;True
+T13;Árbol de decisión;Balanced accuracy sin perc_ratio;37.2 % ± 13.1;Árbol de decisión;Sin `perc_ratio`;37.2 % ± 13.1;verificada;;True
+T13;Random Forest;Balanced accuracy sin perc_ratio;48.9 % ± 13.3;**Random Forest**;Sin `perc_ratio`;**48.9 % ± 13.3**;verificada;;True
+T13;XGBoost;Balanced accuracy sin perc_ratio;no encontrado;XGBoost;Sin `perc_ratio`;no encontrado;no_encontrado;;True
+T14;Nova Micro;Costo por consulta;no encontrado;;Tabla del costo por consulta en dólares de Nova Micro y Nova Lite;;sin_celda;fila_faltante;False
+T14;Nova Lite;Costo por consulta;no encontrado;;Tabla del costo por consulta en dólares de Nova Micro y Nova Lite;;sin_celda;fila_faltante;False

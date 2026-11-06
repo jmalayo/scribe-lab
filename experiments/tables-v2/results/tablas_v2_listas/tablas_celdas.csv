@@ -1,0 +1,20 @@
+tabla;fila_esperada;columna_esperada;esperado;fila_generada;columna_generada;mostrado;estado;motivo;correcta
+T01;1;Reloj de pared total (s);379.62;;Reloj de pared (s);;sin_celda;fila_faltante;False
+T01;1;Tiempo real por canción (s);13.56;;CPU acumulada (s);;sin_celda;fila_faltante;False
+T01;3;Reloj de pared total (s);178.89;;Reloj de pared (s);;sin_celda;fila_faltante;False
+T01;3;Tiempo real por canción (s);6.39;;CPU acumulada (s);;sin_celda;fila_faltante;False
+T01;16;Reloj de pared total (s);103.48;;Reloj de pared (s);;sin_celda;fila_faltante;False
+T01;16;Tiempo real por canción (s);3.70;;CPU acumulada (s);;sin_celda;fila_faltante;False
+T05;alta-agresiva;Canciones;16;`alta-agresiva`;n;16;verificada;;True
+T05;alta-ritmica;Canciones;27;`alta-ritmica`;n;27;verificada;;True
+T05;baja-contemplativa;Canciones;9;`baja-contemplativa`;n;9;verificada;;True
+T05;baja-ritmica;Canciones;21;`baja-ritmica`;n;21;verificada;;True
+T05;incrementable-decreciente;Canciones;23;`incrementable-decreciente`;n;23;verificada;;True
+T07;Preparación — caché;Estado;Ejecutada;Preparación — caché de embeddings;Estado;Ejecutada;verificada;;True
+T07;0 — Separabilidad;Estado;Ejecutada solo en parte;0 — Separabilidad;Estado;Ejecutada **solo en parte**;verificada;;True
+T07;1 — Baseline leave-one-out;Estado;No ejecutada;1 — Baseline leave-one-out con multi-prototipo;Estado;No ejecutada;verificada;;True
+T07;2 — Curva k-shot;Estado;No ejecutada;2 — Curva k-shot;Estado;No ejecutada;verificada;;True
+T07;3 — Gate híbrido;Estado;No ejecutada;3 — Gate híbrido para `incrementable-decreciente`;Estado;No ejecutada;verificada;;True
+T13;Árbol de decisión;Balanced accuracy sin perc_ratio;37.2 % ± 13.1;;Precisión;;sin_celda;fila_faltante;False
+T13;Random Forest;Balanced accuracy sin perc_ratio;48.9 % ± 13.3;;Precisión;;sin_celda;fila_faltante;False
+T13;XGBoost;Balanced accuracy sin perc_ratio;no encontrado;;Precisión;;sin_celda;fila_faltante;False

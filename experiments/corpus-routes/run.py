@@ -25,8 +25,8 @@ from shared.tracking import log_metrics, tracked_run  # noqa: E402
 
 EXP = "rutas_corpus_v1"
 STAGE = "corpus-routes"
-PART = "tablas"
-ADJUSTMENT = "cita_obligatoria"
+PART = "estadisticas_documento_por_codigo"
+ADJUSTMENT = None
 TOPICS_DRAFT = False
 RESULTS_DIR = REPO_ROOT / "experiments/corpus-routes/results" / EXP
 CORPUS_DIR = REPO_ROOT / "corpus_demo/music-tagger"
@@ -546,7 +546,82 @@ def run_tables() -> dict:
     }
 
 
-PARTS = {"estadisticas": run_stats, "resumenes": run_summaries, "tablas": run_tables}
+STATS_PILOT = ("ST01", "ST25", "ST32", "ST41", "ST45")
+WRONG_NUMBER = " Además, 987654 menciones."
+
+
+class CountingLLM:
+
+    def __init__(self, llm):
+        self.llm = llm
+        self.calls = 0
+
+    def chat(self, messages, json_format=False):
+        self.calls += 1
+        return self.llm.chat(messages, json_format)
+
+
+def run_stats_by_code() -> dict:
+
+    client = qdrant()
+    documents = load_documents()
+    index = corpus_stats.CorpusIndex.build(documents, load_chunks(client))
+    names = sorted(documents)
+    questions = pd.read_csv(STATS_SET, dtype=str).to_dict("records")
+    gold = [corpus_stats.answer(index, corpus_stats.StatsRequest(q["operacion"], q["termino"], q["documento"])) for q in questions]
+    validation = {
+        "documento_por_codigo": f"{sum(corpus_stats.detect_document(q['pregunta'], names) == q['documento'] for q in questions)}/{len(questions)}",
+        "esperadas_sin_numeros_sin_respaldo": f"{sum(not corpus_stats.unsupported_numbers(a.text, a.numbers) for a in gold)}/{len(gold)}",
+        "erroneas_detectadas": f"{sum(bool(corpus_stats.unsupported_numbers(a.text + WRONG_NUMBER, a.numbers)) for a in gold)}/{len(gold)}",
+    }
+    valid = all(v.split("/")[0] == v.split("/")[1] for v in validation.values())
+    summary = {"n_preguntas": len(questions), "validacion_sin_llm": validation, "evaluador_valido": valid}
+
+    if not valid:
+        return summary | {"detenido_en": "validación del evaluador", "llamadas_llm": 0, "cumple": False}
+
+    llm = CountingLLM(build_llm("estadisticas"))
+    order = [*(q for q in questions if q["id"] in STATS_PILOT), *(q for q in questions if q["id"] not in STATS_PILOT)]
+    rows, stop = [], None
+
+    for n, q in enumerate(order, 1):
+        request = with_retries(corpus_stats.extract_request, llm, q["pregunta"], names, True)
+        result = corpus_stats.answer(index, request)
+        unsupported = corpus_stats.unsupported_numbers(result.text, result.numbers)
+        rows.append({
+            "id": q["id"], "pregunta": q["pregunta"], "operacion_esperada": q["operacion"], "termino_esperado": q["termino"],
+            "documento_esperado": q["documento"], "operacion": request.operacion, "termino": request.termino,
+            "documento": request.documento, "documento_correcto": request.documento == q["documento"],
+            "parametros_correctos": request.operacion == q["operacion"] and request.documento == q["documento"] and (q["operacion"] not in corpus_stats.TERM_OPERATIONS or request.termino == q["termino"]),
+            "texto": result.text, "numeros_texto": len(corpus_stats.numbers_in(result.text)), "numeros_sin_respaldo": " ".join(unsupported),
+        })
+
+        if n == len(STATS_PILOT) and not any(r["parametros_correctos"] for r in rows):
+            stop = "piloto: 0/5 con parámetros correctos"
+            break
+
+        if unsupported or request.documento != q["documento"]:
+            stop = f"corte en {q['id']}: " + ("número sin respaldo" if unsupported else "documento incorrecto")
+            break
+
+    frame = pd.DataFrame(rows)
+    frame.to_csv(output("estadisticas_documento_por_codigo_respuestas"), sep=";", index=False)
+
+    return summary | {
+        "llamadas_llm": llm.calls,
+        "detenido_en": stop or "corrida completa",
+        "preguntas_corridas": len(frame),
+        "numeros_en_texto": int(frame["numeros_texto"].sum()),
+        "numeros_sin_respaldo": int((frame["numeros_sin_respaldo"] != "").sum()),
+        "documento_correcto": f"{int(frame['documento_correcto'].sum())}/{len(frame)}",
+        "parametros_correctos": f"{int(frame['parametros_correctos'].sum())}/{len(frame)}",
+        "parametros_mal": frame[~frame["parametros_correctos"]][["id", "operacion", "termino", "documento"]].to_dict("records"),
+        "regla": "0 números sin respaldo y documento correcto en 53/53",
+        "cumple": stop is None and len(frame) == len(questions) and bool(frame["documento_correcto"].all()) and not (frame["numeros_sin_respaldo"] != "").any(),
+    }
+
+
+PARTS = {"estadisticas": run_stats, "resumenes": run_summaries, "tablas": run_tables, "estadisticas_documento_por_codigo": run_stats_by_code}
 
 
 def main() -> dict:
@@ -567,7 +642,7 @@ def main() -> dict:
         "modelo": MODEL,
         "juez": settings.llm_model_judge,
         "semilla": SEED,
-        "corridas": RUNS,
+        "corridas": 1 if PART == "estadisticas_documento_por_codigo" else RUNS,
         "duracion_s": round(time.perf_counter() - t0),
         **result,
     }
@@ -575,6 +650,8 @@ def main() -> dict:
 
     with tracked_run(STAGE, f"{EXP}-{PART}{suffix}", {"modelo": MODEL, "parte": PART, "ajuste": str(ADJUSTMENT), "juez": settings.llm_model_judge}):
         log_metrics({"cumple": float(bool(summary.get("cumple", summary.get("cobertura_cumple_segun_juez"))))})
+        if "llamadas_llm" in summary:
+            log_metrics({"llamadas_llm": float(summary["llamadas_llm"])})
 
     return summary
 

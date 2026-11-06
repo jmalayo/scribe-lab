@@ -1,0 +1,844 @@
+[
+ {
+  "id": "PLAN-fewshot-mert-prototipos#1",
+  "tipo": "tabla",
+  "documento": "PLAN-fewshot-mert-prototipos.md",
+  "seccion": "0. Prerrequisitos",
+  "encabezados": [
+   "Ítem",
+   "Detalle"
+  ],
+  "filas": [
+   [
+    "Backbone",
+    "`m-a-p/MERT-v1-95M` (HuggingFace) — auto-supervisado, entrenado en música, corre sin fine-tuning"
+   ],
+   [
+    "Hardware",
+    "GPU liviana alcanza (RTX 5060/5080); CPU funciona para 96 canciones, solo más lento"
+   ],
+   [
+    "Caché",
+    "**Obligatorio**: embeddings guardados en `.npy` por canción. Sin esto, cada experimento de la Fase 2 (que repite el muestreo muchas veces) recalcula embeddings innecesariamente y cada iteración pasa de segundos a minutos"
+   ],
+   [
+    "Dependencias nuevas",
+    "`transformers`, `torch`, `scikit-learn` (KMeans, para multi-prototipo), `umap-learn`"
+   ]
+  ],
+  "lineas": [
+   "| Backbone | `m-a-p/MERT-v1-95M` (HuggingFace) — auto-supervisado, entrenado en música, corre sin fine-tuning |",
+   "| Hardware | GPU liviana alcanza (RTX 5060/5080); CPU funciona para 96 canciones, solo más lento |",
+   "| Caché | **Obligatorio**: embeddings guardados en `.npy` por canción. Sin esto, cada experimento de la Fase 2 (que repite el muestreo muchas veces) recalcula embeddings innecesariamente y cada iteración pasa de segundos a minutos |",
+   "| Dependencias nuevas | `transformers`, `torch`, `scikit-learn` (KMeans, para multi-prototipo), `umap-learn` |"
+  ]
+ },
+ {
+  "id": "PLAN-fewshot-mert-prototipos#2",
+  "tipo": "tabla",
+  "documento": "PLAN-fewshot-mert-prototipos.md",
+  "seccion": "0.1 Preprocesamiento de audio (requisito estricto de MERT)",
+  "encabezados": [
+   "Parámetro",
+   "Valor requerido",
+   "Por qué"
+  ],
+  "filas": [
+   [
+    "Canales",
+    "**mono**",
+    "MERT espera un solo canal. Además, la separación estéreo aporta espacialidad (posición de instrumentos en el campo sonoro), irrelevante para energía/ritmo/timbre — que es lo que definen tus 5 categorías"
+   ],
+   [
+    "Sample rate",
+    "**24000 Hz**",
+    "Es la tasa con la que MERT fue entrenado. Distinto sample rate = desalineación con el modelo"
+   ],
+   [
+    "Formato interno",
+    "float32, normalizado",
+    "Salida estándar de `librosa.load`"
+   ]
+  ],
+  "lineas": [
+   "| Canales | **mono** | MERT espera un solo canal. Además, la separación estéreo aporta espacialidad (posición de instrumentos en el campo sonoro), irrelevante para energía/ritmo/timbre — que es lo que definen tus 5 categorías |",
+   "| Sample rate | **24000 Hz** | Es la tasa con la que MERT fue entrenado. Distinto sample rate = desalineación con el modelo |",
+   "| Formato interno | float32, normalizado | Salida estándar de `librosa.load` |"
+  ]
+ },
+ {
+  "id": "PLAN-fewshot-mert-prototipos#3",
+  "tipo": "tabla",
+  "documento": "PLAN-fewshot-mert-prototipos.md",
+  "seccion": "8. Cronograma estimado",
+  "encabezados": [
+   "Fase",
+   "Tiempo",
+   "Bloqueante de la siguiente"
+  ],
+  "filas": [
+   [
+    "0 — Separabilidad",
+    "0.5 día",
+    "Sí — criterio de corte explícito"
+   ],
+   [
+    "1 — Baseline leave-one-out (+ multi-prototipo)",
+    "1 día",
+    "No, pero informa la Fase 2"
+   ],
+   [
+    "2 — Curva k-shot",
+    "0.5 día",
+    "No"
+   ],
+   [
+    "3 — Gate híbrido",
+    "integrado en 1 y 2",
+    "—"
+   ],
+   [
+    "4 — Flujo de producto",
+    "1-2 días, solo si 0-3 validan",
+    "—"
+   ],
+   [
+    "5 — LC-Protonets",
+    "diferida",
+    "—"
+   ]
+  ],
+  "lineas": [
+   "| 0 — Separabilidad | 0.5 día | Sí — criterio de corte explícito |",
+   "| 1 — Baseline leave-one-out (+ multi-prototipo) | 1 día | No, pero informa la Fase 2 |",
+   "| 2 — Curva k-shot | 0.5 día | No |",
+   "| 3 — Gate híbrido | integrado en 1 y 2 | — |",
+   "| 4 — Flujo de producto | 1-2 días, solo si 0-3 validan | — |",
+   "| 5 — LC-Protonets | diferida | — |"
+  ]
+ },
+ {
+  "id": "PLAN-fewshot-mert-prototipos#4",
+  "tipo": "tabla",
+  "documento": "PLAN-fewshot-mert-prototipos.md",
+  "seccion": "9. Riesgos ya identificados",
+  "encabezados": [
+   "Riesgo",
+   "Mitigación en este plan"
+  ],
+  "filas": [
+   [
+    "Embeddings aplanan tendencia temporal",
+    "Fase 3, gate híbrido con DSP"
+   ],
+   [
+    "Variabilidad del support set elegido por el usuario",
+    "Multi-prototipo (Fase 1) + medir K mezclado vs mismo género (Fase 2)"
+   ],
+   [
+    "El espacio de embeddings puede separar por género, no por energía",
+    "Fase 0 con criterio de corte explícito, antes de invertir en el resto"
+   ],
+   [
+    "Pérdida de interpretabilidad frente a DSP",
+    "Se acepta como trade-off conocido; DSP queda documentado como referencia interpretable"
+   ],
+   [
+    "Costo de cómputo por canción",
+    "Caché obligatorio de embeddings (sección 0); sin caché, la Fase 2 es inviable en tiempo razonable"
+   ]
+  ],
+  "lineas": [
+   "| Embeddings aplanan tendencia temporal | Fase 3, gate híbrido con DSP |",
+   "| Variabilidad del support set elegido por el usuario | Multi-prototipo (Fase 1) + medir K mezclado vs mismo género (Fase 2) |",
+   "| El espacio de embeddings puede separar por género, no por energía | Fase 0 con criterio de corte explícito, antes de invertir en el resto |",
+   "| Pérdida de interpretabilidad frente a DSP | Se acepta como trade-off conocido; DSP queda documentado como referencia interpretable |",
+   "| Costo de cómputo por canción | Caché obligatorio de embeddings (sección 0); sin caché, la Fase 2 es inviable en tiempo razonable |"
+  ]
+ },
+ {
+  "id": "async-music-fetch-engine-README#lista1",
+  "tipo": "lista",
+  "documento": "async-music-fetch-engine-README.md",
+  "seccion": "Arquitectura de Base de datos",
+  "encabezados": [
+   "clave",
+   "detalle",
+   "descripción"
+  ],
+  "filas": [
+   [
+    "jobs",
+    "una fila por pedido de descarga",
+    ""
+   ],
+   [
+    "tracks",
+    "una fila por URL dentro de un job",
+    ""
+   ],
+   [
+    "attempts",
+    "una fila por cada candidato/cliente probado, con su score y proveedor",
+    ""
+   ],
+   [
+    "retries",
+    "una fila por ronda de reintento manual",
+    ""
+   ],
+   [
+    "spotify_tokens",
+    "la sesión OAuth, si se usó",
+    ""
+   ]
+  ],
+  "lineas": [
+   "- `jobs` (una fila por pedido de descarga)",
+   "- `tracks` (una fila por URL dentro de un job)",
+   "- `attempts` (una fila por cada candidato/cliente probado, con su score y proveedor)",
+   "- `retries` (una fila por ronda de reintento manual)",
+   "- `spotify_tokens` (la sesión OAuth, si se usó)"
+  ]
+ },
+ {
+  "id": "async-music-fetch-engine-README#lista2",
+  "tipo": "lista",
+  "documento": "async-music-fetch-engine-README.md",
+  "seccion": "Variables configurables",
+  "encabezados": [
+   "clave",
+   "detalle",
+   "descripción"
+  ],
+  "filas": [
+   [
+    "THREADS",
+    "Default: 3",
+    "cantidad de descargas en paralelo. Aumentarlo reduce tiempo de respuesta, pero también multiplica los pedidos simultáneos a YouTube, con más riesgo del bloqueo por detección de bot."
+   ],
+   [
+    "FORMAT/BITRATE",
+    "Default: mp3/192k",
+    "formato y calidad del audio final."
+   ],
+   [
+    "MAX_RETRIES_PER_TRACK",
+    "Default: 3",
+    "cuántas rondas de reintento se permiten por track."
+   ],
+   [
+    "ETA_WINDOW",
+    "Default: 20",
+    "cuántos tracks recientes se promedian para estimar el tiempo restante."
+   ],
+   [
+    "TOP_N/CLIENT_CHAIN_LEN",
+    "Default: 5/5",
+    "alimentan cuántos intentos máximos recibe un track (`TOP_N` × `CLIENT_CHAIN_LEN` para Spotify, `CLIENT_CHAIN_LEN` + 1 para YouTube directo)."
+   ]
+  ],
+  "lineas": [
+   "- `THREADS` *(Default: 3)* — cantidad de descargas en paralelo. Aumentarlo reduce tiempo de respuesta, pero también multiplica los pedidos simultáneos a YouTube, con más riesgo del bloqueo por detección de bot.",
+   "- `FORMAT/BITRATE` *(Default: mp3/192k)* — formato y calidad del audio final.",
+   "- `MAX_RETRIES_PER_TRACK` *(Default: 3)* — cuántas rondas de reintento se permiten por track.",
+   "- `ETA_WINDOW` *(Default: 20)* — cuántos tracks recientes se promedian para estimar el tiempo restante.",
+   "- `TOP_N/CLIENT_CHAIN_LEN` *(Default: 5/5)* — alimentan cuántos intentos máximos recibe un track (`TOP_N` × `CLIENT_CHAIN_LEN` para Spotify, `CLIENT_CHAIN_LEN` + 1 para YouTube directo)."
+  ]
+ },
+ {
+  "id": "async-music-fetch-engine-README#lista3",
+  "tipo": "lista",
+  "documento": "async-music-fetch-engine-README.md",
+  "seccion": "Scripts standalone",
+  "encabezados": [
+   "clave",
+   "detalle",
+   "descripción"
+  ],
+  "filas": [
+   [
+    "download_from_csv.py",
+    "",
+    "descarga en batch a partir de un CSV (mismo formato que exporta `spotify-api/fetch_playlists.js`), sin pasar por el sistema de jobs/reintentos."
+   ],
+   [
+    "normalize_folder.py",
+    "",
+    "corre la normalización LUFS/peak sobre una carpeta ya descargada. Su salida se guarda en `data/music-normalized/{carpeta}/`, manteniendo el mismo esquema de directorios que la carpeta de origen."
+   ],
+   [
+    "check_boundaries.py",
+    "",
+    "el chequeo de las dos reglas de `musictools` (ver \"Arquitectura\"), pensado para correr en CI."
+   ],
+   [
+    "spotify-api/fetch_playlists.js",
+    "",
+    "corre en el host (**no** forma parte de la imagen Docker), abre un navegador real y escucha en `127.0.0.1:8888`). Exporta una de tus playlists de Spotify a un CSV:"
+   ]
+  ],
+  "lineas": [
+   "- `download_from_csv.py` — descarga en batch a partir de un CSV (mismo formato que exporta `spotify-api/fetch_playlists.js`), sin pasar por el sistema de jobs/reintentos.",
+   "- `normalize_folder.py` — corre la normalización LUFS/peak sobre una carpeta ya descargada. Su salida se guarda en `data/music-normalized/{carpeta}/`, manteniendo el mismo esquema de directorios que la carpeta de origen.",
+   "- `check_boundaries.py` — el chequeo de las dos reglas de `musictools` (ver \"Arquitectura\"), pensado para correr en CI.",
+   "- `spotify-api/fetch_playlists.js` — corre en el host (**no** forma parte de la imagen Docker), abre un navegador real y escucha en `127.0.0.1:8888`). Exporta una de tus playlists de Spotify a un CSV:"
+  ]
+ },
+ {
+  "id": "async-music-fetch-engine-README#1",
+  "tipo": "tabla",
+  "documento": "async-music-fetch-engine-README.md",
+  "seccion": "Referencia de la API",
+  "encabezados": [
+   "Método",
+   "Ruta",
+   "Descripción"
+  ],
+  "filas": [
+   [
+    "`POST`",
+    "`/downloads/download-urls-manual`",
+    "Descarga una o varias URLs sueltas. Body: `{urls: [...], group_name?: str}`."
+   ],
+   [
+    "`POST`",
+    "`/downloads/download-spotify-playlist`",
+    "Descarga una playlist completa de Spotify. Body: `{playlist_name: str}` — acepta un nombre **o** una URL/URI de playlist."
+   ],
+   [
+    "`GET`",
+    "`/stages/view-download-status` (`?job_id=`)",
+    "Estado agregado: conteos por estado, ETA, última ronda de reintento. Sin `job_id`, devuelve el job más reciente."
+   ],
+   [
+    "`GET`",
+    "`/stages/view-failed-urls` (`?job_id=`, `?format=csv`)",
+    "Detalle de los tracks fallidos/omitidos de un job. Sin `job_id`, el más reciente."
+   ],
+   [
+    "`GET`",
+    "`/stages/view-all-jobs`",
+    "Lista todos los jobs (incluidos los que están en curso)."
+   ],
+   [
+    "`POST`",
+    "`/auth/spotify/login`",
+    "Login OAuth interactivo de Spotify, de una sola vez (abre un navegador o imprime la URL en logs, ver \"Docker\"). Body opcional `{client_id?, client_secret?}` — sin esto, usa el `.env`."
+   ],
+   [
+    "`GET`",
+    "`/auth/spotify/account-status`",
+    "`{\"autenticado\": bool, ...}` — si hay token guardado, incluye además todos los campos de `GET /v1/me` de Spotify (id, display_name, email, product, etc.), no solo el booleano."
+   ]
+  ],
+  "lineas": [
+   "| `POST` | `/downloads/download-urls-manual`                        | Descarga una o varias URLs sueltas. Body: `{urls: [...], group_name?: str}`.                                                                                                                    |",
+   "| `POST` | `/downloads/download-spotify-playlist`                    | Descarga una playlist completa de Spotify. Body: `{playlist_name: str}` — acepta un nombre **o** una URL/URI de playlist.                                                                       |",
+   "| `GET`  | `/stages/view-download-status` (`?job_id=`)                | Estado agregado: conteos por estado, ETA, última ronda de reintento. Sin `job_id`, devuelve el job más reciente.                                                                                |",
+   "| `GET`  | `/stages/view-failed-urls` (`?job_id=`, `?format=csv`)     | Detalle de los tracks fallidos/omitidos de un job. Sin `job_id`, el más reciente.                                                                                                                |",
+   "| `GET`  | `/stages/view-all-jobs`                                    | Lista todos los jobs (incluidos los que están en curso).                                                                                                                                        |",
+   "| `POST` | `/auth/spotify/login`                                    | Login OAuth interactivo de Spotify, de una sola vez (abre un navegador o imprime la URL en logs, ver \"Docker\"). Body opcional `{client_id?, client_secret?}` — sin esto, usa el `.env`.          |",
+   "| `GET`  | `/auth/spotify/account-status`                                     | `{\"autenticado\": bool, ...}` — si hay token guardado, incluye además todos los campos de `GET /v1/me` de Spotify (id, display_name, email, product, etc.), no solo el booleano.                 |"
+  ]
+ },
+ {
+  "id": "fewshot-resultados#1",
+  "tipo": "tabla",
+  "documento": "fewshot-resultados.md",
+  "seccion": "Qué se ejecutó y qué no",
+  "encabezados": [
+   "Fase del plan",
+   "Estado",
+   "Artefactos"
+  ],
+  "filas": [
+   [
+    "Preparación — caché de embeddings",
+    "Ejecutada",
+    "`fewshot/cache/`: 96 archivos `.npy`, uno por canción"
+   ],
+   [
+    "0 — Separabilidad",
+    "Ejecutada **solo en parte**",
+    "`fewshot/separability.py`, `RESULTS/table_coefficients.csv`, `RESULTS/umap_categoria.png`"
+   ],
+   [
+    "1 — Baseline leave-one-out con multi-prototipo",
+    "No ejecutada",
+    "No existen `prototypes.py`, `leave_one_out.py` ni `fase1_baseline.md`"
+   ],
+   [
+    "2 — Curva k-shot",
+    "No ejecutada",
+    "No existen `kshot_curve.py` ni `fase2_kshot_curve.md`"
+   ],
+   [
+    "3 — Gate híbrido para `incrementable-decreciente`",
+    "No ejecutada",
+    "No existe `hybrid_gate.py`"
+   ]
+  ],
+  "lineas": [
+   "| Preparación — caché de embeddings | Ejecutada | `fewshot/cache/`: 96 archivos `.npy`, uno por canción |",
+   "| 0 — Separabilidad | Ejecutada **solo en parte** | `fewshot/separability.py`, `RESULTS/table_coefficients.csv`, `RESULTS/umap_categoria.png` |",
+   "| 1 — Baseline leave-one-out con multi-prototipo | No ejecutada | No existen `prototypes.py`, `leave_one_out.py` ni `fase1_baseline.md` |",
+   "| 2 — Curva k-shot | No ejecutada | No existen `kshot_curve.py` ni `fase2_kshot_curve.md` |",
+   "| 3 — Gate híbrido para `incrementable-decreciente` | No ejecutada | No existe `hybrid_gate.py` |"
+  ]
+ },
+ {
+  "id": "fewshot-resultados#2",
+  "tipo": "tabla",
+  "documento": "fewshot-resultados.md",
+  "seccion": "Resultados de la Fase 0 (solo por categoría)",
+  "encabezados": [
+   "Categoría (fila)",
+   "n",
+   "Silhouette",
+   "→ alta-agresiva",
+   "→ alta-ritmica",
+   "→ baja-contemplativa",
+   "→ baja-ritmica",
+   "→ incrementable-decreciente"
+  ],
+  "filas": [
+   [
+    "`alta-agresiva`",
+    "16",
+    "0.0797",
+    "**0.0685**",
+    "0.0948",
+    "0.1236",
+    "0.0961",
+    "0.0882"
+   ],
+   [
+    "`alta-ritmica`",
+    "27",
+    "-0.0397",
+    "0.0948",
+    "**0.0881**",
+    "0.1206",
+    "0.0916",
+    "0.0860"
+   ],
+   [
+    "`baja-contemplativa`",
+    "9",
+    "0.0221",
+    "0.1236",
+    "0.1206",
+    "**0.0753**",
+    "0.1116",
+    "0.0930"
+   ],
+   [
+    "`baja-ritmica`",
+    "21",
+    "-0.0532",
+    "0.0961",
+    "0.0916",
+    "0.1116",
+    "**0.0874**",
+    "0.0837"
+   ],
+   [
+    "`incrementable-decreciente`",
+    "23",
+    "0.0667",
+    "0.0882",
+    "0.0860",
+    "0.0930",
+    "0.0837",
+    "**0.0670**"
+   ]
+  ],
+  "lineas": [
+   "| `alta-agresiva` | 16 | 0.0797 | **0.0685** | 0.0948 | 0.1236 | 0.0961 | 0.0882 |",
+   "| `alta-ritmica` | 27 | -0.0397 | 0.0948 | **0.0881** | 0.1206 | 0.0916 | 0.0860 |",
+   "| `baja-contemplativa` | 9 | 0.0221 | 0.1236 | 0.1206 | **0.0753** | 0.1116 | 0.0930 |",
+   "| `baja-ritmica` | 21 | -0.0532 | 0.0961 | 0.0916 | 0.1116 | **0.0874** | 0.0837 |",
+   "| `incrementable-decreciente` | 23 | 0.0667 | 0.0882 | 0.0860 | 0.0930 | 0.0837 | **0.0670** |"
+  ]
+ },
+ {
+  "id": "music-tagger-benchmark#1",
+  "tipo": "tabla",
+  "documento": "music-tagger-benchmark.md",
+  "seccion": "Benchmark",
+  "encabezados": [
+   "Etapa",
+   "Trabajo CPU acumulado (s)",
+   "HPSS prom./canción (s)",
+   "Margen prom./canción (s)",
+   "Overhead (%)",
+   "Reloj de pared total (s)",
+   "Paralelismo efectivo (s)",
+   "Tiempo real por canción (s)"
+  ],
+  "filas": [
+   [
+    "workers_16",
+    "1105.37",
+    "29.24",
+    "10.24",
+    "35.02",
+    "103.48",
+    "10.68",
+    "**3.70**"
+   ],
+   [
+    "workers_3",
+    "467.38",
+    "12.96",
+    "3.73",
+    "28.82",
+    "178.89",
+    "2.61",
+    "**6.39**"
+   ],
+   [
+    "workers_1",
+    "354.52",
+    "10.97",
+    "1.69",
+    "15.37",
+    "379.62",
+    "0.93",
+    "**13.56**"
+   ]
+  ],
+  "lineas": [
+   "| workers_16 | 1105.37                   | 29.24                  | 10.24                    | 35.02        | 103.48                   | 10.68                    | **3.70**                    |",
+   "| workers_3  | 467.38                    | 12.96                  | 3.73                     | 28.82        | 178.89                   | 2.61                     | **6.39**                    |",
+   "| workers_1  | 354.52                    | 10.97                  | 1.69                     | 15.37        | 379.62                   | 0.93                     | **13.56**                   |"
+  ]
+ },
+ {
+  "id": "music-tagger-benchmark#2",
+  "tipo": "tabla",
+  "documento": "music-tagger-benchmark.md",
+  "seccion": "Tiempo real de producción (sin HPSS)",
+  "encabezados": [
+   "Etapa",
+   "Trabajo CPU acumulado (s)",
+   "Reloj de pared total (s)",
+   "Paralelismo efectivo (s)",
+   "Duración promedio de procesamiento (s)"
+  ],
+  "filas": [
+   [
+    "1",
+    "195.79",
+    "214.8 (~3.6 min)",
+    "0.91",
+    "2.24"
+   ],
+   [
+    "3",
+    "748.90",
+    "261.1 (~4.4 min)",
+    "2.87",
+    "2.72"
+   ],
+   [
+    "16",
+    "4698.33",
+    "309.0 (~5.2 min)",
+    "15.20",
+    "3.22"
+   ]
+  ],
+  "lineas": [
+   "| 1     | 195.79                    | 214.8 (~3.6 min)         | 0.91                     | 2.24                                   |",
+   "| 3     | 748.90                    | 261.1 (~4.4 min)         | 2.87                     | 2.72                                   |",
+   "| 16    | 4698.33                   | 309.0 (~5.2 min)         | 15.20                    | 3.22                                   |"
+  ]
+ },
+ {
+  "id": "music-tagger-benchmark#3",
+  "tipo": "tabla",
+  "documento": "music-tagger-benchmark.md",
+  "seccion": "Tiempo real de producción (sin HPSS)",
+  "encabezados": [
+   "Corrida (con HPSS, `N_WORKERS=16`)",
+   "CPU acumulada (s)",
+   "Reloj de pared (s)",
+   "Paralelismo (×)"
+  ],
+  "filas": [
+   [
+    "Sin warm-up",
+    "8276.42",
+    "545.9 (9.10 min)",
+    "15.16"
+   ],
+   [
+    "Con warm-up",
+    "7383.68",
+    "484.1 (8.07 min)",
+    "15.25"
+   ]
+  ],
+  "lineas": [
+   "| Sin warm-up                        | 8276.42           | 545.9 (9.10 min)   | 15.16           |",
+   "| Con warm-up                        | 7383.68           | 484.1 (8.07 min)   | 15.25           |"
+  ]
+ },
+ {
+  "id": "music-tagger-benchmark#4",
+  "tipo": "tabla",
+  "documento": "music-tagger-benchmark.md",
+  "seccion": "Propuesto — sobre el espectrograma, kernel reducido",
+  "encabezados": [
+   "kernel",
+   "Spearman",
+   "Desvío medio",
+   "Desvío máx.",
+   "Segmentos con desvío > 10 %",
+   "Sesgo"
+  ],
+  "filas": [
+   [
+    "17",
+    "0.959",
+    "18.8 %",
+    "167.3 %",
+    "546/890 (61 %)",
+    "+16.9 %"
+   ],
+   [
+    "11",
+    "0.912",
+    "32.2 %",
+    "280.9 %",
+    "676/890 (76 %)",
+    "+30.2 %"
+   ],
+   [
+    "9",
+    "0.888",
+    "37.5 %",
+    "353.0 %",
+    "693/890 (78 %)",
+    "+35.3 %"
+   ]
+  ],
+  "lineas": [
+   "| 17     | 0.959    | 18.8 %       | 167.3 %     | 546/890 (61 %)              | +16.9 % |",
+   "| 11     | 0.912    | 32.2 %       | 280.9 %     | 676/890 (76 %)              | +30.2 % |",
+   "| 9      | 0.888    | 37.5 %       | 353.0 %     | 693/890 (78 %)              | +35.3 % |"
+  ]
+ },
+ {
+  "id": "music-tagger-benchmark#5",
+  "tipo": "tabla",
+  "documento": "music-tagger-benchmark.md",
+  "seccion": "Reevaluación de `perc_ratio`",
+  "encabezados": [
+   "Feature",
+   "Importancia (96 canciones)"
+  ],
+  "filas": [
+   [
+    "`cent_n_mediana`",
+    "**0.154** (#1)"
+   ],
+   [
+    "`perc_n_mediana`",
+    "0.153 (#2)"
+   ],
+   [
+    "`flat_n_mediana`",
+    "0.141 (#3)"
+   ],
+   [
+    "`zcr_n_mediana`",
+    "0.139 (#4)"
+   ]
+  ],
+  "lineas": [
+   "| `cent_n_mediana` | **0.154** (#1)             |",
+   "| `perc_n_mediana` | 0.153 (#2)                 |",
+   "| `flat_n_mediana` | 0.141 (#3)                 |",
+   "| `zcr_n_mediana`  | 0.139 (#4)                 |"
+  ]
+ },
+ {
+  "id": "music-tagger-benchmark#6",
+  "tipo": "tabla",
+  "documento": "music-tagger-benchmark.md",
+  "seccion": "Prueba de ablación: impacto de `perc_ratio` en accuracy",
+  "encabezados": [
+   "Modelo",
+   "Con `perc_ratio`",
+   "Sin `perc_ratio`",
+   "Δ"
+  ],
+  "filas": [
+   [
+    "Árbol de decisión",
+    "47.3 % ± 15.9",
+    "37.2 % ± 13.1",
+    "**-10.1**"
+   ],
+   [
+    "**Random Forest**",
+    "**52.5 % ± 13.6**",
+    "**48.9 % ± 13.3**",
+    "**-3.6**"
+   ]
+  ],
+  "lineas": [
+   "| Árbol de decisión | 47.3 % ± 15.9     | 37.2 % ± 13.1     | **-10.1** |",
+   "| **Random Forest** | **52.5 % ± 13.6** | **48.9 % ± 13.3** | **-3.6**  |"
+  ]
+ },
+ {
+  "id": "music-tagger-benchmark#7",
+  "tipo": "tabla",
+  "documento": "music-tagger-benchmark.md",
+  "seccion": "Decisión",
+  "encabezados": [
+   "Dimensión",
+   "Impacto"
+  ],
+  "filas": [
+   [
+    "Costo eliminado",
+    "~87 % del tiempo de extracción por segmento (`workers=1`)"
+   ],
+   [
+    "Costo en accuracy",
+    "Random Forest: −3.6 puntos, dentro del ruido (intervalos solapados)"
+   ],
+   [
+    "Árbol de decisión",
+    "Empeora −10.1 puntos al eliminarla"
+   ],
+   [
+    "Complejidad eliminada",
+    "`PERC_LO`/`PERC_HI`, debate de `kernel_size`, dependencia de `effects` vs `decompose`"
+   ]
+  ],
+  "lineas": [
+   "| Costo eliminado       | ~87 % del tiempo de extracción por segmento (`workers=1`)                             |",
+   "| Costo en accuracy     | Random Forest: −3.6 puntos, dentro del ruido (intervalos solapados)                   |",
+   "| Árbol de decisión     | Empeora −10.1 puntos al eliminarla                                                    |",
+   "| Complejidad eliminada | `PERC_LO`/`PERC_HI`, debate de `kernel_size`, dependencia de `effects` vs `decompose` |"
+  ]
+ },
+ {
+  "id": "music-tagger-benchmark#8",
+  "tipo": "tabla",
+  "documento": "music-tagger-benchmark.md",
+  "seccion": "Benchmark de DSP",
+  "encabezados": [
+   "Categoría",
+   "n",
+   "Recall",
+   "Precisión",
+   "F1"
+  ],
+  "filas": [
+   [
+    "`alta-agresiva`",
+    "16",
+    "75.0 %",
+    "63.2 %",
+    "68.6 %"
+   ],
+   [
+    "`alta-ritmica`",
+    "27",
+    "70.4 %",
+    "79.2 %",
+    "74.5 %"
+   ],
+   [
+    "`baja-contemplativa`",
+    "9",
+    "100.0 %",
+    "56.2 %",
+    "72.0 %"
+   ],
+   [
+    "`baja-ritmica`",
+    "21",
+    "61.9 %",
+    "92.9 %",
+    "74.3 %"
+   ],
+   [
+    "`incrementable-decreciente`",
+    "23",
+    "78.3 %",
+    "78.3 %",
+    "78.3 %"
+   ]
+  ],
+  "lineas": [
+   "| `alta-agresiva`             | 16  | 75.0 %  | 63.2 %    | 68.6 % |",
+   "| `alta-ritmica`              | 27  | 70.4 %  | 79.2 %    | 74.5 % |",
+   "| `baja-contemplativa`        | 9   | 100.0 % | 56.2 %    | 72.0 % |",
+   "| `baja-ritmica`              | 21  | 61.9 %  | 92.9 %    | 74.3 % |",
+   "| `incrementable-decreciente` | 23  | 78.3 %  | 78.3 %    | 78.3 % |"
+  ]
+ },
+ {
+  "id": "music-tagger-benchmark#9",
+  "tipo": "tabla",
+  "documento": "music-tagger-benchmark.md",
+  "seccion": "Embeddings MERT — separabilidad por categoría",
+  "encabezados": [
+   "Coloreado por",
+   "Clases",
+   "Silhouette"
+  ],
+  "filas": [
+   [
+    "`categoria_humano`",
+    "5",
+    "0.0085"
+   ]
+  ],
+  "lineas": [
+   "| `categoria_humano` | 5      | 0.0085     |"
+  ]
+ },
+ {
+  "id": "tagger-music-genesis#1",
+  "tipo": "tabla",
+  "documento": "tagger-music-genesis.md",
+  "seccion": "3. Modelos y resultados",
+  "encabezados": [
+   "Enfoque",
+   "Accuracy vs. etiqueta humana"
+  ],
+  "filas": [
+   [
+    "Lineal (2 ejes, calibrado)",
+    "38.7% (global) / 46.2% (balanced)"
+   ],
+   [
+    "Árbol simple (`max_depth=4`)",
+    "59.7%"
+   ],
+   [
+    "**Random Forest**",
+    "**73.9%** — mejor resultado histórico, sin cambiar ninguna feature de DSP"
+   ],
+   [
+    "CLAP zero-shot, prompts largos (Route B)",
+    "16.8%"
+   ]
+  ],
+  "lineas": [
+   "| Lineal (2 ejes, calibrado)               | 38.7% (global) / 46.2% (balanced)                                         |",
+   "| Árbol simple (`max_depth=4`)             | 59.7%                                                                     |",
+   "| **Random Forest**                        | **73.9%** — mejor resultado histórico, sin cambiar ninguna feature de DSP |",
+   "| CLAP zero-shot, prompts largos (Route B) | 16.8%                                                                     |"
+  ]
+ }
+]
