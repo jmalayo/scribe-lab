@@ -137,6 +137,17 @@ services:
       - "127.0.0.1:1017:5678"
     logging: *default-logging
 
+  reranker:
+    image: ghcr.io/huggingface/text-embeddings-inference:cpu-1.8
+    restart: unless-stopped
+    profiles: ["reranker"]
+    volumes:
+      - tei_data:/data
+    command: ["--model-id", "BAAI/bge-reranker-v2-m3"]
+    ports:
+      - "127.0.0.1:1019:80"
+    logging: *default-logging
+
   migrate:
     build:
       context: .
@@ -167,6 +178,8 @@ services:
       <<: *app-env
       QUERY_LOG_ENABLED: "true"
       HISTORY_ENABLED: "true"
+      RERANKER_MODE: server
+      RERANKER_URL: http://reranker:80
       CORS_ORIGINS: '["http://localhost:5173", "http://127.0.0.1:5173"]'
       REQUIRE_API_KEY: "true"
       OTEL_EXPORTER_OTLP_ENDPOINT: http://phoenix:6006

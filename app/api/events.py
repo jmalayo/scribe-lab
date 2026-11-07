@@ -15,6 +15,7 @@ from qdrant_client.http.exceptions import ResponseHandlingException
 from app import followups, history, query_log
 from app.api.v1 import build_response, log_query, suggestion_for
 from app.auth import require_api_key
+from app.deep_search import DEEP_ROUTE, deep_pipeline
 from app.deps import PipelineDep
 from app.schemas import QueryRequest
 from shared.llm import LLMUnavailableError
@@ -97,6 +98,7 @@ def execute(
             req.question,
             top_k=req.top_k,
             history=context["history"],
+            **({} if context.get("previous_sources", True) else {"rewrite": False}),
             on_step=on_step,
             cancelled=cancelled.is_set,
         )
@@ -112,6 +114,9 @@ def execute(
         query_log.save(engine, record)
         emit("error", {"status": status, "detail": detail})
         return
+
+    if req.a_fondo:
+        result.route, result.route_source = DEEP_ROUTE, "boton"
 
     query_log.finish_success(record, result, pipeline.score_key, suggestion_for(result, req.question, pipeline))
 
@@ -143,7 +148,10 @@ async def query_events(
 
     context = await run_in_threadpool(history.resolve, request, req, x_client_id)
     record = query_log.start_record(request, req, pipeline, context["turno"], context["session"])
-    shortcut = await run_in_threadpool(followups.shortcut_result, request, req, x_client_id, pipeline.config.corpus_dir, pipeline.documents, pipeline.embedder, pipeline)
+    shortcut = None if req.a_fondo else await run_in_threadpool(followups.shortcut_result, request, req, x_client_id, pipeline.config.corpus_dir, pipeline.documents, pipeline.embedder, pipeline)
+
+    if req.a_fondo:
+        pipeline = deep_pipeline(pipeline)
 
     if shortcut is None and pipeline.llm.provider == "none":
         raise LLMUnavailableError("Este despliegue no tiene modelo de lenguaje configurado.")

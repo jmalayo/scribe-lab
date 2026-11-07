@@ -1,0 +1,99 @@
+{
+ "exp": "fallback_conversacional_v1",
+ "umbrales": {
+  "saludo_cortesia": 0.9,
+  "conversacion_retroalimentacion": 0.6,
+  "meta_capacidad": 0.0,
+  "fuera_de_alcance": 0.0
+ },
+ "entrenamiento_extra": "30 ejemplos de conversacion_retroalimentacion",
+ "por_corrida": {
+  "1": {
+   "reales_135_cambian": "0/135",
+   "reales_135_detalle": [],
+   "sin_respuesta_42_con_fallback": "0/42",
+   "sin_respuesta_42_detalle": [],
+   "meta_no_se_a_meta": "9/10"
+  },
+  "2": {
+   "reales_135_cambian": "0/135",
+   "reales_135_detalle": [],
+   "sin_respuesta_42_con_fallback": "0/42",
+   "sin_respuesta_42_detalle": [],
+   "meta_no_se_a_meta": "9/10"
+  }
+ },
+ "contenido_130_tomadas_por_la_ruta_nueva": "0/130",
+ "contenido_130_detalle": [],
+ "prueba_interna": "9/10",
+ "prueba_interna_detalle": [
+  {
+   "pregunta": "Gracias, me ayudó bastante para mi informe",
+   "predicha": "resumen_documento",
+   "confianza": 0.5818,
+   "fallback": null
+  },
+  {
+   "pregunta": "Ya, ahorita regreso para seguir con lo otro",
+   "predicha": "conversacion_retroalimentacion",
+   "confianza": 0.9619,
+   "fallback": "conversacion_retroalimentacion"
+  },
+  {
+   "pregunta": "Chévere, entendido todo",
+   "predicha": "conversacion_retroalimentacion",
+   "confianza": 0.8218,
+   "fallback": "conversacion_retroalimentacion"
+  },
+  {
+   "pregunta": "Esa no es, te equivocaste",
+   "predicha": "conversacion_retroalimentacion",
+   "confianza": 0.9787,
+   "fallback": "conversacion_retroalimentacion"
+  },
+  {
+   "pregunta": "Uff, buenazo, gracias",
+   "predicha": "saludo_cortesia",
+   "confianza": 0.9782,
+   "fallback": "saludo_cortesia"
+  },
+  {
+   "pregunta": "Hmm, no estoy seguro de que eso sea correcto",
+   "predicha": "conversacion_retroalimentacion",
+   "confianza": 0.9898,
+   "fallback": "conversacion_retroalimentacion"
+  },
+  {
+   "pregunta": "Ya está, cualquier cosa vuelvo a escribirte",
+   "predicha": "conversacion_retroalimentacion",
+   "confianza": 0.8987,
+   "fallback": "conversacion_retroalimentacion"
+  },
+  {
+   "pregunta": "Qué roche, no era lo que quería",
+   "predicha": "conversacion_retroalimentacion",
+   "confianza": 0.7833,
+   "fallback": "conversacion_retroalimentacion"
+  },
+  {
+   "pregunta": "Ah ya, bacán",
+   "predicha": "saludo_cortesia",
+   "confianza": 0.6393,
+   "fallback": null
+  },
+  {
+   "pregunta": "Excelente explicación, gracias causa",
+   "predicha": "conversacion_retroalimentacion",
+   "confianza": 0.92,
+   "fallback": "conversacion_retroalimentacion"
+  }
+ ],
+ "criterios": {
+  "reales_135_sin_cambios": true,
+  "sin_respuesta_max_2": true,
+  "contenido_130_no_tomadas": true,
+  "prueba_interna_min_8": true
+ },
+ "cumple": true,
+ "llamadas_llm": 0
+}

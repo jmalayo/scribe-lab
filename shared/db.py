@@ -477,7 +477,7 @@ def session_context(
 
         turno = last.turno if replaces is not None else (last.turno if last else 0) + 1
         context = conn.execute(
-            select(consultas.c.pregunta, consultas.c.respuesta)
+            select(consultas.c.id, consultas.c.pregunta, consultas.c.respuesta)
                 .where(
                     consultas.c.sesion_id == sesion_id,
                     consultas.c.estado == 200,
@@ -488,12 +488,16 @@ def session_context(
                 .order_by(consultas.c.turno.desc())
                 .limit(turns)
         ).all()
+        previous_sources = bool(context) and conn.execute(
+            select(exists().where(consulta_chunks.c.consulta_id == context[0].id))
+        ).scalar()
 
     return {
         "owned": True,
         "history": [(row.pregunta, row.respuesta) for row in reversed(context)],
         "next_turno": turno,
         "conflict": False,
+        "previous_sources": bool(previous_sources),
     }
 
 

@@ -259,3 +259,21 @@ def test_reuse_sources_appends_previous_chunks_not_already_retrieved():
 
     assert ids[-2:] == ["c90", "c91"]
     assert ids.count("c0") == 1
+
+
+def test_without_previous_sources_the_question_is_searched_literally():
+
+    rewriter = FakeRewriter()
+    result = memory_pipeline(rewriter=rewriter).run("¿Y qué podrías mostrarme?", history=HISTORY, rewrite=False)
+
+    assert rewriter.messages == []
+    assert result.rewritten_question is None
+
+
+def test_with_previous_sources_the_rewrite_is_unchanged():
+
+    rewriter = FakeRewriter()
+    result = memory_pipeline(rewriter=rewriter).run("¿Y por qué varía?", history=HISTORY)
+
+    assert len(rewriter.messages) == 1
+    assert result.rewritten_question == "¿Por qué varía tanto la balanced accuracy?"

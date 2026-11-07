@@ -27,6 +27,7 @@ def resolve(request: Request, req: QueryRequest, cliente_id: UUID | None) -> dic
         "turno": len(body_history) + 1 if req.session_id else None,
         "stored": False,
         "session": {"cliente_id": cliente_id, "titulo": title_for(req.question)} if req.session_id else None,
+        "previous_sources": True,
     }
     engine = getattr(request.app.state, "history", None)
     replaces = req.reemplaza_consulta_id
@@ -66,4 +67,5 @@ def resolve(request: Request, req: QueryRequest, cliente_id: UUID | None) -> dic
         "turno": context["next_turno"],
         "stored": True,
         "session": fallback["session"],
+        "previous_sources": context.get("previous_sources", True),
     }

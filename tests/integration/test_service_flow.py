@@ -409,3 +409,22 @@ def test_each_query_stores_its_origin(service):
         origins = conn.execute(text("SELECT origen FROM consultas ORDER BY creada_en DESC LIMIT 2")).scalars().all()
 
     assert origins == ["test", "usuario"]
+
+
+def test_the_rewrite_waits_for_a_previous_turn_with_sources(service, indexed, monkeypatch):
+
+    from shared.router import Router
+
+    client, key, engine = service
+    pipeline, _ = indexed
+    monkeypatch.setattr(pipeline, "router", Router(None))
+    calls = []
+    original = pipeline.run
+    monkeypatch.setattr(pipeline, "run", lambda *a, **k: calls.append(k.get("rewrite", True)) or original(*a, **k))
+    owner = {"X-API-Key": key, "X-Client-Id": str(uuid.uuid4())}
+    session = str(uuid.uuid4())
+
+    for question in ("hola", "¿Y qué podrías mostrarme?", "¿Qué separa HPSS?", "¿Y en genesis?"):
+        client.post("/v1/query", json={"question": question, "session_id": session}, headers=owner)
+
+    assert calls == [True, False, True, True]

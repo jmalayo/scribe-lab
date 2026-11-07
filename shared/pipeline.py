@@ -417,10 +417,11 @@ class Pipeline:
         on_step: StepCallback = _no_step,
         cancelled: Callable[[], bool] = lambda: False,
         previous_chunks: Sequence[dict] = (),
+        rewrite: bool = True,
     ) -> PipelineResult:
 
         with span("query", "CHAIN", input__value=question, scribe__history_turns=len(history)) as root:
-            result = self._run(question, top_k, history, on_step, cancelled, previous_chunks)
+            result = self._run(question, top_k, history, on_step, cancelled, previous_chunks, rewrite)
             set_attributes(
                 root,
                 output__value=result.answer,
@@ -470,9 +471,11 @@ class Pipeline:
 
         return decision, vector, latencies
 
-    def fixed_result(self, question: str, decision: RouteDecision, latencies: dict[str, float], t_total: float) -> PipelineResult:
+    def fixed_result(
+        self, question: str, decision: RouteDecision, latencies: dict[str, float], t_total: float, previous_turns: bool = False
+    ) -> PipelineResult:
 
-        answer = fixed_answer(decision.route, self.documents(), courtesy_kind(question))
+        answer = fixed_answer(decision.route, self.documents(), courtesy_kind(question), previous_turns)
         latencies["total"] = _get_time_ms(t_total)
 
         return PipelineResult(
@@ -495,6 +498,7 @@ class Pipeline:
         on_step: StepCallback,
         cancelled: Callable[[], bool],
         previous_chunks: Sequence[dict] = (),
+        rewrite: bool = True,
     ) -> PipelineResult:
 
         t_total = time.perf_counter()
@@ -506,9 +510,9 @@ class Pipeline:
             decision, vector, latencies = self.route(question, on_step)
 
             if decision.route in FIXED_ROUTES:
-                return self.fixed_result(question, decision, latencies, t_total)
+                return self.fixed_result(question, decision, latencies, t_total, bool(history))
 
-        retrieved, rewritten = self.retrieve_with_history(question, history, top_k, on_step, vector)
+        retrieved, rewritten = self.retrieve_with_history(question, history if rewrite else (), top_k, on_step, vector)
         question_to_answer = rewritten or question
         latencies = _add_latencies(latencies, retrieved.latencies_ms)
         route_fields = {
@@ -629,7 +633,7 @@ class Pipeline:
             second = self.router.second_chance(vector)
 
             if second is not None:
-                answer, chunks = fixed_answer(second.route, self.documents()), []
+                answer, chunks = fixed_answer(second.route, self.documents(), courtesy_kind(question), bool(history)), []
                 route_fields |= {"route": second.route, "route_confidence": second.confidence, "route_source": second.source}
 
         latencies["total"] = _get_time_ms(t_total)

@@ -17,6 +17,7 @@ from fastapi.responses import JSONResponse
 
 from app import followups, history, query_log
 from app.auth import require_api_key
+from app.deep_search import DEEP_ROUTE, deep_pipeline
 from app.deps import PipelineDep
 from app.schemas import (
     Citation,
@@ -122,13 +123,18 @@ def query(
 
     context = history.resolve(request, req, x_client_id)
     record = query_log.start_record(request, req, pipeline, context["turno"], context["session"])
-    result = followups.shortcut_result(request, req, x_client_id, pipeline.config.corpus_dir, pipeline.documents, pipeline.embedder, pipeline)
+    result = None if req.a_fondo else followups.shortcut_result(request, req, x_client_id, pipeline.config.corpus_dir, pipeline.documents, pipeline.embedder, pipeline)
+
+    if req.a_fondo:
+        result = deep_pipeline(pipeline).run(req.question, history=context["history"])
+        result.route, result.route_source = DEEP_ROUTE, "boton"
 
     if result is None:
         if pipeline.llm.provider == "none":
             raise LLMUnavailableError("Este despliegue no tiene modelo de lenguaje configurado.")
 
-        result = pipeline.run(req.question, top_k=req.top_k, history=context["history"])
+        literal = {} if context.get("previous_sources", True) else {"rewrite": False}
+        result = pipeline.run(req.question, top_k=req.top_k, history=context["history"], **literal)
 
     query_log.finish_success(record, result, pipeline.score_key, suggestion_for(result, req.question, pipeline))
     engine = getattr(request.app.state, "query_log", None)

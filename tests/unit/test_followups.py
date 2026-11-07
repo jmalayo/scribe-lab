@@ -223,3 +223,32 @@ def test_table_button_builds_the_only_source_table_directly():
     text, _ = followups.table_markdown([CITATION], [OTHER, RECORD], "Compárame los workers", TopicEmbedder())
 
     assert text.startswith("Tabla de `bench.md`, sección «Benchmark»")
+
+
+def test_deep_search_answers_503_while_the_reranker_is_down(monkeypatch):
+    from app import deep_search
+    from app.deps import get_pipeline
+
+    monkeypatch.setattr(deep_search.settings, "reranker_mode", "server")
+    monkeypatch.setattr(deep_search, "reranker_ready", lambda: False)
+    client = TestClient(app, raise_server_exceptions=False)
+    app.dependency_overrides[get_pipeline] = StubPipeline
+
+    try:
+        resp = client.post("/v1/query", json={"question": "¿Qué es HPSS?", "a_fondo": True})
+    finally:
+        app.dependency_overrides.clear()
+
+    assert resp.status_code == 503
+    assert resp.json()["detail"] == deep_search.UNAVAILABLE
+
+
+def test_deep_search_uses_k20_and_the_reranker(monkeypatch):
+    from app import deep_search
+    from tests.unit.test_pipeline import FakeLLM, make_pipeline
+
+    monkeypatch.setattr(deep_search.settings, "reranker_mode", "server")
+    monkeypatch.setattr(deep_search, "reranker_ready", lambda: True)
+    deep = deep_search.deep_pipeline(make_pipeline(llm=FakeLLM()))
+
+    assert (deep.config.reranker, deep.config.top_k, deep.config.pool_size, deep.router) == (True, 20, 40, None)

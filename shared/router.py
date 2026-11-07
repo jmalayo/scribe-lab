@@ -19,9 +19,17 @@ ROUTES = (
     "estadistica_corpus",
     "resumen_documento",
     "tabla_personalizada",
+    "conversacion_retroalimentacion",
 )
 
-FIXED_ROUTES = ("saludo_cortesia", "meta_capacidad", "fuera_de_alcance")
+FIXED_ROUTES = ("saludo_cortesia", "meta_capacidad", "fuera_de_alcance", "conversacion_retroalimentacion")
+FALLBACK_THRESHOLDS = {
+    "saludo_cortesia": 0.90,
+    "conversacion_retroalimentacion": 0.60,
+    "meta_capacidad": 0.0,
+    "fuera_de_alcance": 0.0,
+}
+FEEDBACK_ANSWER = "Entendido. ¿Quieres que busque más a fondo, te muestre la fuente o retomemos la conversación?"
 
 GREETINGS = frozenset({
     "hola", "holi", "hey", "buenas", "buen dia", "buenos dias", "buenas tardes", "buenas noches",
@@ -131,9 +139,15 @@ def _documents_text(documents: list[str]) -> str:
     return ", ".join(f"`{name}`" for name in documents) if documents else "los documentos indexados"
 
 
-def fixed_answer(route: str, documents: list[str], courtesy: str | None = None) -> str:
+COURTESY_AFTER_TURNS = "¡De nada! Si necesitas algo más de los documentos, aquí estoy."
+
+
+def fixed_answer(route: str, documents: list[str], courtesy: str | None = None, previous_turns: bool = False) -> str:
 
     listed = _documents_text(documents)
+
+    if route == "saludo_cortesia" and previous_turns:
+        return COURTESY_AFTER_TURNS
 
     if route == "saludo_cortesia" and courtesy == "cierre":
         return "¡De nada! Si necesitas algo más de los documentos, pregúntame cuando quieras."
@@ -147,6 +161,9 @@ def fixed_answer(route: str, documents: list[str], courtesy: str | None = None) 
             f"- un resumen: «{EXAMPLE_SUMMARY}»\n\n"
             "Debajo de cada respuesta con fuentes tienes tres botones: «Mostrar fuente literal», «Ver como tabla» y «¿Dónde nos quedamos?»."
         )
+
+    if route == "conversacion_retroalimentacion":
+        return FEEDBACK_ANSWER
 
     if route == "fuera_de_alcance":
         return (
@@ -239,7 +256,7 @@ class Router:
 
         predicted, confidence = self.fallback.predict(vector)
 
-        if predicted not in self.fallback_routes:
+        if predicted not in self.fallback_routes or confidence < FALLBACK_THRESHOLDS.get(predicted, 0.0):
             return None
 
         return RouteDecision(route=predicted, predicted=predicted, confidence=round(confidence, 4), source="segunda_oportunidad")

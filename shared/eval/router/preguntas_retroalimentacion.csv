@@ -1,0 +1,41 @@
+id,pregunta,ruta,split
+RF-01,"Gracias causa, me sirvió un montón",conversacion_retroalimentacion,train
+RF-02,"Chévere, justo lo que estaba buscando",conversacion_retroalimentacion,train
+RF-03,"Bacán la respuesta, gracias",conversacion_retroalimentacion,train
+RF-04,"Qué buena, eso me aclaró todo",conversacion_retroalimentacion,train
+RF-05,"Mil gracias, quedó clarísimo",conversacion_retroalimentacion,train
+RF-06,"Ya está, gracias, luego te sigo preguntando",conversacion_retroalimentacion,train
+RF-07,"Listo, mañana sigo con lo demás",conversacion_retroalimentacion,train
+RF-08,"Ya me voy, después seguimos con esto",conversacion_retroalimentacion,train
+RF-09,"Chao, más tarde vuelvo con más dudas",conversacion_retroalimentacion,train
+RF-10,"Nos vemos, en un rato continúo",conversacion_retroalimentacion,train
+RF-11,"Ya fue, gracias igual",conversacion_retroalimentacion,train
+RF-12,"Uy, qué palta, no era eso",conversacion_retroalimentacion,train
+RF-13,"Mmm no, eso no es lo que te pregunté",conversacion_retroalimentacion,train
+RF-14,"Esa respuesta está floja",conversacion_retroalimentacion,train
+RF-15,"No me convence mucho esa respuesta",conversacion_retroalimentacion,train
+RF-16,"Está mal eso, revisa de nuevo",conversacion_retroalimentacion,train
+RF-17,"Nada que ver con lo que pedí",conversacion_retroalimentacion,train
+RF-18,"Ta bien, pero le falta detalle",conversacion_retroalimentacion,train
+RF-19,"Más o menos nomás, esperaba algo más completo",conversacion_retroalimentacion,train
+RF-20,"Ajá, ya entendí",conversacion_retroalimentacion,train
+RF-21,"Ah ya, ya caché",conversacion_retroalimentacion,train
+RF-22,"Oe, qué buena explicación",conversacion_retroalimentacion,train
+RF-23,"Jaja ya, tiene sentido",conversacion_retroalimentacion,train
+RF-24,"Ya pues, ahí está",conversacion_retroalimentacion,train
+RF-25,"Qué tal respuesta, me salvaste",conversacion_retroalimentacion,train
+RF-26,"No entendí nada de lo que dijiste",conversacion_retroalimentacion,train
+RF-27,"Está muy enredado lo que me explicaste",conversacion_retroalimentacion,train
+RF-28,"Perfecto, eso era, gracias hermano",conversacion_retroalimentacion,train
+RF-29,"Ya, ya, de ahí lo veo con calma",conversacion_retroalimentacion,train
+RF-30,"Brutal, gracias por la paciencia",conversacion_retroalimentacion,train
+RF-31,"Gracias, me ayudó bastante para mi informe",conversacion_retroalimentacion,test
+RF-32,"Ya, ahorita regreso para seguir con lo otro",conversacion_retroalimentacion,test
+RF-33,"Chévere, entendido todo",conversacion_retroalimentacion,test
+RF-34,"Esa no es, te equivocaste",conversacion_retroalimentacion,test
+RF-35,"Uff, buenazo, gracias",conversacion_retroalimentacion,test
+RF-36,"Hmm, no estoy seguro de que eso sea correcto",conversacion_retroalimentacion,test
+RF-37,"Ya está, cualquier cosa vuelvo a escribirte",conversacion_retroalimentacion,test
+RF-38,"Qué roche, no era lo que quería",conversacion_retroalimentacion,test
+RF-39,"Ah ya, bacán",conversacion_retroalimentacion,test
+RF-40,"Excelente explicación, gracias causa",conversacion_retroalimentacion,test

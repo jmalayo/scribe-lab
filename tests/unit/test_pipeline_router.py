@@ -122,3 +122,58 @@ def test_greeting_template_lists_only_working_features():
     assert "«¿Cuántas veces aparece HPSS?»" in text
     assert "«Resumen de tagger-music-genesis.md»" in text
     assert "«Mostrar fuente literal», «Ver como tabla» y «¿Dónde nos quedamos?»" in text
+
+
+class ScoredFallback:
+
+    def __init__(self, route, confidence):
+        self.route, self.confidence = route, confidence
+
+    def predict(self, vector):
+        return self.route, self.confidence
+
+
+@pytest.mark.parametrize(
+    ("route", "confidence", "expected"),
+    [
+        ("conversacion_retroalimentacion", 0.61, "Entendido. ¿Quieres que busque más a fondo"),
+        ("conversacion_retroalimentacion", 0.59, "No lo sé según el contexto proporcionado."),
+        ("saludo_cortesia", 0.95, "¡"),
+        ("saludo_cortesia", 0.80, "No lo sé según el contexto proporcionado."),
+        ("fuera_de_alcance", 0.30, "Solo puedo responder"),
+    ],
+)
+def test_conversational_fallback_thresholds(route, confidence, expected):
+
+    from shared.router import Router
+    from tests.unit.test_pipeline import FakeLLM, make_config, make_pipeline
+
+    routes = ("saludo_cortesia", "conversacion_retroalimentacion", "meta_capacidad", "fuera_de_alcance")
+    router = Router(None, (), ScoredFallback(route, confidence), routes)
+    result = make_pipeline(config=make_config(router={"enabled": True}), llm=FakeLLM(text="No lo sé según el contexto proporcionado."), router=router).run("Uy, qué palta")
+
+    assert result.answer.startswith(expected)
+
+
+@pytest.mark.parametrize(("history", "expected"), [((), "¡Hola!"), ((("¿Qué es HPSS?", "HPSS separa."),), "¡De nada! Si necesitas algo más de los documentos, aquí estoy.")])
+def test_courtesy_depends_on_previous_turns(history, expected):
+
+    from shared.router import Router
+    from tests.unit.test_pipeline import FakeLLM, make_config, make_pipeline
+
+    result = make_pipeline(config=make_config(router={"enabled": True}), llm=FakeLLM(), router=Router(None)).run("hola", history=history)
+
+    assert result.route == "saludo_cortesia"
+    assert result.answer.startswith(expected)
+
+
+def test_courtesy_fallback_after_previous_turns():
+
+    from shared.router import Router
+    from tests.unit.test_pipeline import FakeLLM, make_config, make_pipeline
+
+    router = Router(None, (), ScoredFallback("saludo_cortesia", 0.95), ("saludo_cortesia",))
+    history = (("¿Qué es HPSS?", "HPSS separa."),)
+    result = make_pipeline(config=make_config(router={"enabled": True}), llm=FakeLLM(text="No lo sé según el contexto proporcionado."), router=router).run("Capo, gracias", history=history)
+
+    assert result.answer == "¡De nada! Si necesitas algo más de los documentos, aquí estoy."
