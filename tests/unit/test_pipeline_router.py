@@ -74,3 +74,51 @@ def test_without_router_the_result_has_no_route():
     result = make_pipeline().run("q")
 
     assert (result.route, result.route_predicted, result.route_confidence) == (None, None, None)
+
+
+class StubFallback:
+
+    def __init__(self, route):
+        self.route = route
+
+    def predict(self, vector):
+        return self.route, 0.9
+
+
+@pytest.mark.parametrize(("fallback_route", "expected_route", "fixed"), [("meta_capacidad", "meta_capacidad", True), ("corpus", "corpus", False)])
+def test_second_chance_after_the_exact_v1_abstention(fallback_route, expected_route, fixed):
+
+    from shared.router import Router
+    from tests.unit.test_pipeline import FakeLLM, make_config, make_pipeline
+
+    router = Router(None, (), StubFallback(fallback_route), ("meta_capacidad", "fuera_de_alcance"))
+    config = make_config(router={"enabled": True})
+    result = make_pipeline(config=config, llm=FakeLLM(text="No lo sé según el contexto proporcionado."), router=router).run("¿Así? ¿Podrías darme ejemplos sobre tu uso?")
+
+    assert result.abstained is True
+    assert result.route == expected_route
+    assert result.answer.startswith("¡Hola!") is fixed
+    assert (result.route_source == "segunda_oportunidad") is fixed
+    assert (result.chunks == []) is fixed
+
+
+def test_second_chance_does_not_touch_answers_with_content():
+
+    from shared.router import Router
+    from tests.unit.test_pipeline import FakeLLM, make_config, make_pipeline
+
+    router = Router(None, (), StubFallback("meta_capacidad"), ("meta_capacidad",))
+    result = make_pipeline(config=make_config(router={"enabled": True}), llm=FakeLLM(text="HPSS separa."), router=router).run("¿Qué es HPSS?")
+
+    assert (result.answer, result.route, result.abstained) == ("HPSS separa.", "corpus", False)
+
+
+def test_greeting_template_lists_only_working_features():
+
+    from shared.router import fixed_answer
+
+    text = fixed_answer("meta_capacidad", ["a.md"])
+
+    assert "«¿Cuántas veces aparece HPSS?»" in text
+    assert "«Resumen de tagger-music-genesis.md»" in text
+    assert "«Mostrar fuente literal», «Ver como tabla» y «¿Dónde nos quedamos?»" in text

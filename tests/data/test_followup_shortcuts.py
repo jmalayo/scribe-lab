@@ -33,3 +33,26 @@ def test_no_content_question_triggers_the_summary_route():
     caught = [q for q in content_test_questions() if summary_request(q, documents)]
 
     assert caught == []
+
+
+def test_meta_rule_catches_meta_questions_but_no_content_question():
+
+    from shared.router import is_meta
+
+    router = pd.read_csv("shared/eval/router/preguntas_enrutador.csv", dtype=str)
+    meta = router[router["ruta"] == "meta_capacidad"]["pregunta"].tolist()
+    caught = [q for q in meta if is_meta(q)]
+
+    assert [q for q in content_test_questions() if is_meta(q)] == []
+    assert len(caught) == 9
+
+
+def test_no_content_question_triggers_the_count_rule_and_the_examples_do():
+
+    from shared.followups import count_request
+
+    documents = sorted(p.name for p in __import__("pathlib").Path("corpus_demo/music-tagger").glob("*.md"))
+
+    assert [q for q in content_test_questions() if count_request(q, documents)] == []
+    assert count_request("¿Cuántas veces aparece HPSS?", documents).termino == "HPSS"
+    assert summary_request("Resumen de tagger-music-genesis.md", documents) == "tagger-music-genesis.md"

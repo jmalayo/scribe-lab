@@ -131,3 +131,21 @@ def test_courtesy_rule_never_fires_on_realistic_corpus_questions():
 
     assert len(mixed) == 6
     assert [q for q in df["pregunta"] if courtesy_kind(q)] == []
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["¿En qué puedes ayudarme?", "Hola ¿En que puedes ayudarme?", "hola, ¿qué puedes hacer?", "¿Cómo funcionas?", "Buenas, ¿para qué sirves?", "ayuda"],
+)
+def test_meta_phrases_are_answered_by_rule(text):
+    from shared.router import Router, is_meta
+
+    assert is_meta(text)
+    assert Router(None).by_rule(text).route == "meta_capacidad"
+
+
+@pytest.mark.parametrize("text", ["¿Qué puedes hacer con HPSS?", "¿Cómo funciona el router?", "hola", "¿En qué puedes ayudarme con los workers?"])
+def test_meta_rule_needs_the_whole_message(text):
+    from shared.router import is_meta
+
+    assert not is_meta(text)

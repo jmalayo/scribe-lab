@@ -143,7 +143,7 @@ async def query_events(
 
     context = await run_in_threadpool(history.resolve, request, req, x_client_id)
     record = query_log.start_record(request, req, pipeline, context["turno"], context["session"])
-    shortcut = await run_in_threadpool(followups.shortcut_result, request, req, x_client_id, pipeline.config.corpus_dir, pipeline.documents)
+    shortcut = await run_in_threadpool(followups.shortcut_result, request, req, x_client_id, pipeline.config.corpus_dir, pipeline.documents, pipeline.embedder, pipeline)
 
     if shortcut is None and pipeline.llm.provider == "none":
         raise LLMUnavailableError("Este despliegue no tiene modelo de lenguaje configurado.")

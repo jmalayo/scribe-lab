@@ -540,6 +540,7 @@ def ranked_by_similarity(request_vector, record_vectors: dict[str, list[float]])
 
 
 NO_DATA_TABLE = "No hay una tabla con esos datos en los documentos."
+TABLE_CHOICE_MARGIN = 0.00053
 MAX_OPTIONS = 5
 
 

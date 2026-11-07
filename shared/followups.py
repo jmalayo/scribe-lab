@@ -88,26 +88,40 @@ def load_records(corpus_dir: str) -> list[dict]:
     return [r for path in sorted(folder.glob("*.json")) for r in json.loads(path.read_text(encoding="utf-8"))]
 
 
-def record_in_sources(records: list[dict], chunks: list[dict]) -> dict | None:
+def records_in_sources(records: list[dict], chunks: list[dict]) -> list[dict]:
 
     blocks = [tables.normalize(tables.chunk_block(c)) for c in chunks]
 
-    for block in blocks:
-        for record in records:
-            if any(tables.normalize(line) in block for line in record["lineas"]):
-                return record
-
-    return None
+    return [r for r in records if any(tables.normalize(line) in block for block in blocks for line in r["lineas"])]
 
 
-def table_markdown(citations: list[dict], records: list[dict]) -> tuple[str, bool]:
+def rank_candidates(candidates: list[dict], question: str, embedder) -> list[str]:
+
+    if len(candidates) < 2 or embedder is None or not question:
+        return [r["id"] for r in candidates[:1]]
+
+    vectors = dict(zip((r["id"] for r in candidates), embedder.encode([tables.search_text(r) for r in candidates], normalize_embeddings=True), strict=True))
+    ranking = tables.hybrid_ranking(question, embedder.encode(question, normalize_embeddings=True), candidates, vectors)
+
+    return tables.options_to_show(ranking, tables.TABLE_CHOICE_MARGIN)
+
+
+def table_markdown(citations: list[dict], records: list[dict], question: str = "", embedder=None) -> tuple[str, bool]:
 
     chunks = citation_chunks(citations)
-    record = record_in_sources(records, chunks)
+    candidates = records_in_sources(records, chunks)
 
-    if record is None:
+    if not candidates:
         return NO_TABLE, False
 
+    by_id = {r["id"]: r for r in candidates}
+    shown = rank_candidates(candidates, question, embedder)
+
+    if len(shown) > 1:
+        options = "\n".join(f"{i}. `{by_id[rid]['documento']}`, sección «{by_id[rid]['seccion']}»: {', '.join(by_id[rid]['encabezados'][:4])}" for i, rid in enumerate(shown, 1))
+        return f"Las fuentes tienen varias tablas parecidas a la pregunta; ¿cuál quieres ver?\n\n{options}", True
+
+    record = by_id[shown[0]]
     parts = {"columnas": record["encabezados"][1:], "filas": [row[0] for row in record["filas"]], "filas_ausentes": [], "columnas_ausentes": []}
     built = tables.assemble(record, parts, chunks)
     text = tables.render("", built["columnas"], built["filas"])
@@ -140,7 +154,7 @@ def state_markdown(turns: list[dict], limit: int = STATE_TURNS) -> tuple[str, bo
     return "\n\n".join(lines), True
 
 
-def answer(name: str, turns: list[dict], records: list[dict]) -> tuple[str, bool]:
+def answer(name: str, turns: list[dict], records: list[dict], embedder=None) -> tuple[str, bool]:
 
     if name == "estado":
         return state_markdown(turns)
@@ -153,7 +167,7 @@ def answer(name: str, turns: list[dict], records: list[dict]) -> tuple[str, bool
     if name == "fuente":
         return sources_markdown(previous.get("citas") or [])
 
-    return table_markdown(previous.get("citas") or [], records)
+    return table_markdown(previous.get("citas") or [], records, previous.get("pregunta", ""), embedder)
 
 
 SUMMARY_REQUEST_RE = re.compile(
@@ -183,3 +197,39 @@ def summary_request(question: str, documents: list[str]) -> str | None:
         left = re.sub(rf"\b{re.escape(normalize(alias))}\b", " ", left)
 
     return document if set(left.split()) <= SUMMARY_FILLERS else None
+
+
+COUNT_REQUEST_RE = re.compile(
+    r"^cuantas veces (?:aparece|se menciona|sale|se nombra) (?:el termino |la palabra )?(?P<term>.+?)"
+    r"(?: en (?:los documentos|el corpus|(?P<doc>.+)))?$"
+)
+
+
+def count_request(question: str, documents: list[str]):
+
+    from shared.corpus_stats import (
+        ALL_DOCUMENTS,
+        GLOSSARY,
+        StatsRequest,
+        detect_document,
+    )
+
+    match = COUNT_REQUEST_RE.match(normalize(question))
+
+    if not match:
+        return None
+
+    term = next((key for key, aliases in GLOSSARY.items() if match.group("term") in {normalize(a) for a in aliases}), None)
+
+    if term is None:
+        return None
+
+    document = ALL_DOCUMENTS
+
+    if match.group("doc"):
+        document = detect_document(question, documents)
+
+        if document == ALL_DOCUMENTS:
+            return None
+
+    return StatsRequest("menciones", term, document)

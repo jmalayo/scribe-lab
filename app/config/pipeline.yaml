@@ -29,3 +29,5 @@ router:
   enabled: true
   model_path: app/config/router.npz
   active_routes: []
+  fallback_model_path: app/config/router_segunda_oportunidad.npz
+  fallback_routes: [meta_capacidad, fuera_de_alcance]

@@ -114,8 +114,10 @@ def table(
     sesion_id: UUID, consulta_id: UUID, request: Request, engine: HistoryEngine, x_client_id: ClientId, pipeline: PipelineDep
 ) -> dict:
 
-    citations = turn_citations(owned_turns(engine, sesion_id, request, x_client_id), consulta_id)
-    text, found = table_markdown(citations, records(pipeline.config.corpus_dir))
+    turns = owned_turns(engine, sesion_id, request, x_client_id)
+    citations = turn_citations(turns, consulta_id)
+    question = next((t["pregunta"] for t in turns if str(t["consulta_id"]) == str(consulta_id)), "")
+    text, found = table_markdown(citations, records(pipeline.config.corpus_dir), question, getattr(pipeline, "embedder", None))
 
     return {"tipo": "tabla", "markdown": text, "encontrado": found}
 

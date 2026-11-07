@@ -67,11 +67,13 @@ def test_prompt_v2_asks_for_json_and_marks_no_se_as_abstention():
     assert result.answer.startswith("No encontré información sobre «Kubernetes» en los documentos. Los más cercanos son: `doc.md`.")
 
 
-def test_prompt_v1_keeps_free_text_and_no_status():
+def test_prompt_v1_keeps_free_text_and_marks_its_exact_abstention():
 
-    result = make_pipeline(llm=FakeLLM(text="No lo sé según el contexto proporcionado.")).run("q")
+    abstained = make_pipeline(llm=FakeLLM(text="No lo sé según el contexto proporcionado.")).run("q")
+    answered = make_pipeline(llm=FakeLLM(text="No lo sé según el contexto proporcionado, pero dice X.")).run("q")
 
-    assert (result.answer_status, result.abstained) == (None, False)
+    assert (abstained.answer_status, abstained.abstained) == (None, True)
+    assert answered.abstained is False
 
 
 @pytest.mark.parametrize("version", ["v2a", "v2b"])

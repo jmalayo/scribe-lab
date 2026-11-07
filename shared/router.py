@@ -37,8 +37,14 @@ CLOSINGS = frozenset({
 })
 
 FILLERS = frozenset({"por favor", "de nuevo", "otra vez", "pues", "oe", "bueno"})
+META_PHRASES = frozenset({
+    "en que puedes ayudarme", "en que me puedes ayudar", "que puedes hacer", "como funcionas", "que sabes hacer",
+    "para que sirves", "quien eres", "como te uso", "que puedo preguntarte", "ayuda",
+})
 
 EXAMPLE_QUESTION = "¿Qué muestra la tabla de benchmark de workers?"
+EXAMPLE_COUNT = "¿Cuántas veces aparece HPSS?"
+EXAMPLE_SUMMARY = "Resumen de tagger-music-genesis.md"
 
 
 @dataclass(frozen=True)
@@ -102,6 +108,24 @@ def courtesy_kind(text: str) -> str | None:
     return "saludo" if all(p in GREETINGS for p in phrases) else "cierre"
 
 
+def is_meta(text: str) -> bool:
+
+    if len(normalize(text)) > 60:
+        return False
+
+    phrases = []
+
+    for part in _parts(text):
+        segmented = _segment(part, GREETINGS | META_PHRASES | FILLERS)
+
+        if segmented is None:
+            return False
+
+        phrases.extend(segmented)
+
+    return any(p in META_PHRASES for p in phrases)
+
+
 def _documents_text(documents: list[str]) -> str:
 
     return ", ".join(f"`{name}`" for name in documents) if documents else "los documentos indexados"
@@ -117,8 +141,11 @@ def fixed_answer(route: str, documents: list[str], courtesy: str | None = None) 
     if route in ("saludo_cortesia", "meta_capacidad"):
         return (
             f"¡Hola! Respondo preguntas sobre estos documentos: {listed}. "
-            "Busco los fragmentos que hablan del tema y respondo citándolos. "
-            f"Prueba con: «{EXAMPLE_QUESTION}»"
+            "Busco los fragmentos que hablan del tema y respondo citándolos. Puedes probar con:\n\n"
+            f"- una pregunta: «{EXAMPLE_QUESTION}»\n"
+            f"- un conteo: «{EXAMPLE_COUNT}»\n"
+            f"- un resumen: «{EXAMPLE_SUMMARY}»\n\n"
+            "Debajo de cada respuesta con fuentes tienes tres botones: «Mostrar fuente literal», «Ver como tabla» y «¿Dónde nos quedamos?»."
         )
 
     if route == "fuera_de_alcance":
@@ -187,17 +214,40 @@ class RouteClassifier:
 
 class Router:
 
-    def __init__(self, classifier: RouteClassifier | None, active_routes: tuple[str, ...] = ()):
+    def __init__(
+        self,
+        classifier: RouteClassifier | None,
+        active_routes: tuple[str, ...] = (),
+        fallback: RouteClassifier | None = None,
+        fallback_routes: tuple[str, ...] = (),
+    ):
 
-        inactive = set(active_routes) - set(FIXED_ROUTES)
+        inactive = (set(active_routes) | set(fallback_routes)) - set(FIXED_ROUTES)
 
         if inactive:
             raise ValueError(f"rutas sin implementación: {sorted(inactive)}")
 
         self.classifier = classifier
         self.active_routes = tuple(active_routes)
+        self.fallback = fallback
+        self.fallback_routes = tuple(fallback_routes)
+
+    def second_chance(self, vector) -> RouteDecision | None:
+
+        if self.fallback is None or vector is None:
+            return None
+
+        predicted, confidence = self.fallback.predict(vector)
+
+        if predicted not in self.fallback_routes:
+            return None
+
+        return RouteDecision(route=predicted, predicted=predicted, confidence=round(confidence, 4), source="segunda_oportunidad")
 
     def by_rule(self, question: str) -> RouteDecision | None:
+
+        if is_meta(question):
+            return RouteDecision(route="meta_capacidad", predicted="meta_capacidad", confidence=1.0, source="regla")
 
         if courtesy_kind(question) is None:
             return None

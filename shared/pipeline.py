@@ -18,6 +18,7 @@ from shared.prompts import (
     ANSWER_PROMPTS,
     REWRITE_PROMPTS,
     STRUCTURED_PROMPTS,
+    V1_ABSTENTION,
     build_context_text,
     chunk_block,
     with_history,
@@ -69,6 +70,8 @@ class RouterConfig(BaseModel):
     enabled: bool = False
     model_path: str | None = None
     active_routes: list[str] = []
+    fallback_model_path: str | None = None
+    fallback_routes: list[str] = []
 
 class PipelineConfig(BaseModel):
     pipeline_version: str
@@ -620,12 +623,21 @@ class Pipeline:
                 {"ms": latencies["grounding"], "sin_respaldo": len(grounding.unsupported_sentences)},
             )
 
+        abstained = status == "no_se" or answer.strip() == V1_ABSTENTION
+
+        if abstained and status is None and self.router is not None:
+            second = self.router.second_chance(vector)
+
+            if second is not None:
+                answer, chunks = fixed_answer(second.route, self.documents()), []
+                route_fields |= {"route": second.route, "route_confidence": second.confidence, "route_source": second.source}
+
         latencies["total"] = _get_time_ms(t_total)
 
         return PipelineResult(
             answer=answer,
             chunks=chunks,
-            abstained=status == "no_se",
+            abstained=abstained,
             grounding=grounding,
             latencies_ms=latencies,
             tokens_in=completion.tokens_in,

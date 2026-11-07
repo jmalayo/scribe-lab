@@ -101,6 +101,7 @@ class StubPipeline:
     config = type("C", (), {"corpus_dir": "corpus_demo", "pipeline_version": "t", "prompt_version": "v1"})()
     llm = type("L", (), {"provider": "none", "model": "none"})()
     score_key = "score"
+    embedder = None
 
     def documents(self):
         return ["music-tagger-benchmark.md", "tagger-music-genesis.md", "PLAN-fewshot-mert-prototipos.md", "fewshot-resultados.md", "async-music-fetch-engine-README.md"]
@@ -193,3 +194,32 @@ def test_origin_comes_from_the_header_or_the_client_id(headers, expected):
     scope = {"type": "http", "headers": [(k.lower().encode(), v.encode()) for k, v in headers.items()]}
 
     assert origin(Request(scope)) == expected
+
+
+class TopicEmbedder:
+    @staticmethod
+    def vector(text):
+        import numpy as np
+        return np.array([1.0, 0.0]) if "orker" in text else np.array([0.0, 1.0])
+
+    def encode(self, texts, normalize_embeddings=False):
+        import numpy as np
+        return self.vector(texts) if isinstance(texts, str) else np.array([self.vector(x) for x in texts])
+
+
+OTHER = {**RECORD, "id": "bench#2", "seccion": "Silhouette", "encabezados": ["Categoría", "Silhouette"], "filas": [["alta", "0.07"]], "lineas": ["| alta | 0.07 |"]}
+BOTH = {**CITATION, "tablas": [TABLE, "| Categoría | Silhouette |\n| --- | --- |\n| alta | 0.07 |"]}
+
+
+def test_table_button_lists_the_source_tables_ordered_by_the_turn_question():
+    text, found = followups.table_markdown([BOTH], [OTHER, RECORD], "Compárame los workers por canción", TopicEmbedder())
+
+    assert found
+    assert text.startswith("Las fuentes tienen varias tablas parecidas")
+    assert text.index("«Benchmark»") < text.index("«Silhouette»")
+
+
+def test_table_button_builds_the_only_source_table_directly():
+    text, _ = followups.table_markdown([CITATION], [OTHER, RECORD], "Compárame los workers", TopicEmbedder())
+
+    assert text.startswith("Tabla de `bench.md`, sección «Benchmark»")

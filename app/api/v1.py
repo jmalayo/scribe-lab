@@ -122,7 +122,7 @@ def query(
 
     context = history.resolve(request, req, x_client_id)
     record = query_log.start_record(request, req, pipeline, context["turno"], context["session"])
-    result = followups.shortcut_result(request, req, x_client_id, pipeline.config.corpus_dir, pipeline.documents)
+    result = followups.shortcut_result(request, req, x_client_id, pipeline.config.corpus_dir, pipeline.documents, pipeline.embedder, pipeline)
 
     if result is None:
         if pipeline.llm.provider == "none":

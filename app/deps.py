@@ -20,13 +20,15 @@ def build_router(config: RouterConfig) -> Router | None:
         return None
 
     classifier = RouteClassifier.load(config.model_path) if config.model_path else None
+    fallback = RouteClassifier.load(config.fallback_model_path) if config.fallback_model_path else None
 
-    if classifier is not None and classifier.embedding_model != settings.embedding_model:
-        raise ValueError(
-            f"el enrutador se entrenó con {classifier.embedding_model} y el embedder es {settings.embedding_model}"
-        )
+    for model in (classifier, fallback):
+        if model is not None and model.embedding_model != settings.embedding_model:
+            raise ValueError(
+                f"el enrutador se entrenó con {model.embedding_model} y el embedder es {settings.embedding_model}"
+            )
 
-    return Router(classifier, tuple(config.active_routes))
+    return Router(classifier, tuple(config.active_routes), fallback, tuple(config.fallback_routes))
 
 
 def build_pipeline() -> Pipeline:
