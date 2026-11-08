@@ -1,0 +1,65 @@
+{
+  "filas": 210,
+  "semillas": 3,
+  "techo_ventana": 3,
+  "grupos": [
+    {
+      "semilla": "826f9e99-7569-5203-9e07-d5e89bec6912",
+      "recuperaciones": 4,
+      "documento": "music-tagger-benchmark.md",
+      "chunks": [
+        "826f9e99-7569-5203-9e07-d5e89bec6912",
+        "9566dfd4-44e8-5b5e-be4b-2879372349c3",
+        "fe5d2675-ecb2-5a68-8cec-ee81979d7727",
+        "0ced2063-c3c5-51bf-b869-792de47d1e10"
+      ]
+    },
+    {
+      "semilla": "9566dfd4-44e8-5b5e-be4b-2879372349c3",
+      "recuperaciones": 4,
+      "documento": "music-tagger-benchmark.md",
+      "chunks": [
+        "9566dfd4-44e8-5b5e-be4b-2879372349c3",
+        "20821561-4362-5862-8916-87dcf8d3cb5b",
+        "826f9e99-7569-5203-9e07-d5e89bec6912",
+        "fe5d2675-ecb2-5a68-8cec-ee81979d7727"
+      ]
+    },
+    {
+      "semilla": "fe5d2675-ecb2-5a68-8cec-ee81979d7727",
+      "recuperaciones": 4,
+      "documento": "tagger-music-genesis.md",
+      "chunks": [
+        "fe5d2675-ecb2-5a68-8cec-ee81979d7727",
+        "9566dfd4-44e8-5b5e-be4b-2879372349c3",
+        "0ced2063-c3c5-51bf-b869-792de47d1e10",
+        "826f9e99-7569-5203-9e07-d5e89bec6912"
+      ]
+    }
+  ],
+  "evaluador": {
+    "semillas_con_alguna_pregunta_real_aceptada": "3/3",
+    "preguntas_erroneas_aceptadas": "0/6"
+  },
+  "piloto": [
+    {
+      "semilla": "826f9e99-7569-5203-9e07-d5e89bec6912",
+      "recuperaciones": 4,
+      "pregunta": null,
+      "resultado": "ida_y_vuelta"
+    },
+    {
+      "semilla": "9566dfd4-44e8-5b5e-be4b-2879372349c3",
+      "recuperaciones": 4,
+      "pregunta": "¿Cuál es el problema de escalabilidad que enfrenta el repositorio de análisis musical?",
+      "resultado": "ok"
+    },
+    {
+      "semilla": "fe5d2675-ecb2-5a68-8cec-ee81979d7727",
+      "recuperaciones": 4,
+      "pregunta": null,
+      "resultado": "ida_y_vuelta"
+    }
+  ],
+  "llamadas_llm": 3
+}

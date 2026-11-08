@@ -1,3 +1,5 @@
+import uuid
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -7,6 +9,7 @@ from shared.explore import Catalog, first_paragraph, shorten
 
 LONG = "texto suficientemente largo para contar como fragmento útil del documento"
 CLIENT = "0b7e4f2a-1c3d-4e5f-8a9b-1234567890ab"
+QUESTION = "6f1c2d3e-4b5a-4c6d-8e7f-9a0b1c2d3e4f"
 
 
 def chunk(chunk_id, index, text, doc_id="lib/a.md", tables=None):
@@ -143,3 +146,30 @@ def test_api_topics_read_the_client_vocabulary(api):
     assert len(topics) == 3
     assert ("vocabulario", CLIENT) in calls
     assert client.get("/v1/temas?limite=0").status_code == 422
+
+
+def test_key_question_endpoints_show_the_window_and_one_question(api, monkeypatch):
+
+    from app.deps import get_pipeline
+    from tests.unit.test_pipeline import make_pipeline
+
+    client, _ = api
+    row = {"id": uuid.UUID(QUESTION), "semilla_chunk_id": "a1", "estado": "activa", "recuperaciones": 4, "posicion": 1, "texto": "¿Por qué HPSS es lento?", "chunks": [{"chunk_id": "a1", "doc_id": "lib/a.md"}]}
+
+    class Service:
+        def check(self, pipeline, catalog, engine):
+            return True
+
+        def active(self, engine):
+            return [row]
+
+    app.dependency_overrides[explore.key_questions] = lambda: Service()
+    app.dependency_overrides[get_pipeline] = make_pipeline
+
+    window = client.get("/v1/preguntas-clave").json()
+    detail = client.get(f"/v1/preguntas-clave/{QUESTION}").json()
+
+    assert window["actualizando"] is True
+    assert window["preguntas"][0]["fragmentos"] == [{"chunk_id": "a1", "doc_id": "lib/a.md", "n": 2, "texto": None, "tablas": None, "recuperaciones": None}]
+    assert detail["fragmentos"][0]["recuperaciones"] == 1 and detail["fragmentos"][0]["tablas"] == ["| a | b |\n|---|---|\n| 1 | 2 |"]
+    assert client.get("/v1/preguntas-clave/6f1c2d3e-4b5a-4c6d-8e7f-000000000000").status_code == 404

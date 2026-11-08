@@ -115,6 +115,7 @@ class Catalog:
     summaries_dir: str
     vocabulary: Vocabulary = field(init=False)
     by_document: dict[str, list[dict]] = field(init=False)
+    by_id: dict[str, dict] = field(init=False)
     texts: dict[str, str] = field(init=False)
     normalized: dict[str, str] = field(init=False)
 
@@ -130,6 +131,7 @@ class Catalog:
             items.sort(key=lambda c: int(c.get("chunk_index") or 0))
 
         self.texts = {c["chunk_id"]: chunk_text(c) for c in self.chunks}
+        self.by_id = {c["chunk_id"]: c for c in self.chunks}
         self.normalized = {
             doc_id: normalize(" ".join(self.texts[c["chunk_id"]] for c in items)) for doc_id, items in self.by_document.items()
         }

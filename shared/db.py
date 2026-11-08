@@ -1131,3 +1131,113 @@ def delete_user_summary(engine: Engine, resumen_id: uuid.UUID, cliente_id, api_k
         )
 
     return result.rowcount == 1
+
+
+def load_key_questions(engine: Engine) -> list[dict]:
+
+    first = (
+        select(pregunta_clave_variantes.c.pregunta_id, pregunta_clave_variantes.c.texto)
+            .where(pregunta_clave_variantes.c.numero == 1)
+            .subquery()
+    )
+    query = (
+        select(
+            preguntas_clave.c.id,
+            preguntas_clave.c.semilla_chunk_id,
+            preguntas_clave.c.doc_id,
+            preguntas_clave.c.estado,
+            preguntas_clave.c.puntaje,
+            preguntas_clave.c.recuperaciones,
+            preguntas_clave.c.posicion,
+            first.c.texto,
+        )
+            .outerjoin(first, first.c.pregunta_id == preguntas_clave.c.id)
+    )
+    chunk_rows = select(pregunta_clave_chunks).order_by(pregunta_clave_chunks.c.pregunta_id, pregunta_clave_chunks.c.orden)
+
+    with engine.connect() as conn:
+        found = {row.id: dict(row._mapping) | {"chunks": []} for row in conn.execute(query)}
+
+        for row in conn.execute(chunk_rows):
+            if row.pregunta_id in found:
+                found[row.pregunta_id]["chunks"].append({"chunk_id": row.chunk_id, "doc_id": row.doc_id})
+
+    return list(found.values())
+
+
+def _replace_key_question(conn: Connection, entry: dict) -> uuid.UUID:
+
+    row_id = conn.execute(
+        insert(preguntas_clave)
+            .values(
+                semilla_chunk_id=entry["semilla"],
+                doc_id=entry["doc_id"],
+                estado=entry["estado"],
+                puntaje=entry["recuperaciones"],
+                recuperaciones=entry["recuperaciones"],
+                posicion=entry.get("posicion"),
+            )
+            .on_conflict_do_update(
+                index_elements=["semilla_chunk_id"],
+                set_={
+                    "doc_id": entry["doc_id"],
+                    "estado": entry["estado"],
+                    "puntaje": entry["recuperaciones"],
+                    "recuperaciones": entry["recuperaciones"],
+                    "posicion": entry.get("posicion"),
+                    "actualizada_en": func.now(),
+                },
+            )
+            .returning(preguntas_clave.c.id)
+    ).scalar_one()
+    conn.execute(pregunta_clave_chunks.delete().where(pregunta_clave_chunks.c.pregunta_id == row_id))
+    conn.execute(pregunta_clave_variantes.delete().where(pregunta_clave_variantes.c.pregunta_id == row_id))
+
+    if entry.get("chunks"):
+        conn.execute(
+            insert(pregunta_clave_chunks).values(
+                [{"pregunta_id": row_id, "chunk_id": c["chunk_id"], "doc_id": c["doc_id"], "orden": i} for i, c in enumerate(entry["chunks"])]
+            )
+        )
+
+    if entry.get("texto"):
+        conn.execute(insert(pregunta_clave_variantes).values(pregunta_id=row_id, numero=1, texto=entry["texto"]))
+
+    return row_id
+
+
+def save_key_window(engine: Engine, window: list[dict], failed: list[dict], obsolete: list[uuid.UUID]) -> None:
+
+    with engine.begin() as conn:
+        for entry in failed:
+            _replace_key_question(conn, entry | {"estado": "fallida", "posicion": None})
+
+        if obsolete:
+            conn.execute(
+                preguntas_clave.update()
+                    .where(preguntas_clave.c.id.in_(obsolete))
+                    .values(estado="obsoleta", posicion=None, actualizada_en=func.now())
+            )
+
+        kept = [entry["id"] for entry in window if entry.get("id")]
+        conn.execute(
+            preguntas_clave.update()
+                .where(preguntas_clave.c.estado == "activa", preguntas_clave.c.id.not_in(kept) if kept else text("true"))
+                .values(estado="archivada", posicion=None, actualizada_en=func.now())
+        )
+
+        for position, entry in enumerate(window, 1):
+            if entry.get("id"):
+                conn.execute(
+                    preguntas_clave.update()
+                        .where(preguntas_clave.c.id == entry["id"])
+                        .values(
+                            estado="activa",
+                            posicion=position,
+                            puntaje=entry["recuperaciones"],
+                            recuperaciones=entry["recuperaciones"],
+                            actualizada_en=func.now(),
+                        )
+                )
+            else:
+                _replace_key_question(conn, entry | {"estado": "activa", "posicion": position})

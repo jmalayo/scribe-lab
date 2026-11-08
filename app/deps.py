@@ -85,6 +85,7 @@ def startup(app: FastAPI) -> None:
     app.state.history = build_history_engine() if settings.query_log_enabled and settings.history_enabled else None
     app.state.explore = build_explore_engine() if settings.query_log_enabled and settings.history_enabled else None
     app.state.catalog = None
+    app.state.key_questions = None
     app.state.api_keys = build_key_store(engine) if settings.require_api_key else None
 
 

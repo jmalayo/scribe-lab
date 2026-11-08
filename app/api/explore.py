@@ -9,6 +9,7 @@ from sqlalchemy import Engine
 
 from app.auth import require_api_key
 from app.deps import PipelineDep
+from app.key_questions import KeyQuestions, describe
 from app.schemas import (
     DocumentUpload,
     ExploreDocument,
@@ -18,6 +19,8 @@ from app.schemas import (
     ExploreSummary,
     ExploreTopic,
     FolderName,
+    KeyQuestion,
+    KeyQuestionWindow,
     SummaryCreate,
     SummaryUpdate,
     VocabularyCreate,
@@ -460,3 +463,39 @@ def edit_term(termino_id: UUID, body: VocabularyUpdate, request: Request, engine
 def remove_term(termino_id: UUID, request: Request, engine: WriteEngine, x_client_id: ClientId) -> Response:
 
     return found_or_404(delete_term(engine, termino_id, x_client_id, key_id(request)), TERM_NOT_FOUND)
+
+
+def key_questions(request: Request) -> KeyQuestions:
+
+    found = getattr(request.app.state, "key_questions", None)
+
+    if found is None:
+        found = KeyQuestions()
+        request.app.state.key_questions = found
+
+    return found
+
+
+KeyQuestionsDep = Annotated[KeyQuestions, Depends(key_questions)]
+
+
+@router.get("/preguntas-clave", response_model=KeyQuestionWindow)
+def key_question_window(found: CatalogDep, pipeline: PipelineDep, service: KeyQuestionsDep, engine: EngineDep) -> dict:
+
+    if engine is None:
+        return {"preguntas": [], "actualizando": False}
+
+    updating = service.check(pipeline, found, engine)
+
+    return {"preguntas": [describe(row, found, Counter()) for row in service.active(engine)], "actualizando": updating}
+
+
+@router.get("/preguntas-clave/{pregunta_id}", response_model=KeyQuestion)
+def key_question(pregunta_id: UUID, found: CatalogDep, service: KeyQuestionsDep, who: ViewerDep, engine: WriteEngine) -> dict:
+
+    row = next((r for r in service.active(engine) if r["id"] == pregunta_id), None)
+
+    if row is None:
+        raise HTTPException(status_code=404, detail="No existe esa pregunta clave.")
+
+    return describe(row, found, counts(found, who), full=True)

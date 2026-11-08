@@ -117,3 +117,31 @@ def test_own_documents_are_unique_per_client_and_deleting_one_cleans_folders_and
     assert list_folders(explore, ME, None)[0]["documentos"] == []
     assert list_user_summaries(explore, ME, None, mine["doc_id"]) == []
     assert len(list_user_documents(explore, OTHER, None)) == 1
+
+
+def test_the_key_window_is_saved_archived_reactivated_and_marked(explore):
+
+    from shared.db import load_key_questions, save_key_window
+
+    def entry(seed, texto=None):
+        return {"semilla": seed, "doc_id": "lib/a.md", "recuperaciones": 5, "texto": texto, "chunks": [{"chunk_id": seed, "doc_id": "lib/a.md"}]}
+
+    save_key_window(explore, [entry("a", "¿a?"), entry("b", "¿b?")], [entry("f")], [])
+    first = {r["semilla_chunk_id"]: r for r in load_key_questions(explore)}
+
+    assert [(s, first[s]["estado"], first[s]["posicion"], first[s]["texto"]) for s in "abf"] == [
+        ("a", "activa", 1, "¿a?"),
+        ("b", "activa", 2, "¿b?"),
+        ("f", "fallida", None, None),
+    ]
+
+    save_key_window(explore, [{"id": first["b"]["id"], "recuperaciones": 9}], [], [first["a"]["id"]])
+    second = {r["semilla_chunk_id"]: r for r in load_key_questions(explore)}
+
+    assert (second["a"]["estado"], second["b"]["estado"], second["b"]["posicion"], second["b"]["recuperaciones"]) == ("obsoleta", "activa", 1, 9)
+
+    save_key_window(explore, [entry("a", "¿a otra vez?")], [], [])
+    third = {r["semilla_chunk_id"]: r for r in load_key_questions(explore)}
+
+    assert (third["a"]["estado"], third["a"]["texto"], third["b"]["estado"]) == ("activa", "¿a otra vez?", "archivada")
+    assert third["a"]["chunks"] == [{"chunk_id": "a", "doc_id": "lib/a.md"}]

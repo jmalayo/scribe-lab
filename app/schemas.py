@@ -221,3 +221,25 @@ class SummaryCreate(BaseModel):
 class SummaryUpdate(BaseModel):
     titulo: str | None = Field(default=None, min_length=1, max_length=80)
     markdown: str | None = Field(default=None, min_length=1, max_length=50_000)
+
+
+class KeyQuestionFragment(BaseModel):
+    chunk_id: str
+    doc_id: str
+    n: int
+    texto: str | None = None
+    tablas: list[str] | None = None
+    recuperaciones: int | None = None
+
+
+class KeyQuestion(BaseModel):
+    id: str
+    texto: str
+    fragmentos: list[KeyQuestionFragment]
+    documentos: list[str]
+    recuperaciones: int
+
+
+class KeyQuestionWindow(BaseModel):
+    preguntas: list[KeyQuestion]
+    actualizando: bool
