@@ -17,6 +17,7 @@ from app.api.v1 import build_response, log_query, suggestion_for
 from app.auth import require_api_key
 from app.deep_search import DEEP_ROUTE, deep_pipeline
 from app.deps import PipelineDep, request_owner
+from app.key_questions import after_query
 from app.schemas import QueryRequest
 from shared.llm import LLMUnavailableError
 from shared.pipeline import Pipeline, QueryCancelled
@@ -150,6 +151,16 @@ async def query_events(
     context = await run_in_threadpool(history.resolve, request, req, x_client_id)
     context["owner"] = request_owner(request, x_client_id)
     record = query_log.start_record(request, req, pipeline, context["turno"], context["session"])
+    after_query(
+        request.app.state,
+        pipeline,
+        x_client_id,
+        getattr(request.state, "api_key_id", None),
+        req.question,
+        record["row"]["id"],
+        req.pregunta_clave_id,
+        req.pregunta_clave_variante,
+    )
     shortcut = None if req.a_fondo else await run_in_threadpool(followups.shortcut_result, request, req, x_client_id, pipeline.config.corpus_dir, pipeline.documents, pipeline.embedder, pipeline)
 
     if req.a_fondo:

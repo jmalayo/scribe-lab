@@ -1,3 +1,5 @@
+import threading
+import time
 from collections import Counter
 from dataclasses import dataclass
 from typing import Annotated
@@ -9,7 +11,7 @@ from sqlalchemy import Engine
 
 from app.auth import require_api_key
 from app.deps import PipelineDep
-from app.key_questions import KeyQuestions, describe
+from app.key_questions import KeyQuestions, check_question, describe, shared_catalog
 from app.schemas import (
     DocumentUpload,
     ExploreDocument,
@@ -19,6 +21,7 @@ from app.schemas import (
     ExploreSummary,
     ExploreTopic,
     FolderName,
+    GeneratedQuestion,
     KeyQuestion,
     KeyQuestionWindow,
     SummaryCreate,
@@ -50,7 +53,13 @@ from shared.db import (
     update_term,
     update_user_summary,
 )
-from shared.explore import Catalog, fragments_of
+from shared.explore import Catalog, fragments_of, tables_of
+from shared.key_questions import (
+    MULTI_SCHEMA,
+    document_messages,
+    document_zones,
+    parse_questions,
+)
 from shared.settings import settings
 from shared.user_docs import (
     DOCUMENT_NAME_RE,
@@ -60,7 +69,7 @@ from shared.user_docs import (
     owner_key,
     sha256,
 )
-from shared.vocabulary import alnum_length, term_key
+from shared.vocabulary import Vocabulary, alnum_length, term_key
 
 router = APIRouter(prefix="/v1", dependencies=[Depends(require_api_key)])
 logger = structlog.get_logger("app.explore")
@@ -71,17 +80,39 @@ TERM_NOT_FOUND = "No existe ese término en tu vocabulario."
 SUMMARY_NOT_FOUND = "No existe ese resumen."
 UNAVAILABLE = "Explorar no está disponible en este despliegue."
 WINDOW_DAYS = 30
+DOCUMENT_REQUESTS_PER_HOUR = 5
+
+
+class HourlyLimiter:
+
+    def __init__(self, limit: int):
+
+        self.limit = limit
+        self._hits: dict[str, list[float]] = {}
+        self._lock = threading.Lock()
+
+    def allow(self, key: str) -> bool:
+
+        now = time.monotonic()
+
+        with self._lock:
+            recent = [t for t in self._hits.get(key, []) if now - t < 3600]
+
+            if len(recent) >= self.limit:
+                self._hits[key] = recent
+                return False
+
+            self._hits[key] = [*recent, now]
+
+        return True
+
+
+DOCUMENT_LIMITER = HourlyLimiter(DOCUMENT_REQUESTS_PER_HOUR)
 
 
 def catalog(request: Request, pipeline: PipelineDep) -> Catalog:
 
-    found = getattr(request.app.state, "catalog", None)
-
-    if found is None:
-        found = Catalog(pipeline.corpus_chunks(), pipeline.config.corpus_dir, settings.summaries_dir)
-        request.app.state.catalog = found
-
-    return found
+    return shared_catalog(request.app.state, pipeline)
 
 
 def explore_engine(request: Request) -> Engine | None:
@@ -480,22 +511,88 @@ KeyQuestionsDep = Annotated[KeyQuestions, Depends(key_questions)]
 
 
 @router.get("/preguntas-clave", response_model=KeyQuestionWindow)
-def key_question_window(found: CatalogDep, pipeline: PipelineDep, service: KeyQuestionsDep, engine: EngineDep) -> dict:
+def key_question_window(found: CatalogDep, pipeline: PipelineDep, service: KeyQuestionsDep, who: ViewerDep) -> dict:
 
-    if engine is None:
-        return {"preguntas": [], "actualizando": False}
+    if who.engine is None:
+        return {"preguntas": [], "actualizando": False, "reformulando": False}
 
-    updating = service.check(pipeline, found, engine)
+    updating = service.check(pipeline, found, who.engine)
 
-    return {"preguntas": [describe(row, found, Counter()) for row in service.active(engine)], "actualizando": updating}
+    if who.cliente_id is None:
+        return {"preguntas": [describe(row, found, Counter()) for row in service.active(who.engine)], "actualizando": updating}
+
+    shown, needs = service.client_view(who.engine, who.cliente_id, who.api_key_id)
+
+    if needs:
+        service.ensure_variants(pipeline, found, who.engine, who.cliente_id, who.api_key_id, needs)
+
+    reformulating = bool(needs) or service.reformulating
+
+    return {
+        "preguntas": [describe(row, found, Counter(), texto=texto, numero=numero) for row, numero, texto in shown],
+        "actualizando": updating or reformulating,
+        "reformulando": reformulating,
+    }
 
 
 @router.get("/preguntas-clave/{pregunta_id}", response_model=KeyQuestion)
 def key_question(pregunta_id: UUID, found: CatalogDep, service: KeyQuestionsDep, who: ViewerDep, engine: WriteEngine) -> dict:
 
-    row = next((r for r in service.active(engine) if r["id"] == pregunta_id), None)
+    if who.cliente_id is not None:
+        shown = [(row, numero, texto) for row, numero, texto in service.client_view(engine, who.cliente_id, who.api_key_id)[0]]
+    else:
+        shown = [(row, 1, None) for row in service.active(engine)]
 
-    if row is None:
+    match = next((item for item in shown if item[0]["id"] == pregunta_id), None)
+
+    if match is None:
         raise HTTPException(status_code=404, detail="No existe esa pregunta clave.")
 
-    return describe(row, found, counts(found, who), full=True)
+    row, numero, texto = match
+
+    return describe(row, found, counts(found, who), full=True, texto=texto, numero=numero)
+
+
+@router.post("/documentos/{nombre}/preguntas", response_model=list[GeneratedQuestion])
+def generate_for_document(nombre: str, found: CatalogDep, pipeline: PipelineDep, who: ViewerDep, x_client_id: ClientId) -> list[dict]:
+
+    place = locate(found, who, nombre)
+
+    if not DOCUMENT_LIMITER.allow(who.owner):
+        raise HTTPException(status_code=429, detail="Puedes generar preguntas 5 veces por hora.")
+
+    chunks = who.chunks(place.doc_id) if place.own is not None else found.by_document.get(place.doc_id, [])
+    vocabulary = found.vocabulary if place.own is None else Vocabulary.build(chunks)
+    zones = document_zones(chunks, vocabulary)
+
+    if not zones:
+        return []
+
+    raw = pipeline.llm.chat(document_messages(zones, nombre), json_format=MULTI_SCHEMA).text
+    owner = who.owner if place.own is not None else None
+    result = []
+
+    for question, zone in zip(parse_questions(raw), zones, strict=False):
+        ids = [c["chunk_id"] for c in zone]
+        reason = check_question(pipeline, question, ids, owner)
+        logger.info("document_question", result=reason)
+
+        if reason == "ok":
+            result.append(
+                {
+                    "texto": question,
+                    "fragmentos": [
+                        {
+                            "chunk_id": c["chunk_id"],
+                            "doc_id": c["doc_id"],
+                            "n": int(c.get("chunk_index") or 0) + 1,
+                            "texto": c.get("text", ""),
+                            "tablas": tables_of(c),
+                        }
+                        for c in zone
+                    ],
+                    "documentos": [place.doc_id],
+                }
+            )
+
+    return result

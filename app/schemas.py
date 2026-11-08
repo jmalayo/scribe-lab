@@ -19,6 +19,8 @@ class QueryRequest(BaseModel):
     session_id: UUID | None = None
     reemplaza_consulta_id: UUID | None = None
     a_fondo: bool = False
+    pregunta_clave_id: UUID | None = None
+    pregunta_clave_variante: int | None = Field(default=None, ge=1, le=5)
 
 
 class RetrieveRequest(BaseModel):
@@ -235,6 +237,7 @@ class KeyQuestionFragment(BaseModel):
 class KeyQuestion(BaseModel):
     id: str
     texto: str
+    variante: int = 1
     fragmentos: list[KeyQuestionFragment]
     documentos: list[str]
     recuperaciones: int
@@ -243,3 +246,10 @@ class KeyQuestion(BaseModel):
 class KeyQuestionWindow(BaseModel):
     preguntas: list[KeyQuestion]
     actualizando: bool
+    reformulando: bool = False
+
+
+class GeneratedQuestion(BaseModel):
+    texto: str
+    fragmentos: list[KeyQuestionFragment]
+    documentos: list[str]

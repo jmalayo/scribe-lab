@@ -145,3 +145,26 @@ def test_the_key_window_is_saved_archived_reactivated_and_marked(explore):
 
     assert (third["a"]["estado"], third["a"]["texto"], third["b"]["estado"]) == ("activa", "¿a otra vez?", "archivada")
     assert third["a"]["chunks"] == [{"chunk_id": "a", "doc_id": "lib/a.md"}]
+
+
+def test_variants_and_uses_are_kept_per_question_and_client(explore):
+
+    from shared.db import (
+        add_key_variant,
+        key_variants,
+        load_key_questions,
+        record_key_question_use,
+        save_key_window,
+        used_key_questions,
+    )
+
+    save_key_window(explore, [{"semilla": "a", "doc_id": "lib/a.md", "recuperaciones": 5, "texto": "¿a?", "chunks": [{"chunk_id": "a", "doc_id": "lib/a.md"}]}], [], [])
+    [question] = load_key_questions(explore)
+    add_key_variant(explore, question["id"], 2, "¿a de otra forma?")
+    add_key_variant(explore, question["id"], 2, "¿duplicada?")
+
+    assert key_variants(explore)[question["id"]] == {1: "¿a?", 2: "¿a de otra forma?"}
+    assert record_key_question_use(explore, ME, None, question["id"], 1, None)
+    assert not record_key_question_use(explore, ME, None, uuid.uuid4(), 1, None)
+    assert used_key_questions(explore, ME, None) == {question["id"]: {1}}
+    assert used_key_questions(explore, OTHER, None) == {}

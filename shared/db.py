@@ -1241,3 +1241,61 @@ def save_key_window(engine: Engine, window: list[dict], failed: list[dict], obso
                 )
             else:
                 _replace_key_question(conn, entry | {"estado": "activa", "posicion": position})
+
+
+def key_variants(engine: Engine) -> dict[uuid.UUID, dict[int, str]]:
+
+    query = select(pregunta_clave_variantes.c.pregunta_id, pregunta_clave_variantes.c.numero, pregunta_clave_variantes.c.texto)
+
+    with engine.connect() as conn:
+        found: dict[uuid.UUID, dict[int, str]] = {}
+
+        for row in conn.execute(query):
+            found.setdefault(row.pregunta_id, {})[row.numero] = row.texto
+
+    return found
+
+
+def add_key_variant(engine: Engine, pregunta_id: uuid.UUID, numero: int, texto: str) -> None:
+
+    with engine.begin() as conn:
+        conn.execute(insert(pregunta_clave_variantes).values(pregunta_id=pregunta_id, numero=numero, texto=texto).on_conflict_do_nothing())
+
+
+def used_key_questions(engine: Engine, cliente_id: uuid.UUID, api_key_id: uuid.UUID | None) -> dict[uuid.UUID, set[int]]:
+
+    query = select(preguntas_clave_usadas.c.pregunta_id, preguntas_clave_usadas.c.numero).where(
+        *_client(preguntas_clave_usadas, cliente_id, api_key_id)
+    )
+
+    with engine.connect() as conn:
+        found: dict[uuid.UUID, set[int]] = {}
+
+        for row in conn.execute(query):
+            found.setdefault(row.pregunta_id, set()).add(row.numero)
+
+    return found
+
+
+def record_key_question_use(
+    engine: Engine,
+    cliente_id: uuid.UUID,
+    api_key_id: uuid.UUID | None,
+    pregunta_id: uuid.UUID,
+    numero: int,
+    consulta_id: uuid.UUID | None,
+) -> bool:
+
+    with engine.begin() as conn:
+        known = conn.execute(select(preguntas_clave.c.id).where(preguntas_clave.c.id == pregunta_id)).first()
+
+        if known is None:
+            return False
+
+        conn.execute(
+            insert(preguntas_clave_usadas).values(
+                cliente_id=cliente_id, api_key_id=api_key_id, pregunta_id=pregunta_id, numero=numero, consulta_id=consulta_id
+            )
+        )
+
+    return True
