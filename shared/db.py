@@ -1,6 +1,6 @@
 import json
 import uuid
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from sqlalchemy import (
     Boolean,
@@ -340,6 +340,111 @@ canario_ejecuciones = Table(
 )
 
 
+def _owner_columns() -> list[Column]:
+
+    return [Column("cliente_id", Uuid, nullable=False), Column("api_key_id", Uuid)]
+
+
+carpetas = Table(
+    "carpetas",
+    metadata,
+    Column("id", Uuid, primary_key=True, server_default=text("gen_random_uuid()")),
+    *_owner_columns(),
+    Column("nombre", Text, nullable=False),
+    Column("creada_en", DateTime(timezone=True), nullable=False, server_default=func.now()),
+    Column("actualizada_en", DateTime(timezone=True), nullable=False, server_default=func.now()),
+)
+
+carpeta_documentos = Table(
+    "carpeta_documentos",
+    metadata,
+    Column("carpeta_id", Uuid, ForeignKey("carpetas.id", ondelete="CASCADE"), primary_key=True),
+    Column("doc_id", Text, primary_key=True),
+    Column("agregado_en", DateTime(timezone=True), nullable=False, server_default=func.now()),
+)
+
+documentos_cliente = Table(
+    "documentos_cliente",
+    metadata,
+    Column("id", Uuid, primary_key=True, server_default=text("gen_random_uuid()")),
+    *_owner_columns(),
+    Column("doc_id", Text, nullable=False, unique=True),
+    Column("nombre", Text, nullable=False),
+    Column("markdown", Text, nullable=False),
+    Column("palabras", Integer, nullable=False),
+    Column("sha256", Text, nullable=False),
+    Column("creada_en", DateTime(timezone=True), nullable=False, server_default=func.now()),
+)
+
+resumenes_cliente = Table(
+    "resumenes_cliente",
+    metadata,
+    Column("id", Uuid, primary_key=True, server_default=text("gen_random_uuid()")),
+    *_owner_columns(),
+    Column("doc_id", Text, nullable=False),
+    Column("titulo", Text, nullable=False),
+    Column("markdown", Text, nullable=False),
+    Column("creada_en", DateTime(timezone=True), nullable=False, server_default=func.now()),
+    Column("actualizada_en", DateTime(timezone=True), nullable=False, server_default=func.now()),
+)
+
+vocabulario_cliente = Table(
+    "vocabulario_cliente",
+    metadata,
+    Column("id", Uuid, primary_key=True, server_default=text("gen_random_uuid()")),
+    *_owner_columns(),
+    Column("termino", Text, nullable=False),
+    Column("clave", Text, nullable=False),
+    Column("concepto", Text),
+    Column("accion", Text, nullable=False),
+    Column("creada_en", DateTime(timezone=True), nullable=False, server_default=func.now()),
+    Column("actualizada_en", DateTime(timezone=True), nullable=False, server_default=func.now()),
+)
+
+preguntas_clave = Table(
+    "preguntas_clave",
+    metadata,
+    Column("id", Uuid, primary_key=True, server_default=text("gen_random_uuid()")),
+    Column("semilla_chunk_id", Text, nullable=False, unique=True),
+    Column("doc_id", Text, nullable=False),
+    Column("estado", Text, nullable=False),
+    Column("puntaje", Float, nullable=False, server_default="0"),
+    Column("recuperaciones", Integer, nullable=False, server_default="0"),
+    Column("posicion", Integer),
+    Column("creada_en", DateTime(timezone=True), nullable=False, server_default=func.now()),
+    Column("actualizada_en", DateTime(timezone=True), nullable=False, server_default=func.now()),
+)
+
+pregunta_clave_chunks = Table(
+    "pregunta_clave_chunks",
+    metadata,
+    Column("pregunta_id", Uuid, ForeignKey("preguntas_clave.id", ondelete="CASCADE"), primary_key=True),
+    Column("chunk_id", Text, primary_key=True),
+    Column("doc_id", Text, nullable=False),
+    Column("orden", Integer, nullable=False),
+)
+
+pregunta_clave_variantes = Table(
+    "pregunta_clave_variantes",
+    metadata,
+    Column("pregunta_id", Uuid, ForeignKey("preguntas_clave.id", ondelete="CASCADE"), primary_key=True),
+    Column("numero", Integer, primary_key=True),
+    Column("texto", Text, nullable=False),
+    Column("creada_en", DateTime(timezone=True), nullable=False, server_default=func.now()),
+)
+
+preguntas_clave_usadas = Table(
+    "preguntas_clave_usadas",
+    metadata,
+    Column("id", Uuid, primary_key=True, server_default=text("gen_random_uuid()")),
+    *_owner_columns(),
+    Column("pregunta_id", Uuid, ForeignKey("preguntas_clave.id", ondelete="CASCADE"), nullable=False),
+    Column("numero", Integer, nullable=False),
+    Column("consulta_id", Uuid),
+    Column("usada_en", DateTime(timezone=True), nullable=False, server_default=func.now()),
+)
+
+
 LATENCY_COLUMNS = {
     "total": "latencia_total_ms",
     "embedding": "latencia_embedding_ms",
@@ -397,6 +502,11 @@ def build_writer_engine(url: str | None = None) -> Engine:
 def build_history_engine(url: str | None = None) -> Engine:
 
     return build_role_engine("app_historial", url)
+
+
+def build_explore_engine(url: str | None = None) -> Engine:
+
+    return build_role_engine("app_explorar", url)
 
 
 def insert_query(engine: Engine, row: dict, chunk_rows: list[dict], session: dict | None = None) -> None:
@@ -663,3 +773,55 @@ def accept_suggestion(engine: Engine, consulta_id: uuid.UUID, api_key_id: uuid.U
         )
 
     return result.rowcount > 0
+
+
+def _client(table: Table, cliente_id: uuid.UUID, api_key_id: uuid.UUID | None):
+
+    return (table.c.cliente_id == cliente_id, table.c.api_key_id.is_not_distinct_from(api_key_id))
+
+
+def retrieval_rows(engine: Engine, days: int = 30) -> list[dict]:
+
+    query = (
+        select(consulta_chunks.c.chunk_id, consulta_chunks.c.doc_id, consultas.c.pregunta, consultas.c.pregunta_reescrita)
+            .join(consultas, consultas.c.id == consulta_chunks.c.consulta_id)
+            .where(
+                consultas.c.ruta == "corpus",
+                consultas.c.abstencion.is_(False),
+                consultas.c.estado == 200,
+                consultas.c.creada_en >= func.now() - timedelta(days=days),
+            )
+    )
+
+    with engine.connect() as conn:
+        return [dict(row._mapping) for row in conn.execute(query)]
+
+
+def list_vocabulary(engine: Engine, cliente_id: uuid.UUID, api_key_id: uuid.UUID | None) -> list[dict]:
+
+    query = (
+        select(
+            vocabulario_cliente.c.id,
+            vocabulario_cliente.c.termino,
+            vocabulario_cliente.c.clave,
+            vocabulario_cliente.c.concepto,
+            vocabulario_cliente.c.accion,
+        )
+            .where(*_client(vocabulario_cliente, cliente_id, api_key_id))
+            .order_by(vocabulario_cliente.c.termino)
+    )
+
+    with engine.connect() as conn:
+        return [dict(row._mapping) for row in conn.execute(query)]
+
+
+def list_user_summaries(engine: Engine, cliente_id: uuid.UUID, api_key_id: uuid.UUID | None, doc_id: str) -> list[dict]:
+
+    query = (
+        select(resumenes_cliente.c.id, resumenes_cliente.c.titulo, resumenes_cliente.c.markdown)
+            .where(*_client(resumenes_cliente, cliente_id, api_key_id), resumenes_cliente.c.doc_id == doc_id)
+            .order_by(resumenes_cliente.c.creada_en)
+    )
+
+    with engine.connect() as conn:
+        return [{**dict(row._mapping), "id": str(row.id), "propio": True} for row in conn.execute(query)]

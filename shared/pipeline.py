@@ -250,6 +250,10 @@ class Pipeline:
 
         return self._bm25
 
+    def corpus_chunks(self) -> list[dict]:
+
+        return self._bm25_index().chunks
+
     def documents(self) -> list[str]:
 
         if self._documents is None:

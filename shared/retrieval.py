@@ -104,6 +104,11 @@ class BM25Index:
             for term, freq in df.items()
         }
 
+    @property
+    def chunks(self) -> list[dict]:
+
+        return self._chunks
+
     def _tokenize(self, text: str) -> list[str]:
         
         return text.lower().split()

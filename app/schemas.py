@@ -134,3 +134,43 @@ class FollowupResponse(BaseModel):
 
 class SessionRename(BaseModel):
     titulo: str = Field(min_length=1, max_length=80)
+
+
+class ExploreDocument(BaseModel):
+    id: str
+    nombre: str
+    descripcion: str
+    palabras: int
+    fragmentos: int
+    fragmentos_usados: int
+    recuperaciones: int
+    temas: list[str]
+    propio: bool
+
+
+class ExploreDocumentDetail(ExploreDocument):
+    markdown: str
+
+
+class ExploreFragment(BaseModel):
+    chunk_id: str
+    n: int
+    texto: str
+    tablas: list[str]
+    recuperaciones: int
+
+
+class ExploreSummary(BaseModel):
+    id: str
+    titulo: str
+    markdown: str
+    propio: bool
+
+
+class ExploreTopic(BaseModel):
+    termino: str
+    clave: str
+    menciones: int
+    documentos: list[str]
+    origen: Literal["busquedas", "corpus", "propio"]
+    concepto: str | None = None

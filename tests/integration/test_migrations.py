@@ -21,6 +21,15 @@ TABLES = {
     "consulta_chunks",
     "feedback",
     "canario_ejecuciones",
+    "carpetas",
+    "carpeta_documentos",
+    "documentos_cliente",
+    "resumenes_cliente",
+    "vocabulario_cliente",
+    "preguntas_clave",
+    "pregunta_clave_chunks",
+    "pregunta_clave_variantes",
+    "preguntas_clave_usadas",
 }
 
 
