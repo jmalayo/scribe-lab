@@ -86,3 +86,34 @@ def test_vocabulary_is_per_client_with_unique_keys(explore):
     assert not delete_term(explore, term["id"], OTHER, None)
     assert delete_term(explore, term["id"], ME, None)
     assert list_vocabulary(explore, ME, None) == []
+
+
+def test_own_documents_are_unique_per_client_and_deleting_one_cleans_folders_and_summaries(explore):
+
+    from shared.db import (
+        create_user_document,
+        create_user_summary,
+        delete_user_document,
+        get_user_document,
+        list_user_documents,
+        list_user_summaries,
+    )
+
+    values = {"nombre": "mio.md", "markdown": "# Mío", "palabras": 2, "sha256": "x"}
+    mine = create_user_document(explore, ME, None, values, lambda row_id: f"propio/{row_id}/mio.md")
+    create_user_document(explore, OTHER, None, values, lambda row_id: f"propio/{row_id}/mio.md")
+
+    with pytest.raises(AlreadyExists):
+        create_user_document(explore, ME, None, values, lambda row_id: f"propio/{row_id}/mio.md")
+
+    folder = create_folder(explore, ME, None, "Propios")
+    add_to_folder(explore, folder["id"], ME, None, mine["doc_id"])
+    create_user_summary(explore, ME, None, {"doc_id": mine["doc_id"], "titulo": "Mío", "markdown": "- uno"})
+
+    assert get_user_document(explore, OTHER, None, "mio.md")["doc_id"] != mine["doc_id"]
+    assert not delete_user_document(explore, OTHER, None, mine["doc_id"])
+    assert delete_user_document(explore, ME, None, mine["doc_id"])
+    assert list_user_documents(explore, ME, None) == []
+    assert list_folders(explore, ME, None)[0]["documentos"] == []
+    assert list_user_summaries(explore, ME, None, mine["doc_id"]) == []
+    assert len(list_user_documents(explore, OTHER, None)) == 1

@@ -1,13 +1,16 @@
 from collections import Counter
+from dataclasses import dataclass
 from typing import Annotated
 from uuid import UUID
 
+import structlog
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request, Response
 from sqlalchemy import Engine
 
 from app.auth import require_api_key
 from app.deps import PipelineDep
 from app.schemas import (
+    DocumentUpload,
     ExploreDocument,
     ExploreDocumentDetail,
     ExploreFolder,
@@ -15,6 +18,8 @@ from app.schemas import (
     ExploreSummary,
     ExploreTopic,
     FolderName,
+    SummaryCreate,
+    SummaryUpdate,
     VocabularyCreate,
     VocabularyTerm,
     VocabularyUpdate,
@@ -25,25 +30,42 @@ from shared.db import (
     add_to_folder,
     create_folder,
     create_term,
+    create_user_document,
+    create_user_summary,
     delete_folder,
     delete_term,
+    delete_user_document,
+    delete_user_summary,
+    get_user_document,
     list_folders,
+    list_user_documents,
     list_user_summaries,
     list_vocabulary,
     remove_from_folder,
     rename_folder,
     retrieval_rows,
     update_term,
+    update_user_summary,
 )
-from shared.explore import Catalog
+from shared.explore import Catalog, fragments_of
 from shared.settings import settings
+from shared.user_docs import (
+    DOCUMENT_NAME_RE,
+    MAX_BYTES,
+    UserIndex,
+    own_doc_id,
+    owner_key,
+    sha256,
+)
 from shared.vocabulary import alnum_length, term_key
 
 router = APIRouter(prefix="/v1", dependencies=[Depends(require_api_key)])
+logger = structlog.get_logger("app.explore")
 
 DOCUMENT_NOT_FOUND = "No existe el documento."
 FOLDER_NOT_FOUND = "No existe la carpeta."
 TERM_NOT_FOUND = "No existe ese término en tu vocabulario."
+SUMMARY_NOT_FOUND = "No existe ese resumen."
 UNAVAILABLE = "Explorar no está disponible en este despliegue."
 WINDOW_DAYS = 30
 
@@ -99,67 +121,239 @@ def key_id(request: Request) -> UUID | None:
     return getattr(request.state, "api_key_id", None)
 
 
+@dataclass
+class Viewer:
+    engine: Engine | None
+    cliente_id: UUID | None
+    api_key_id: UUID | None
+    index: UserIndex | None
+
+    @property
+    def owner(self) -> str | None:
+
+        return owner_key(self.cliente_id, self.api_key_id) if self.cliente_id else None
+
+    @property
+    def identified(self) -> bool:
+
+        return self.engine is not None and self.cliente_id is not None
+
+    def documents(self) -> list[dict]:
+
+        return list_user_documents(self.engine, self.cliente_id, self.api_key_id) if self.identified else []
+
+    def chunks(self, doc_id: str | None = None) -> list[dict]:
+
+        if not self.identified or self.index is None:
+            return []
+
+        found = self.index.chunks(self.owner)
+
+        return found if doc_id is None else [c for c in found if c.get("doc_id") == doc_id]
+
+
+def user_index(request: Request) -> UserIndex | None:
+
+    return getattr(getattr(request.app.state, "pipeline", None), "user_index", None)
+
+
+def viewer(request: Request, engine: EngineDep, x_client_id: OptionalClient = None) -> Viewer:
+
+    return Viewer(engine, x_client_id, key_id(request), user_index(request))
+
+
+ViewerDep = Annotated[Viewer, Depends(viewer)]
+
+
+@dataclass
+class Located:
+    doc_id: str
+    own: dict | None
+
+
 def rows(engine: Engine | None) -> list[dict]:
 
     return retrieval_rows(engine, WINDOW_DAYS) if engine is not None else []
 
 
-def counts(found: Catalog, engine: Engine | None) -> Counter:
+def counts(found: Catalog, who: Viewer) -> Counter:
 
-    return found.counts(rows(engine))
+    return found.counts(rows(who.engine), who.chunks())
 
 
-def document_id(found: Catalog, nombre: str) -> str:
+def locate(found: Catalog, who: Viewer, nombre: str) -> Located:
 
     doc_id = found.find(nombre)
 
-    if doc_id is None:
+    if doc_id is not None:
+        return Located(doc_id, None)
+
+    own = get_user_document(who.engine, who.cliente_id, who.api_key_id, nombre) if who.identified else None
+
+    if own is None:
         raise HTTPException(status_code=404, detail=DOCUMENT_NOT_FOUND)
 
-    return doc_id
+    return Located(own["doc_id"], own)
+
+
+def own_summaries(who: Viewer, doc_id: str) -> list[dict]:
+
+    return list_user_summaries(who.engine, who.cliente_id, who.api_key_id, doc_id) if who.identified else []
 
 
 @router.get("/documentos", response_model=list[ExploreDocument])
-def documents(found: CatalogDep, engine: EngineDep) -> list[dict]:
+def documents(found: CatalogDep, who: ViewerDep) -> list[dict]:
 
-    return found.documents(counts(found, engine))
+    counted = counts(found, who)
+    own = who.chunks()
+    items = found.documents(counted) + [
+        found.own_document(row, [c for c in own if c.get("doc_id") == row["doc_id"]], counted) for row in who.documents()
+    ]
+
+    return sorted(items, key=lambda d: (-d["recuperaciones"], d["nombre"]))
+
+
+@router.post("/documentos", response_model=ExploreDocument, status_code=201)
+def upload(body: DocumentUpload, found: CatalogDep, pipeline: PipelineDep, engine: WriteEngine, who: ViewerDep, x_client_id: ClientId) -> dict:
+
+    nombre = body.nombre.strip()
+    markdown = body.markdown.replace("\r\n", "\n").strip()
+
+    if not DOCUMENT_NAME_RE.match(nombre):
+        raise HTTPException(status_code=422, detail="El nombre debe terminar en .md y usar solo letras, números, puntos, guiones o guiones bajos.")
+
+    if len(markdown.encode("utf-8")) > MAX_BYTES:
+        raise HTTPException(status_code=413, detail="El documento supera los 2 MB.")
+
+    if not alnum_length(markdown):
+        raise HTTPException(status_code=422, detail="El documento está vacío.")
+
+    if found.find(nombre) is not None:
+        raise HTTPException(status_code=409, detail="Ya hay un documento del corpus con ese nombre.")
+
+    if who.index is None:
+        raise HTTPException(status_code=503, detail=UNAVAILABLE)
+
+    values = {"nombre": nombre, "markdown": markdown, "palabras": len(markdown.split()), "sha256": sha256(markdown)}
+
+    try:
+        row = create_user_document(engine, x_client_id, who.api_key_id, values, lambda row_id: own_doc_id(row_id, nombre))
+    except (AlreadyExists, LimitReached) as exc:
+        raise conflict(exc) from exc
+
+    config = pipeline.config
+    index_config = {
+        "chunk_size": config.chunk_size,
+        "chunk_overlap": config.chunk_overlap,
+        "embedding_model": settings.embedding_model,
+        "embedding_revision": settings.embedding_revision,
+    }
+
+    try:
+        who.index.add(who.owner, row["doc_id"], markdown, config.chunk_size, config.chunk_overlap, index_config)
+    except Exception:
+        who.index.delete(who.owner, row["doc_id"])
+        delete_user_document(engine, x_client_id, who.api_key_id, row["doc_id"])
+        logger.exception("own_document_index_failed")
+        raise HTTPException(status_code=503, detail="No se pudo indexar el documento; inténtalo de nuevo.") from None
+
+    logger.info("own_document_uploaded", palabras=values["palabras"])
+
+    return found.own_document(row, who.chunks(row["doc_id"]), Counter())
+
+
+@router.delete("/documentos/{nombre}", status_code=204)
+def remove_own_document(nombre: str, found: CatalogDep, engine: WriteEngine, who: ViewerDep, x_client_id: ClientId) -> Response:
+
+    if found.find(nombre) is not None:
+        raise HTTPException(status_code=403, detail="Los documentos del corpus no se pueden borrar.")
+
+    own = get_user_document(engine, x_client_id, who.api_key_id, nombre)
+
+    if own is None:
+        raise HTTPException(status_code=404, detail=DOCUMENT_NOT_FOUND)
+
+    if who.index is not None:
+        who.index.delete(who.owner, own["doc_id"])
+
+    delete_user_document(engine, x_client_id, who.api_key_id, own["doc_id"])
+
+    return Response(status_code=204)
 
 
 @router.get("/documentos/{nombre}", response_model=ExploreDocumentDetail)
-def document(nombre: str, found: CatalogDep, engine: EngineDep) -> dict:
+def document(nombre: str, found: CatalogDep, who: ViewerDep) -> dict:
 
-    doc_id = document_id(found, nombre)
+    place = locate(found, who, nombre)
+    counted = counts(found, who)
 
-    return {**found.document(doc_id, counts(found, engine)), "markdown": found.markdown(doc_id) or ""}
+    if place.own is not None:
+        return {**found.own_document(place.own, who.chunks(place.doc_id), counted), "markdown": place.own["markdown"]}
+
+    return {**found.document(place.doc_id, counted), "markdown": found.markdown(place.doc_id) or ""}
 
 
 @router.get("/documentos/{nombre}/fragmentos", response_model=list[ExploreFragment])
-def fragments(nombre: str, found: CatalogDep, engine: EngineDep) -> list[dict]:
+def fragments(nombre: str, found: CatalogDep, who: ViewerDep) -> list[dict]:
 
-    return found.fragments(document_id(found, nombre), counts(found, engine))
+    place = locate(found, who, nombre)
+    counted = counts(found, who)
+
+    if place.own is not None:
+        return fragments_of(who.chunks(place.doc_id), counted)
+
+    return found.fragments(place.doc_id, counted)
 
 
 @router.get("/documentos/{nombre}/resumenes", response_model=list[ExploreSummary])
-def summaries(nombre: str, request: Request, found: CatalogDep, engine: EngineDep, x_client_id: OptionalClient = None) -> list[dict]:
+def summaries(nombre: str, found: CatalogDep, who: ViewerDep) -> list[dict]:
 
-    doc_id = document_id(found, nombre)
-    own = list_user_summaries(engine, x_client_id, key_id(request), doc_id) if engine is not None and x_client_id else []
+    place = locate(found, who, nombre)
+    system = [] if place.own is not None else found.summaries(place.doc_id)
 
-    return found.summaries(doc_id) + own
+    return system + own_summaries(who, place.doc_id)
+
+
+@router.post("/documentos/{nombre}/resumenes", response_model=ExploreSummary, status_code=201)
+def new_summary(nombre: str, body: SummaryCreate, found: CatalogDep, engine: WriteEngine, who: ViewerDep, x_client_id: ClientId) -> dict:
+
+    place = locate(found, who, nombre)
+    values = {"doc_id": place.doc_id, "titulo": body.titulo.strip(), "markdown": body.markdown.strip()}
+
+    try:
+        return create_user_summary(engine, x_client_id, who.api_key_id, values)
+    except LimitReached as exc:
+        raise conflict(exc) from exc
+
+
+@router.patch("/resumenes/{resumen_id}", response_model=ExploreSummary)
+def edit_summary(resumen_id: UUID, body: SummaryUpdate, request: Request, engine: WriteEngine, x_client_id: ClientId) -> dict:
+
+    values = {k: v.strip() for k, v in body.model_dump(exclude_none=True).items()}
+
+    if not values:
+        raise HTTPException(status_code=422, detail="No hay cambios.")
+
+    updated = update_user_summary(engine, resumen_id, x_client_id, key_id(request), values)
+
+    if updated is None:
+        raise HTTPException(status_code=404, detail=SUMMARY_NOT_FOUND)
+
+    return updated
+
+
+@router.delete("/resumenes/{resumen_id}", status_code=204)
+def remove_summary(resumen_id: UUID, request: Request, engine: WriteEngine, x_client_id: ClientId) -> Response:
+
+    return found_or_404(delete_user_summary(engine, resumen_id, x_client_id, key_id(request)), SUMMARY_NOT_FOUND)
 
 
 @router.get("/temas", response_model=list[ExploreTopic])
-def topics(
-    request: Request,
-    found: CatalogDep,
-    engine: EngineDep,
-    x_client_id: OptionalClient = None,
-    limite: Annotated[int, Query(ge=1, le=50)] = 10,
-) -> list[dict]:
+def topics(found: CatalogDep, who: ViewerDep, limite: Annotated[int, Query(ge=1, le=50)] = 10) -> list[dict]:
 
-    vocabulary = list_vocabulary(engine, x_client_id, key_id(request)) if engine is not None and x_client_id else []
+    vocabulary = list_vocabulary(who.engine, who.cliente_id, who.api_key_id) if who.identified else []
 
-    return found.topics(rows(engine), vocabulary, limite)
+    return found.topics(rows(who.engine), vocabulary, limite)
 
 
 @router.get("/carpetas", response_model=list[ExploreFolder])
@@ -195,19 +389,19 @@ def remove_folder(carpeta_id: UUID, request: Request, engine: WriteEngine, x_cli
 
 
 @router.put("/carpetas/{carpeta_id}/documentos/{nombre}", status_code=204)
-def add_document(carpeta_id: UUID, nombre: str, request: Request, found: CatalogDep, engine: WriteEngine, x_client_id: ClientId) -> Response:
+def add_document(carpeta_id: UUID, nombre: str, found: CatalogDep, engine: WriteEngine, who: ViewerDep, x_client_id: ClientId) -> Response:
 
-    doc_id = document_id(found, nombre)
+    doc_id = locate(found, who, nombre).doc_id
 
-    return found_or_404(add_to_folder(engine, carpeta_id, x_client_id, key_id(request), doc_id), FOLDER_NOT_FOUND)
+    return found_or_404(add_to_folder(engine, carpeta_id, x_client_id, who.api_key_id, doc_id), FOLDER_NOT_FOUND)
 
 
 @router.delete("/carpetas/{carpeta_id}/documentos/{nombre}", status_code=204)
-def remove_document(carpeta_id: UUID, nombre: str, request: Request, found: CatalogDep, engine: WriteEngine, x_client_id: ClientId) -> Response:
+def remove_document(carpeta_id: UUID, nombre: str, found: CatalogDep, engine: WriteEngine, who: ViewerDep, x_client_id: ClientId) -> Response:
 
-    doc_id = document_id(found, nombre)
+    doc_id = locate(found, who, nombre).doc_id
 
-    return found_or_404(remove_from_folder(engine, carpeta_id, x_client_id, key_id(request), doc_id), FOLDER_NOT_FOUND)
+    return found_or_404(remove_from_folder(engine, carpeta_id, x_client_id, who.api_key_id, doc_id), FOLDER_NOT_FOUND)
 
 
 @router.get("/vocabulario", response_model=list[VocabularyTerm])

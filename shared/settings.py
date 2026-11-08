@@ -57,6 +57,7 @@ class Settings(BaseSettings):
 
     corpus_dir: str = "corpus_demo"
     summaries_dir: str = "resumenes"
+    user_collection: str = "documentos_usuarios"
     questions_path: str = "shared/eval/questions"
 
 settings = Settings()

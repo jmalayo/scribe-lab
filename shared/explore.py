@@ -75,6 +75,20 @@ def tables_of(chunk: dict) -> list[str]:
     return [t["text_content"] for t in tables if t.get("text_content")]
 
 
+def fragments_of(chunks: list[dict], counts: Counter) -> list[dict]:
+
+    return [
+        {
+            "chunk_id": c["chunk_id"],
+            "n": int(c.get("chunk_index") or 0) + 1,
+            "texto": c.get("text", ""),
+            "tablas": tables_of(c),
+            "recuperaciones": counts.get(c["chunk_id"], 0),
+        }
+        for c in sorted(chunks, key=lambda c: int(c.get("chunk_index") or 0))
+    ]
+
+
 def extra_summaries(summaries_dir: str, name: str) -> list[dict]:
 
     folder = Path(summaries_dir) / REVIEWED_DIR / name.removesuffix(".md")
@@ -134,22 +148,37 @@ class Catalog:
 
         return path.read_text(encoding="utf-8")
 
-    def counts(self, rows: list[dict]) -> Counter:
+    def counts(self, rows: list[dict], extra: list[dict] = ()) -> Counter:
 
-        return retrieval_counts(self.vocabulary, rows, self.texts)
+        if not extra:
+            return retrieval_counts(self.vocabulary, rows, self.texts)
+
+        vocabulary = Vocabulary(self.vocabulary.terms | Vocabulary.build(list(extra)).terms)
+        texts = self.texts | {c["chunk_id"]: chunk_text(c) for c in extra}
+
+        return retrieval_counts(vocabulary, rows, texts)
 
     def fragments(self, doc_id: str, counts: Counter) -> list[dict]:
 
-        return [
-            {
-                "chunk_id": c["chunk_id"],
-                "n": int(c.get("chunk_index") or 0) + 1,
-                "texto": c.get("text", ""),
-                "tablas": tables_of(c),
-                "recuperaciones": counts.get(c["chunk_id"], 0),
-            }
-            for c in self.by_document.get(doc_id, [])
-        ]
+        return fragments_of(self.by_document.get(doc_id, []), counts)
+
+    def own_document(self, row: dict, chunks: list[dict], counts: Counter) -> dict:
+
+        ordered = sorted(chunks, key=lambda c: int(c.get("chunk_index") or 0))
+        retrieved = [counts.get(c["chunk_id"], 0) for c in ordered]
+        vocabulary = Vocabulary.build(ordered) if ordered else Vocabulary({})
+
+        return {
+            "id": row["doc_id"],
+            "nombre": row["nombre"],
+            "descripcion": shorten(first_paragraph(row["markdown"])),
+            "palabras": row["palabras"],
+            "fragmentos": len(ordered),
+            "fragmentos_usados": sum(1 for n in retrieved if n),
+            "recuperaciones": sum(retrieved),
+            "temas": [t.termino for t in vocabulary.characteristic(TOP_DOCUMENT_TERMS)],
+            "propio": True,
+        }
 
     def summaries(self, doc_id: str) -> list[dict]:
 

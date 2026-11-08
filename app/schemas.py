@@ -206,3 +206,18 @@ class VocabularyUpdate(BaseModel):
     termino: str | None = Field(default=None, min_length=1, max_length=80)
     concepto: str | None = Field(default=None, max_length=500)
     accion: Literal["agregado", "oculto"] | None = None
+
+
+class DocumentUpload(BaseModel):
+    nombre: str = Field(min_length=4, max_length=123)
+    markdown: str = Field(min_length=1)
+
+
+class SummaryCreate(BaseModel):
+    titulo: str = Field(min_length=1, max_length=80)
+    markdown: str = Field(min_length=1, max_length=50_000)
+
+
+class SummaryUpdate(BaseModel):
+    titulo: str | None = Field(default=None, min_length=1, max_length=80)
+    markdown: str | None = Field(default=None, min_length=1, max_length=50_000)

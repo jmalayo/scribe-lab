@@ -234,6 +234,7 @@ class Pipeline:
         self.router = router if config.router.enabled else None
         self._bm25: BM25Index | None = None
         self._documents: list[str] | None = None
+        self.user_index = None
 
     @property
     def score_key(self) -> str:
@@ -267,7 +268,28 @@ class Pipeline:
         with span("embedding", "EMBEDDING"):
             return self.embedder.encode(question, normalize_embeddings=True).tolist()
 
-    def retrieve(self, question: str, top_k: int | None = None, vector: list[float] | None = None) -> RetrievalResult:
+    def _dense(self, vector: list[float], pool: int, owner: str | None) -> list[dict]:
+
+        found = dense_search_vector(self.client, self.config.collection, vector, pool)
+
+        if owner and self.user_index is not None:
+            found = sorted(found + self.user_index.search(owner, vector, pool), key=lambda c: -c["score"])[:pool]
+
+        return found
+
+    def _sparse(self, question: str, pool: int, owner: str | None) -> list[dict]:
+
+        index = self.user_index.bm25(owner, self.corpus_chunks()) if owner and self.user_index is not None else None
+
+        return (index or self._bm25_index()).search(question, pool)
+
+    def retrieve(
+        self,
+        question: str,
+        top_k: int | None = None,
+        vector: list[float] | None = None,
+        owner: str | None = None,
+    ) -> RetrievalResult:
 
         k = top_k or self.config.top_k
         pool = self.config.pool_size if self.config.reranker else k
@@ -288,14 +310,14 @@ class Pipeline:
                 with span("dense_search", "RETRIEVER") as current:
                     dense = [
                         {**c, "dense_score": c["score"]}
-                            for c in dense_search_vector(self.client, self.config.collection, vector, pool)
+                            for c in self._dense(vector, pool, owner)
                     ]
                     set_attributes(current, **document_attributes(dense, "dense_score"))
 
                 if self.config.method == "hybrid_rrf":
 
                     with span("bm25", "RETRIEVER") as current:
-                        sparse = self._bm25_index().search(question, pool)
+                        sparse = self._sparse(question, pool, owner)
                         set_attributes(current, **document_attributes(sparse, "score"))
 
                     with span("fusion", "CHAIN") as current:
@@ -314,7 +336,7 @@ class Pipeline:
                 t0 = time.perf_counter()
 
                 with span("bm25", "RETRIEVER") as current:
-                    candidates = self._bm25_index().search(question, pool)
+                    candidates = self._sparse(question, pool, owner)
                     set_attributes(current, **document_attributes(candidates, "score"))
 
                 latencies["retrieval"] = _get_time_ms(t0)
@@ -369,10 +391,11 @@ class Pipeline:
         rewritten: str,
         top_k: int | None = None,
         vector: list[float] | None = None,
+        owner: str | None = None,
     ) -> RetrievalResult:
 
-        literal = self.retrieve(question, top_k, vector)
-        second = self.retrieve(rewritten, top_k)
+        literal = self.retrieve(question, top_k, vector, owner)
+        second = self.retrieve(rewritten, top_k, owner=owner)
 
         latencies = _add_latencies(literal.latencies_ms, second.latencies_ms)
 
@@ -391,11 +414,12 @@ class Pipeline:
         top_k: int | None = None,
         on_step: StepCallback = _no_step,
         vector: list[float] | None = None,
+        owner: str | None = None,
     ) -> tuple[RetrievalResult, str | None]:
 
         if not (self.config.memory.enabled and history):
             on_step("busqueda", "en_curso", {})
-            return self.retrieve(question, top_k, vector), None
+            return self.retrieve(question, top_k, vector, owner), None
 
         on_step("reescritura", "en_curso", {})
         t0 = time.perf_counter()
@@ -405,9 +429,9 @@ class Pipeline:
         on_step("busqueda", "en_curso", {})
 
         if rewritten == question:
-            retrieved = self.retrieve(question, top_k, vector)
+            retrieved = self.retrieve(question, top_k, vector, owner)
         else:
-            retrieved = self.retrieve_fused(question, rewritten, top_k, vector)
+            retrieved = self.retrieve_fused(question, rewritten, top_k, vector, owner)
 
         latencies = {"rewrite": rewrite_ms, **retrieved.latencies_ms}
 
@@ -422,10 +446,11 @@ class Pipeline:
         cancelled: Callable[[], bool] = lambda: False,
         previous_chunks: Sequence[dict] = (),
         rewrite: bool = True,
+        owner: str | None = None,
     ) -> PipelineResult:
 
         with span("query", "CHAIN", input__value=question, scribe__history_turns=len(history)) as root:
-            result = self._run(question, top_k, history, on_step, cancelled, previous_chunks, rewrite)
+            result = self._run(question, top_k, history, on_step, cancelled, previous_chunks, rewrite, owner)
             set_attributes(
                 root,
                 output__value=result.answer,
@@ -503,6 +528,7 @@ class Pipeline:
         cancelled: Callable[[], bool],
         previous_chunks: Sequence[dict] = (),
         rewrite: bool = True,
+        owner: str | None = None,
     ) -> PipelineResult:
 
         t_total = time.perf_counter()
@@ -516,7 +542,7 @@ class Pipeline:
             if decision.route in FIXED_ROUTES:
                 return self.fixed_result(question, decision, latencies, t_total, bool(history))
 
-        retrieved, rewritten = self.retrieve_with_history(question, history if rewrite else (), top_k, on_step, vector)
+        retrieved, rewritten = self.retrieve_with_history(question, history if rewrite else (), top_k, on_step, vector, owner)
         question_to_answer = rewritten or question
         latencies = _add_latencies(latencies, retrieved.latencies_ms)
         route_fields = {

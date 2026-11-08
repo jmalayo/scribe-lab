@@ -1015,3 +1015,119 @@ def delete_term(engine: Engine, termino_id: uuid.UUID, cliente_id, api_key_id) -
         )
 
     return result.rowcount == 1
+
+
+DOCUMENT_LIMIT = 50
+SUMMARY_LIMIT = 20
+USER_DOCUMENT_COLUMNS = (
+    documentos_cliente.c.id,
+    documentos_cliente.c.doc_id,
+    documentos_cliente.c.nombre,
+    documentos_cliente.c.markdown,
+    documentos_cliente.c.palabras,
+    documentos_cliente.c.creada_en,
+)
+
+
+def list_user_documents(engine: Engine, cliente_id: uuid.UUID, api_key_id: uuid.UUID | None) -> list[dict]:
+
+    query = select(*USER_DOCUMENT_COLUMNS).where(*_client(documentos_cliente, cliente_id, api_key_id)).order_by(documentos_cliente.c.creada_en)
+
+    with engine.connect() as conn:
+        return [dict(row._mapping) for row in conn.execute(query)]
+
+
+def get_user_document(engine: Engine, cliente_id: uuid.UUID, api_key_id: uuid.UUID | None, nombre: str) -> dict | None:
+
+    query = select(*USER_DOCUMENT_COLUMNS).where(*_client(documentos_cliente, cliente_id, api_key_id), documentos_cliente.c.nombre == nombre)
+
+    with engine.connect() as conn:
+        row = conn.execute(query).one_or_none()
+
+    return dict(row._mapping) if row else None
+
+
+def create_user_document(engine: Engine, cliente_id: uuid.UUID, api_key_id: uuid.UUID | None, values: dict, doc_id_for) -> dict:
+
+    row_id = uuid.uuid4()
+
+    with engine.begin() as conn:
+        if _count(conn, documentos_cliente, cliente_id, api_key_id) >= DOCUMENT_LIMIT:
+            raise LimitReached(f"Se alcanzó el límite de {DOCUMENT_LIMIT} documentos.")
+
+        taken = select(documentos_cliente.c.id).where(
+            *_client(documentos_cliente, cliente_id, api_key_id), documentos_cliente.c.nombre == values["nombre"]
+        )
+
+        if conn.execute(taken).first() is not None:
+            raise AlreadyExists("Ya subiste un documento con ese nombre.")
+
+        row = conn.execute(
+            insert(documentos_cliente)
+                .values(id=row_id, cliente_id=cliente_id, api_key_id=api_key_id, doc_id=doc_id_for(row_id), **values)
+                .returning(*USER_DOCUMENT_COLUMNS)
+        ).one()
+
+    return dict(row._mapping)
+
+
+def delete_user_document(engine: Engine, cliente_id: uuid.UUID, api_key_id: uuid.UUID | None, doc_id: str) -> bool:
+
+    own_folders = select(carpetas.c.id).where(*_client(carpetas, cliente_id, api_key_id))
+
+    with engine.begin() as conn:
+        result = conn.execute(
+            documentos_cliente.delete().where(*_client(documentos_cliente, cliente_id, api_key_id), documentos_cliente.c.doc_id == doc_id)
+        )
+        conn.execute(
+            carpeta_documentos.delete().where(carpeta_documentos.c.doc_id == doc_id, carpeta_documentos.c.carpeta_id.in_(own_folders))
+        )
+        conn.execute(
+            resumenes_cliente.delete().where(*_client(resumenes_cliente, cliente_id, api_key_id), resumenes_cliente.c.doc_id == doc_id)
+        )
+
+    return result.rowcount == 1
+
+
+def create_user_summary(engine: Engine, cliente_id: uuid.UUID, api_key_id: uuid.UUID | None, values: dict) -> dict:
+
+    with engine.begin() as conn:
+        count = conn.execute(
+            select(func.count())
+                .select_from(resumenes_cliente)
+                .where(*_client(resumenes_cliente, cliente_id, api_key_id), resumenes_cliente.c.doc_id == values["doc_id"])
+        ).scalar()
+
+        if count >= SUMMARY_LIMIT:
+            raise LimitReached(f"Se alcanzó el límite de {SUMMARY_LIMIT} resúmenes por documento.")
+
+        row = conn.execute(
+            insert(resumenes_cliente)
+                .values(cliente_id=cliente_id, api_key_id=api_key_id, **values)
+                .returning(resumenes_cliente.c.id, resumenes_cliente.c.titulo, resumenes_cliente.c.markdown)
+        ).one()
+
+    return {**dict(row._mapping), "id": str(row.id), "propio": True}
+
+
+def update_user_summary(engine: Engine, resumen_id: uuid.UUID, cliente_id, api_key_id, values: dict) -> dict | None:
+
+    with engine.begin() as conn:
+        row = conn.execute(
+            resumenes_cliente.update()
+                .where(resumenes_cliente.c.id == resumen_id, *_client(resumenes_cliente, cliente_id, api_key_id))
+                .values(**values, actualizada_en=func.now())
+                .returning(resumenes_cliente.c.id, resumenes_cliente.c.titulo, resumenes_cliente.c.markdown)
+        ).one_or_none()
+
+    return {**dict(row._mapping), "id": str(row.id), "propio": True} if row else None
+
+
+def delete_user_summary(engine: Engine, resumen_id: uuid.UUID, cliente_id, api_key_id) -> bool:
+
+    with engine.begin() as conn:
+        result = conn.execute(
+            resumenes_cliente.delete().where(resumenes_cliente.c.id == resumen_id, *_client(resumenes_cliente, cliente_id, api_key_id))
+        )
+
+    return result.rowcount == 1

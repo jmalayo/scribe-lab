@@ -16,13 +16,14 @@ BODY_HISTORY = [{"question": "del cuerpo", "answer": "respuesta del cuerpo"}]
 @pytest.fixture
 def run(monkeypatch):
 
-    saved, calls, seen = [], [], []
+    saved, calls, seen, seen_owners = [], [], [], []
     pipeline = make_pipeline(chunks=[make_chunk(0, 0.9) | {"tables": [{"text_content": "| a | b |"}]}])
     original = pipeline.run
 
-    def spy(question, top_k=None, history=()):
+    def spy(question, top_k=None, history=(), owner=None):
         calls.append(list(history))
-        return original(question, top_k=top_k, history=history)
+        seen_owners.append(owner)
+        return original(question, top_k=top_k, history=history, owner=owner)
 
     pipeline.run = spy
     monkeypatch.setattr(app.state, "query_log", "writer", raising=False)
@@ -44,6 +45,7 @@ def run(monkeypatch):
         return TestClient(app, raise_server_exceptions=False).post("/v1/query", json=payload, headers=headers or {})
 
     post.seen = seen
+    post.owners = seen_owners
 
     yield post, saved, calls
 
@@ -85,6 +87,7 @@ def test_a_new_session_uses_the_body_history(run):
     assert calls == [[("del cuerpo", "respuesta del cuerpo")]]
     assert row["turno"] == 2
     assert str(session["cliente_id"]) == CLIENT
+    assert post.owners == [f"{CLIENT}:-"]
 
 
 def test_without_client_id_the_body_history_is_used_and_the_session_has_no_owner(run):
@@ -96,6 +99,7 @@ def test_without_client_id_the_body_history_is_used_and_the_session_has_no_owner
 
     assert calls == [[("del cuerpo", "respuesta del cuerpo")]]
     assert (row["turno"], session["cliente_id"]) == (2, None)
+    assert post.owners == [None]
 
 
 def test_a_failed_history_read_falls_back_to_the_body(run):

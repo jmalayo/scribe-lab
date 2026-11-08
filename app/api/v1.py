@@ -18,7 +18,7 @@ from fastapi.responses import JSONResponse
 from app import followups, history, query_log
 from app.auth import require_api_key
 from app.deep_search import DEEP_ROUTE, deep_pipeline
-from app.deps import PipelineDep
+from app.deps import PipelineDep, request_owner
 from app.schemas import (
     Citation,
     DocumentSummary,
@@ -126,7 +126,7 @@ def query(
     result = None if req.a_fondo else followups.shortcut_result(request, req, x_client_id, pipeline.config.corpus_dir, pipeline.documents, pipeline.embedder, pipeline)
 
     if req.a_fondo:
-        result = deep_pipeline(pipeline).run(req.question, history=context["history"])
+        result = deep_pipeline(pipeline).run(req.question, history=context["history"], owner=request_owner(request, x_client_id))
         result.route, result.route_source = DEEP_ROUTE, "boton"
 
     if result is None:
@@ -134,7 +134,7 @@ def query(
             raise LLMUnavailableError("Este despliegue no tiene modelo de lenguaje configurado.")
 
         literal = {} if context.get("previous_sources", True) else {"rewrite": False}
-        result = pipeline.run(req.question, top_k=req.top_k, history=context["history"], **literal)
+        result = pipeline.run(req.question, top_k=req.top_k, history=context["history"], owner=request_owner(request, x_client_id), **literal)
 
     query_log.finish_success(record, result, pipeline.score_key, suggestion_for(result, req.question, pipeline))
     engine = getattr(request.app.state, "query_log", None)
@@ -191,10 +191,15 @@ def summary(documento: str) -> dict:
 
 
 @router.post("/v1/retrieve", response_model=RetrieveResponse, dependencies=[Depends(require_api_key)])
-def retrieve(req: RetrieveRequest, pipeline: PipelineDep) -> RetrieveResponse:
+def retrieve(
+    req: RetrieveRequest,
+    pipeline: PipelineDep,
+    request: Request,
+    x_client_id: Annotated[UUID | None, Header()] = None,
+) -> RetrieveResponse:
 
     t0 = time.perf_counter()
-    result = pipeline.retrieve(req.query, top_k=req.top_k)
+    result = pipeline.retrieve(req.query, top_k=req.top_k, owner=request_owner(request, x_client_id))
 
     return RetrieveResponse(
         chunks=_citations(result.chunks, pipeline.score_key),

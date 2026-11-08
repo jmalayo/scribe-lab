@@ -17,6 +17,7 @@ from shared.llm import build_llm
 from shared.pipeline import Pipeline, PipelineConfig, RouterConfig, http_grounder
 from shared.router import RouteClassifier, Router
 from shared.settings import settings
+from shared.user_docs import UserIndex, owner_key
 
 
 def build_router(config: RouterConfig) -> Router | None:
@@ -59,7 +60,11 @@ def build_pipeline() -> Pipeline:
             repeat_penalty=None,
         )
 
-    return Pipeline(config, build_qdrant_client(), get_embedder(), llm, grounder, rewriter, build_router(config.router))
+    client = build_qdrant_client()
+    pipeline = Pipeline(config, client, get_embedder(), llm, grounder, rewriter, build_router(config.router))
+    pipeline.user_index = UserIndex(client, settings.user_collection)
+
+    return pipeline
 
 
 def build_key_store(engine) -> KeyStore:
@@ -106,3 +111,8 @@ def get_pipeline(request: Request) -> Pipeline:
 
 
 PipelineDep = Annotated[Pipeline, Depends(get_pipeline)]
+
+
+def request_owner(request: Request, cliente_id) -> str | None:
+
+    return owner_key(cliente_id, getattr(request.state, "api_key_id", None)) if cliente_id else None

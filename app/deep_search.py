@@ -34,6 +34,7 @@ def deep_pipeline(pipeline: Pipeline) -> Pipeline:
         deep = Pipeline(config, pipeline.client, pipeline.embedder, pipeline.llm, pipeline.grounder, pipeline.rewriter, None)
         deep._bm25 = pipeline._bm25
         deep._documents = pipeline._documents
+        deep.user_index = pipeline.user_index
         _cache[id(pipeline)] = deep
 
     return deep
