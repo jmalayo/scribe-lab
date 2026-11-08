@@ -825,3 +825,193 @@ def list_user_summaries(engine: Engine, cliente_id: uuid.UUID, api_key_id: uuid.
 
     with engine.connect() as conn:
         return [{**dict(row._mapping), "id": str(row.id), "propio": True} for row in conn.execute(query)]
+
+
+FOLDER_LIMIT = 100
+TERM_LIMIT = 500
+
+
+class LimitReached(Exception):
+    pass
+
+
+class AlreadyExists(Exception):
+    pass
+
+
+def list_folders(engine: Engine, cliente_id: uuid.UUID, api_key_id: uuid.UUID | None) -> list[dict]:
+
+    query = (
+        select(carpetas.c.id, carpetas.c.nombre, carpetas.c.creada_en, carpetas.c.actualizada_en)
+            .where(*_client(carpetas, cliente_id, api_key_id))
+            .order_by(carpetas.c.actualizada_en.desc())
+    )
+    members = (
+        select(carpeta_documentos.c.carpeta_id, carpeta_documentos.c.doc_id)
+            .join(carpetas, carpetas.c.id == carpeta_documentos.c.carpeta_id)
+            .where(*_client(carpetas, cliente_id, api_key_id))
+            .order_by(carpeta_documentos.c.agregado_en)
+    )
+
+    with engine.connect() as conn:
+        folders = [dict(row._mapping) | {"documentos": []} for row in conn.execute(query)]
+        by_id = {f["id"]: f for f in folders}
+
+        for row in conn.execute(members):
+            by_id[row.carpeta_id]["documentos"].append(row.doc_id)
+
+    return folders
+
+
+def _count(conn: Connection, table: Table, cliente_id: uuid.UUID, api_key_id: uuid.UUID | None) -> int:
+
+    return conn.execute(select(func.count()).select_from(table).where(*_client(table, cliente_id, api_key_id))).scalar()
+
+
+def _name_taken(conn: Connection, cliente_id, api_key_id, nombre: str, exclude: uuid.UUID | None = None) -> bool:
+
+    query = select(carpetas.c.id).where(*_client(carpetas, cliente_id, api_key_id), func.lower(carpetas.c.nombre) == nombre.lower())
+
+    if exclude is not None:
+        query = query.where(carpetas.c.id != exclude)
+
+    return conn.execute(query).first() is not None
+
+
+def create_folder(engine: Engine, cliente_id: uuid.UUID, api_key_id: uuid.UUID | None, nombre: str) -> dict:
+
+    with engine.begin() as conn:
+        if _count(conn, carpetas, cliente_id, api_key_id) >= FOLDER_LIMIT:
+            raise LimitReached(f"Se alcanzó el límite de {FOLDER_LIMIT} carpetas.")
+
+        if _name_taken(conn, cliente_id, api_key_id, nombre):
+            raise AlreadyExists("Ya existe una carpeta con ese nombre.")
+
+        row = conn.execute(
+            insert(carpetas)
+                .values(cliente_id=cliente_id, api_key_id=api_key_id, nombre=nombre)
+                .returning(carpetas.c.id, carpetas.c.nombre, carpetas.c.creada_en, carpetas.c.actualizada_en)
+        ).one()
+
+    return dict(row._mapping) | {"documentos": []}
+
+
+def rename_folder(engine: Engine, carpeta_id: uuid.UUID, cliente_id, api_key_id, nombre: str) -> bool:
+
+    with engine.begin() as conn:
+        if _name_taken(conn, cliente_id, api_key_id, nombre, exclude=carpeta_id):
+            raise AlreadyExists("Ya existe una carpeta con ese nombre.")
+
+        result = conn.execute(
+            carpetas.update()
+                .where(carpetas.c.id == carpeta_id, *_client(carpetas, cliente_id, api_key_id))
+                .values(nombre=nombre, actualizada_en=func.now())
+        )
+
+    return result.rowcount == 1
+
+
+def delete_folder(engine: Engine, carpeta_id: uuid.UUID, cliente_id, api_key_id) -> bool:
+
+    with engine.begin() as conn:
+        result = conn.execute(carpetas.delete().where(carpetas.c.id == carpeta_id, *_client(carpetas, cliente_id, api_key_id)))
+
+    return result.rowcount == 1
+
+
+def _touch_folder(conn: Connection, carpeta_id: uuid.UUID, cliente_id, api_key_id) -> bool:
+
+    result = conn.execute(
+        carpetas.update()
+            .where(carpetas.c.id == carpeta_id, *_client(carpetas, cliente_id, api_key_id))
+            .values(actualizada_en=func.now())
+    )
+
+    return result.rowcount == 1
+
+
+def add_to_folder(engine: Engine, carpeta_id: uuid.UUID, cliente_id, api_key_id, doc_id: str) -> bool:
+
+    with engine.begin() as conn:
+        if not _touch_folder(conn, carpeta_id, cliente_id, api_key_id):
+            return False
+
+        conn.execute(insert(carpeta_documentos).values(carpeta_id=carpeta_id, doc_id=doc_id).on_conflict_do_nothing())
+
+    return True
+
+
+def remove_from_folder(engine: Engine, carpeta_id: uuid.UUID, cliente_id, api_key_id, doc_id: str) -> bool:
+
+    with engine.begin() as conn:
+        if not _touch_folder(conn, carpeta_id, cliente_id, api_key_id):
+            return False
+
+        result = conn.execute(
+            carpeta_documentos.delete().where(carpeta_documentos.c.carpeta_id == carpeta_id, carpeta_documentos.c.doc_id == doc_id)
+        )
+
+    return result.rowcount == 1
+
+
+VOCABULARY_COLUMNS = (
+    vocabulario_cliente.c.id,
+    vocabulario_cliente.c.termino,
+    vocabulario_cliente.c.clave,
+    vocabulario_cliente.c.concepto,
+    vocabulario_cliente.c.accion,
+)
+
+
+def _key_taken(conn: Connection, cliente_id, api_key_id, clave: str, exclude: uuid.UUID | None = None) -> bool:
+
+    query = select(vocabulario_cliente.c.id).where(*_client(vocabulario_cliente, cliente_id, api_key_id), vocabulario_cliente.c.clave == clave)
+
+    if exclude is not None:
+        query = query.where(vocabulario_cliente.c.id != exclude)
+
+    return conn.execute(query).first() is not None
+
+
+def create_term(engine: Engine, cliente_id: uuid.UUID, api_key_id: uuid.UUID | None, values: dict) -> dict:
+
+    with engine.begin() as conn:
+        if _count(conn, vocabulario_cliente, cliente_id, api_key_id) >= TERM_LIMIT:
+            raise LimitReached(f"Se alcanzó el límite de {TERM_LIMIT} términos.")
+
+        if _key_taken(conn, cliente_id, api_key_id, values["clave"]):
+            raise AlreadyExists("Ese término ya está en tu vocabulario.")
+
+        row = conn.execute(
+            insert(vocabulario_cliente)
+                .values(cliente_id=cliente_id, api_key_id=api_key_id, **values)
+                .returning(*VOCABULARY_COLUMNS)
+        ).one()
+
+    return dict(row._mapping)
+
+
+def update_term(engine: Engine, termino_id: uuid.UUID, cliente_id, api_key_id, values: dict) -> dict | None:
+
+    with engine.begin() as conn:
+        if "clave" in values and _key_taken(conn, cliente_id, api_key_id, values["clave"], exclude=termino_id):
+            raise AlreadyExists("Ese término ya está en tu vocabulario.")
+
+        row = conn.execute(
+            vocabulario_cliente.update()
+                .where(vocabulario_cliente.c.id == termino_id, *_client(vocabulario_cliente, cliente_id, api_key_id))
+                .values(**values, actualizada_en=func.now())
+                .returning(*VOCABULARY_COLUMNS)
+        ).one_or_none()
+
+    return dict(row._mapping) if row else None
+
+
+def delete_term(engine: Engine, termino_id: uuid.UUID, cliente_id, api_key_id) -> bool:
+
+    with engine.begin() as conn:
+        result = conn.execute(
+            vocabulario_cliente.delete().where(vocabulario_cliente.c.id == termino_id, *_client(vocabulario_cliente, cliente_id, api_key_id))
+        )
+
+    return result.rowcount == 1

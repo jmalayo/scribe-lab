@@ -174,3 +174,35 @@ class ExploreTopic(BaseModel):
     documentos: list[str]
     origen: Literal["busquedas", "corpus", "propio"]
     concepto: str | None = None
+
+
+class ExploreFolder(BaseModel):
+    id: UUID
+    nombre: str
+    documentos: list[str]
+    creada_en: datetime
+    actualizada_en: datetime
+
+
+class FolderName(BaseModel):
+    nombre: str = Field(min_length=1, max_length=80)
+
+
+class VocabularyTerm(BaseModel):
+    id: UUID
+    termino: str
+    clave: str
+    concepto: str | None
+    accion: Literal["agregado", "oculto"]
+
+
+class VocabularyCreate(BaseModel):
+    termino: str = Field(min_length=1, max_length=80)
+    concepto: str | None = Field(default=None, max_length=500)
+    accion: Literal["agregado", "oculto"] = "agregado"
+
+
+class VocabularyUpdate(BaseModel):
+    termino: str | None = Field(default=None, min_length=1, max_length=80)
+    concepto: str | None = Field(default=None, max_length=500)
+    accion: Literal["agregado", "oculto"] | None = None

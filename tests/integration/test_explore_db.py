@@ -1,0 +1,88 @@
+import uuid
+
+import pytest
+from alembic import command
+from sqlalchemy.engine import make_url
+
+from shared.db import (
+    AlreadyExists,
+    add_to_folder,
+    build_explore_engine,
+    create_folder,
+    create_term,
+    delete_folder,
+    delete_term,
+    list_folders,
+    list_vocabulary,
+    remove_from_folder,
+    rename_folder,
+    update_term,
+)
+
+ME = uuid.uuid4()
+OTHER = uuid.uuid4()
+
+
+@pytest.fixture
+def explore(db):
+
+    config, engine = db
+    command.upgrade(config, "heads")
+    url = make_url(config.get_main_option("sqlalchemy.url")).render_as_string(hide_password=False)
+    role = build_explore_engine(url)
+
+    yield role
+
+    role.dispose()
+
+
+def test_folders_belong_to_their_client_and_keep_their_documents(explore):
+
+    folder = create_folder(explore, ME, None, "Finanzas")
+    create_folder(explore, OTHER, None, "Finanzas")
+
+    assert add_to_folder(explore, folder["id"], ME, None, "lib/a.md")
+    assert add_to_folder(explore, folder["id"], ME, None, "lib/a.md")
+    assert add_to_folder(explore, folder["id"], ME, None, "lib/b.md")
+    assert not add_to_folder(explore, folder["id"], OTHER, None, "lib/c.md")
+    assert remove_from_folder(explore, folder["id"], ME, None, "lib/b.md")
+
+    [mine] = list_folders(explore, ME, None)
+    assert (mine["nombre"], mine["documentos"]) == ("Finanzas", ["lib/a.md"])
+    assert [f["documentos"] for f in list_folders(explore, OTHER, None)] == [[]]
+
+
+def test_folder_names_are_unique_per_client_ignoring_case(explore):
+
+    first = create_folder(explore, ME, None, "Legal")
+    second = create_folder(explore, ME, None, "Otra")
+
+    with pytest.raises(AlreadyExists):
+        create_folder(explore, ME, None, "legal")
+
+    with pytest.raises(AlreadyExists):
+        rename_folder(explore, second["id"], ME, None, "LEGAL")
+
+    assert rename_folder(explore, first["id"], ME, None, "Contratos")
+    assert not rename_folder(explore, first["id"], OTHER, None, "Robada")
+    assert not delete_folder(explore, first["id"], OTHER, None)
+    assert delete_folder(explore, first["id"], ME, None)
+    assert [f["nombre"] for f in list_folders(explore, ME, None)] == ["Otra"]
+
+
+def test_vocabulary_is_per_client_with_unique_keys(explore):
+
+    term = create_term(explore, ME, None, {"termino": "HPSS", "clave": "hpss", "concepto": "Separación", "accion": "agregado"})
+
+    with pytest.raises(AlreadyExists):
+        create_term(explore, ME, None, {"termino": "hpss", "clave": "hpss", "concepto": None, "accion": "oculto"})
+
+    create_term(explore, OTHER, None, {"termino": "hpss", "clave": "hpss", "concepto": None, "accion": "oculto"})
+    updated = update_term(explore, term["id"], ME, None, {"concepto": "Separación armónico-percusiva"})
+
+    assert updated["concepto"] == "Separación armónico-percusiva"
+    assert update_term(explore, term["id"], OTHER, None, {"concepto": "x"}) is None
+    assert [t["accion"] for t in list_vocabulary(explore, OTHER, None)] == ["oculto"]
+    assert not delete_term(explore, term["id"], OTHER, None)
+    assert delete_term(explore, term["id"], ME, None)
+    assert list_vocabulary(explore, ME, None) == []
