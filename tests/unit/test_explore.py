@@ -78,10 +78,11 @@ def test_topics_mix_searched_terms_own_terms_and_corpus_terms(catalog):
         {"termino": "perc_ratio", "clave": "perc ratio", "concepto": None, "accion": "oculto"},
     ]
 
-    topics = catalog.topics(rows, vocabulary, 4)
+    topics = catalog.topics(rows, vocabulary, 4, [{"chunk_id": "p1", "doc_id": "propio/1/mio.md", "text": "Hablo de mi término acá."}])
 
     assert [(t["termino"], t["origen"], t["menciones"]) for t in topics[:2]] == [("Mi término", "propio", 0), ("HPSS", "busquedas", 1)]
     assert topics[0]["concepto"] == "Algo propio"
+    assert topics[0]["documentos"] == ["propio/1/mio.md"]
     assert "perc_ratio" not in [t["termino"] for t in topics]
     assert len(topics) == 4
 

@@ -227,12 +227,17 @@ class Catalog:
 
         return sorted(items, key=lambda d: (-d["recuperaciones"], d["nombre"]))
 
-    def topics(self, rows: list[dict], vocabulary: list[dict], limit: int) -> list[dict]:
+    def topics(self, rows: list[dict], vocabulary: list[dict], limit: int, extra: list[dict] = ()) -> list[dict]:
 
         hidden = {v["clave"] for v in vocabulary if v["accion"] == "oculto"}
         added = [v for v in vocabulary if v["accion"] == "agregado"]
         counted = mentions(self.vocabulary, rows)
-        result = [self._own_topic(v, rows) for v in added]
+        own_texts = {}
+
+        for chunk in extra:
+            own_texts[chunk["doc_id"]] = f"{own_texts.get(chunk['doc_id'], '')} {normalize(chunk_text(chunk))}"
+
+        result = [self._own_topic(v, rows, own_texts) for v in added]
         taken = {t["clave"] for t in result} | hidden
 
         for key, n in counted.most_common():
@@ -264,13 +269,15 @@ class Catalog:
             "concepto": concept,
         }
 
-    def _own_topic(self, entry: dict, rows: list[dict]) -> dict:
+    def _own_topic(self, entry: dict, rows: list[dict], own_texts: dict[str, str]) -> dict:
 
         key = entry["clave"]
         term = self.vocabulary.terms.get(key) or self.own_term(entry["termino"])
+        documents = sorted({*term.documentos, *(doc_id for doc_id, text in own_texts.items() if term.pattern.search(text))})
 
         return self._topic(term, mentions(Vocabulary({key: term}), rows)[key], "propio", entry.get("concepto")) | {
             "termino": entry["termino"],
+            "documentos": documents,
         }
 
     def own_term(self, termino: str) -> Term:

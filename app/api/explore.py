@@ -387,7 +387,7 @@ def topics(found: CatalogDep, who: ViewerDep, limite: Annotated[int, Query(ge=1,
 
     vocabulary = list_vocabulary(who.engine, who.cliente_id, who.api_key_id) if who.identified else []
 
-    return found.topics(rows(who.engine), vocabulary, limite)
+    return found.topics(rows(who.engine), vocabulary, limite, who.chunks())
 
 
 @router.get("/carpetas", response_model=list[ExploreFolder])
