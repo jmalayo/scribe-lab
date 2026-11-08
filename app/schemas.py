@@ -148,6 +148,7 @@ class ExploreDocument(BaseModel):
     recuperaciones: int
     temas: list[str]
     propio: bool
+    vista_previa: str = ""
 
 
 class ExploreDocumentDetail(ExploreDocument):
@@ -253,3 +254,11 @@ class GeneratedQuestion(BaseModel):
     texto: str
     fragmentos: list[KeyQuestionFragment]
     documentos: list[str]
+
+
+class ExploreSummaryItem(BaseModel):
+    id: str
+    doc_id: str
+    titulo: str
+    puntos: list[str]
+    propio: bool

@@ -18,6 +18,8 @@ from shared.vocabulary import (
 GENERAL_SUMMARY = "general"
 GENERAL_TITLE = "Resumen general"
 DESCRIPTION_CHARS = 140
+PREVIEW_CHARS = 2200
+SUMMARY_POINTS = 3
 TOP_DOCUMENT_TERMS = 3
 HEADING_RE = re.compile(r"^#{1,6}\s+(.+)$", re.MULTILINE)
 MARKUP_RE = re.compile(r"[*_`>#\[\]]")
@@ -53,6 +55,25 @@ def first_point(markdown: str) -> str:
             return plain(line.lstrip()[2:])
 
     return ""
+
+
+def preview(markdown: str, limit: int = PREVIEW_CHARS) -> str:
+
+    text = re.sub(r"^\s*---\s*\n", "", markdown or "").strip()
+
+    if len(text) <= limit:
+        return text
+
+    cut = text.rfind("\n\n", 0, limit)
+
+    return text[: cut if cut > limit // 2 else limit].strip()
+
+
+def points(markdown: str, limit: int = SUMMARY_POINTS) -> list[str]:
+
+    found = [plain(line.lstrip()[2:]) for line in markdown.splitlines() if line.lstrip().startswith(("- ", "* "))]
+
+    return (found or [shorten(first_paragraph(markdown))])[:limit]
 
 
 def shorten(text: str, limit: int = DESCRIPTION_CHARS) -> str:
@@ -180,6 +201,7 @@ class Catalog:
             "recuperaciones": sum(retrieved),
             "temas": [t.termino for t in vocabulary.characteristic(TOP_DOCUMENT_TERMS)],
             "propio": True,
+            "vista_previa": preview(row["markdown"]),
         }
 
     def summaries(self, doc_id: str) -> list[dict]:
@@ -219,6 +241,7 @@ class Catalog:
             "recuperaciones": sum(retrieved),
             "temas": self.document_terms(doc_id),
             "propio": False,
+            "vista_previa": preview(markdown),
         }
 
     def documents(self, counts: Counter) -> list[dict]:

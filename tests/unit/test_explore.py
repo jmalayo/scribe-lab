@@ -174,3 +174,31 @@ def test_key_question_endpoints_show_the_window_and_one_question(api, monkeypatc
     assert window["preguntas"][0]["fragmentos"] == [{"chunk_id": "a1", "doc_id": "lib/a.md", "n": 2, "texto": None, "tablas": None, "recuperaciones": None}]
     assert detail["fragmentos"][0]["recuperaciones"] == 1 and detail["fragmentos"][0]["tablas"] == ["| a | b |\n|---|---|\n| 1 | 2 |"]
     assert client.get("/v1/preguntas-clave/6f1c2d3e-4b5a-4c6d-8e7f-000000000000").status_code == 404
+
+
+def test_preview_cuts_at_a_paragraph_and_points_take_the_first_bullets():
+
+    from shared.explore import points, preview
+
+    text = "---\n" + "\n\n".join(f"Párrafo {i} " + "x" * 60 for i in range(60))
+
+    assert len(preview(text)) <= 2200 and preview(text).endswith("x") and not preview(text).startswith("---")
+    assert points("- uno\n- **dos**\n- tres\n- cuatro") == ["uno", "dos", "tres"]
+    assert points("Solo un párrafo.") == ["Solo un párrafo."]
+
+
+def test_api_lists_every_summary_with_its_document_and_points(api, monkeypatch):
+
+    client, _ = api
+    monkeypatch.setattr(explore, "list_all_user_summaries", lambda engine, cliente, key: [{"id": "u1", "doc_id": "lib/b.md", "titulo": "Mío", "markdown": "- mío", "propio": True}])
+    monkeypatch.setattr(explore, "list_user_documents", lambda engine, cliente, key: [])
+
+    listed = client.get("/v1/resumenes", headers={"X-Client-Id": CLIENT}).json()
+    docs = client.get("/v1/documentos").json()
+
+    assert [(s["id"], s["doc_id"], s["puntos"]) for s in listed] == [
+        ("u1", "lib/b.md", ["mío"]),
+        ("general", "lib/a.md", ["Es la fuente vigente.", "Otra idea."]),
+        ("ejecutivo", "lib/a.md", ["Corto."]),
+    ]
+    assert docs[0]["vista_previa"].startswith("# A")

@@ -1299,3 +1299,15 @@ def record_key_question_use(
         )
 
     return True
+
+
+def list_all_user_summaries(engine: Engine, cliente_id: uuid.UUID, api_key_id: uuid.UUID | None) -> list[dict]:
+
+    query = (
+        select(resumenes_cliente.c.id, resumenes_cliente.c.doc_id, resumenes_cliente.c.titulo, resumenes_cliente.c.markdown)
+            .where(*_client(resumenes_cliente, cliente_id, api_key_id))
+            .order_by(resumenes_cliente.c.actualizada_en.desc())
+    )
+
+    with engine.connect() as conn:
+        return [{**dict(row._mapping), "id": str(row.id), "propio": True} for row in conn.execute(query)]

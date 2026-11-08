@@ -19,6 +19,7 @@ from app.schemas import (
     ExploreFolder,
     ExploreFragment,
     ExploreSummary,
+    ExploreSummaryItem,
     ExploreTopic,
     FolderName,
     GeneratedQuestion,
@@ -43,6 +44,7 @@ from shared.db import (
     delete_user_document,
     delete_user_summary,
     get_user_document,
+    list_all_user_summaries,
     list_folders,
     list_user_documents,
     list_user_summaries,
@@ -53,7 +55,7 @@ from shared.db import (
     update_term,
     update_user_summary,
 )
-from shared.explore import Catalog, fragments_of, tables_of
+from shared.explore import Catalog, fragments_of, points, tables_of
 from shared.key_questions import (
     MULTI_SCHEMA,
     document_messages,
@@ -346,6 +348,20 @@ def summaries(nombre: str, found: CatalogDep, who: ViewerDep) -> list[dict]:
     system = [] if place.own is not None else found.summaries(place.doc_id)
 
     return system + own_summaries(who, place.doc_id)
+
+
+@router.get("/resumenes", response_model=list[ExploreSummaryItem])
+def all_summaries(found: CatalogDep, who: ViewerDep) -> list[dict]:
+
+    system = [s | {"doc_id": doc_id} for doc_id in found.by_document for s in found.summaries(doc_id)]
+    own = list_all_user_summaries(who.engine, who.cliente_id, who.api_key_id) if who.identified else []
+    names = {row["doc_id"] for row in who.documents()} | set(found.by_document)
+
+    return [
+        {"id": s["id"], "doc_id": s["doc_id"], "titulo": s["titulo"], "puntos": points(s["markdown"]), "propio": s["propio"]}
+        for s in [*own, *system]
+        if s["doc_id"] in names
+    ]
 
 
 @router.post("/documentos/{nombre}/resumenes", response_model=ExploreSummary, status_code=201)
