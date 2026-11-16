@@ -1,62 +1,177 @@
-# scribe-lab (retrieval-augmented generation)
+# scribe-lab
 
 [![ci](https://github.com/jmalayo/scribe-lab/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/jmalayo/scribe-lab/actions/workflows/ci.yml)
 
-Laboratorio de experimentos para un sistema RAG (Retrieval-Augmented Generation) en español, sobre un corpus técnico propio (`music-tagger`, [audio-intensity-lab](https://github.com/jmalayo/audio-intensity-lab)). Cada carpeta es un experimento incremental — chunking, hybrid search, reranking y evaluación de LLM-judge — que se evalúa contra un set de preguntas con respuestas conocidas (gold spans, `shared/eval/questions/`), y cada uno documenta su resultado en su propio README. Desde el 2026-10-18 el set tiene 135 preguntas, un archivo por tipo de pregunta. Los experimentos 1 a 3 y 5 están medidos con ese set; el 4 sigue con el set anterior de 34.
+**Sistema RAG (Retrieval-Augmented Generation) en español, en el que cada decisión del pipeline se tomó con un experimento medido.**
 
-## Estado actual
+scribe-lab responde preguntas sobre un corpus técnico propio (`music-tagger`, [audio-intensity-lab](https://github.com/jmalayo/audio-intensity-lab)) y cita los fragmentos que usó. El proyecto tiene dos partes:
 
-Laboratorio de evaluación (`experiments/`, sobre `docker-compose-dev.yml`) y, desde el 2026-10-13, un servicio HTTP (`app/`, sobre `docker-compose-prod.yml`) que sirve el pipeline vigente.
+- **Un laboratorio** (`experiments/`) con nueve experimentos incrementales: chunking, búsqueda híbrida, reranking, evaluación de respuestas, agente, memoria conversacional, abstención y enrutamiento. Cada uno se evalúa contra un set de 135 preguntas con respuestas conocidas (*gold spans*), con pruebas estadísticas pareadas y una regla de decisión fijada de antemano.
+- **Un servicio HTTP** (`app/`) que sirve el pipeline ganador, con memoria conversacional, historial de chats, pasos en vivo por SSE, exploración de documentos, API keys, trazas y un canario diario.
+- **Un despliegue en AWS** (`infra/`, `.github/workflows/cd.yml`): la infraestructura está en Terraform y la entrega es continua, con una prueba de humo y vuelta atrás automática.
 
-- **Prioridad actual: arquitectura de servicio y despliegue.** Con el tiempo acotado, antes de seguir mejorando el retrieval y la evaluación se avanza con la API y el despliegue del pipeline vigente. Lo que se difiere está anotado, con su motivo, en la sección "Dónde estamos" del README de cada experimento.
-- **Set de preguntas (2026-10-18): 135 preguntas sobre los 5 documentos de `corpus_demo/music-tagger/`**, con un archivo por tipo en `shared/eval/questions/`: 37 `simple`, 55 `comparativa_mismo_doc`, 23 `comparativa_entre_docs` y 20 `sin_respuesta`. El tamaño de cada tipo sale de la regla de decisión del experimento N.º 5 (potencia del McNemar exacto e intervalos de Wilson, ver su README). Los experimentos 1 a 3 se recalcularon con este set el 2026-10-25; el 4 no.
-- **El `recall@k` de los experimentos 1 a 3 se calcula sobre las 135 preguntas, con un techo de 115/135 = 0.852:** las 20 `sin_respuesta` no pueden acertar. Las corridas anteriores, sobre 34 preguntas y con techo 31/34 = 0.912, siguen en MLflow y en los `results.json` de cada experimento; las nuevas van a experimentos y archivos con sufijo `_135q`. Detalle del criterio de acierto en `shared/eval/EVAL_METHODOLOGY.md`.
-- **Pipeline de retrieval vigente (2026-10-25): chunking `293/25%` → `hybrid_rrf` top-10, sin reranker.** Con las 135 preguntas, la regla de decisión (`recall@10`, desempate por `mrr@10`) eligió `hybrid_rrf` sobre `dense` (0.659 contra 0.637, sin diferencia significativa) y el reranker `bge-reranker-v2-m3`, que sube `recall@10` a 0.733 (frente a la config anterior gana 14 preguntas y pierde 1, McNemar p=0.001). El reranker queda fuera del servicio porque en CPU tarda unos 4 s por consulta; los ~190 ms del experimento se midieron en GPU. En la nube tampoco se usa: la Lambda no tiene GPU (`reranker: off`). Opciones y pruebas en la tabla de `experiments/reranking/docs/README.md`.
-- **Servicio `app/` (2026-10-13):** `docker compose -f docker-compose-prod.yml up` levanta Qdrant, TEI, Ollama con GPU (`llama3.2:3b`), un indexador y la API en el puerto 1013. **Requiere una GPU NVIDIA con el driver y el [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html) instalados:** sin ellos Docker no crea el contenedor `ollama` (`could not select device driver "nvidia"`) y la API no arranca. Se comprueba con `docker run --rm --gpus all ubuntu nvidia-smi`. Endpoints `POST /v1/query`, `POST /v1/query/events`, `POST /v1/retrieve`, `POST /v1/feedback`, `GET`, `PATCH` y `DELETE` sobre `/v1/sessions`, `GET /health` y `GET /ready`. `POST /v1/query` acepta un `history` opcional con los turnos anteriores (`question`, `answer`): con historial, `llama3.2:3b` reescribe la pregunta, se buscan la literal y la reescrita, y se fusionan con RRF (experimento N.º 6); la pregunta reescrita vuelve en `rewritten_question`. Sin historial no se reescribe. La configuración sale de `app/config/pipeline.yaml`, que genera `experiments/export_best_config.py` desde MLflow; la app no consulta MLflow. El corpus servido es `corpus_demo/` (los cinco documentos de `music-tagger`, el mismo corpus del set de preguntas). `llama3.2:3b` todavía no se evaluó con el set de preguntas. El indexador re-indexa de forma incremental: si la configuración del índice (`chunk_size`, `chunk_overlap`, `embedding_model`, `embedding_revision`) no cambió, solo embebe los chunks nuevos o editados (el ID es un hash del texto y sus tablas), actualiza la posición de los que se movieron y borra los que desaparecieron; si cambió, reconstruye en `<alias>__<hash de la configuración>`, mueve el alias y conserva la colección anterior para volver atrás.
-- **Servicio listo para operar en local (2026-11-01):** la etapa B en AWS está en pausa. Bedrock tiene cuota 0 para Nova Micro en la cuenta, y lo demás espera esa decisión. <mark>`docker-compose-prod.yml` ya corre el servicio completo en local: logs JSON, registro de cada consulta en Postgres, API keys, trazas en Phoenix y un canario diario en n8n.</mark>
-  - **Logs:** una línea JSON por request y un evento `query` con latencias por etapa, tokens y chunks, sin el texto de la pregunta.
-  - **Consultas:** con `QUERY_LOG_ENABLED`, cada `/v1/query`, también las fallidas, queda en `consultas` y sus chunks en `consulta_chunks`. Se guardan la pregunta, la pregunta reescrita y la respuesta completas, sin plazo de borrado. Un cliente puede agrupar los turnos con `session_id`. Si Postgres no responde, la API contesta igual y deja un aviso. Con `HISTORY_ENABLED` además del registro, un pedido con `session_id` y el encabezado `X-Client-Id` (un UUID por navegador) usa como historial los 2 últimos turnos guardados de esa sesión, en lugar del `history` del cuerpo, y la sesión guarda su dueño y un título (la primera pregunta, hasta 60 caracteres). Una sesión de otro cliente responde 404. Si la lectura falla, o sin `X-Client-Id`, se usa el `history` del cuerpo. Cada fuente citada guarda su texto y sus tablas. Con el mismo encabezado, `GET /v1/sessions` lista los chats del cliente (`id`, `titulo`, `creada_en`, `actualizada_en`, `turnos`; `limit` de 1 a 50, 20 por defecto, y `before` para pedir los anteriores a una fecha), `GET /v1/sessions/{id}` devuelve un chat con sus turnos y las fuentes guardadas, `PATCH` cambia el título (1 a 80 caracteres) y `DELETE` lo marca como borrado: deja de aparecer, pero sus consultas siguen en la base y en las vistas. Un chat ajeno o borrado responde 404, y sin historial activo, 503. `POST /v1/query/events` recibe lo mismo que `/v1/query` y responde con eventos SSE (`text/event-stream`): `meta` con el `consulta_id`, un `paso` al empezar y al terminar cada etapa (lectura, reescritura, búsqueda con los fragmentos y los 3 documentos con mejor puntaje, reranking, abstención, envío al LLM, verificación y guardado; las desactivadas llegan como `omitido`), y al final `resultado`, con el mismo JSON de `/v1/query`, o `error`. Si el cliente corta la conexión antes del LLM no se llama al modelo, y la consulta queda con estado 499 y fuera del contexto y del historial. Detrás de Mangum, en la Lambda, los eventos llegan todos juntos al final. Solo la última pregunta de un chat guardado se puede editar: se reenvía con `reemplaza_consulta_id` (el `consulta_id` de ese turno), la consulta nueva toma su mismo número de turno y la anterior deja de aparecer y de usarse como contexto, aunque sigue en la base. Editar cualquier otro turno, o un chat sin historial guardado, responde 409. Para un frontend en otro dominio, `CORS_ORIGINS` (lista JSON, por ejemplo `["https://mi-front.example"]`) habilita CORS solo para esos orígenes, con los encabezados `X-API-Key` y `X-Client-Id`; vacío, no hay CORS. `docker-compose-prod.yml` activa `HISTORY_ENABLED`. Cada respuesta de `/v1/query` trae su `consulta_id`, y `POST /v1/feedback` guarda una valoración de esa consulta (`valor` 1 o -1 y un `comentario` opcional de hasta 2 000 caracteres) en `feedback` y responde 204; sin registro activo responde 503.
-  - **API keys:** con `REQUIRE_API_KEY`, `/v1/query` y `/v1/retrieve` exigen `X-API-Key`; `/health` y `/ready` quedan libres. La base guarda solo el hash de cada clave. Sin clave, o con una revocada, la respuesta es 401, y al pasar el límite por minuto, 429. Las claves se crean, revocan y listan con `python -m app.manage_keys`. El servidor MCP y el agente leen la suya del `.env` (`SCRIBE_API_KEY`, `AGENT_SCRIBE_API_KEY`).
-  - **Trazas:** con `OTEL_EXPORTER_OTLP_ENDPOINT`, cada consulta es un árbol de spans con atributos OpenInference (reescritura, búsqueda densa, BM25, fusión, LLM con tokens). Sin la variable, no se emite nada.
-  - **Canario:** n8n consulta cada día a las 13:00 UTC cinco preguntas fijas con su propia clave y guarda el resultado en `canario_ejecuciones`. Probado con la API sana y con fallas provocadas: API apagada, Qdrant apagado y límite de latencia bajado.
-  - **Explorar (2026-11-08):** `GET /v1/documentos` (palabras, chunks, chunks usados, recuperaciones, temas, descripción y los primeros 2200 caracteres para la vista previa), `GET /v1/documentos/{nombre}` (con el Markdown), `GET /v1/documentos/{nombre}/fragmentos` (todos los chunks en orden, con sus tablas y recuperaciones), `GET /v1/resumenes` (todos los resúmenes con su documento y sus tres primeros puntos), `GET /v1/documentos/{nombre}/resumenes` (el revisado de `resumenes/revisados/<doc>.md`, los extra de `resumenes/revisados/<doc>/<id>.md` y los del usuario) y `GET /v1/temas`. Con `X-Client-Id`, cada usuario administra sus carpetas (`GET` y `POST /v1/carpetas`, `PATCH` y `DELETE /v1/carpetas/{id}`, `PUT` y `DELETE /v1/carpetas/{id}/documentos/{nombre}`; nombres únicos sin importar mayúsculas, hasta 100) y su vocabulario (`GET`, `POST`, `PATCH` y `DELETE /v1/vocabulario`: término, concepto y `agregado` u `oculto`, hasta 500), que ajusta sus temas. Cada usuario sube sus documentos Markdown (`POST /v1/documentos` con `nombre` y `markdown`, hasta 2 MB y 50 por usuario; `DELETE /v1/documentos/{nombre}` solo para los propios) y agrega resúmenes a cualquier documento (`POST /v1/documentos/{nombre}/resumenes`, `PATCH` y `DELETE /v1/resumenes/{id}`, hasta 20 por documento). El Markdown queda en Postgres y sus chunks en la colección de Qdrant `documentos_usuarios`, separada del corpus para que la reindexación no los borre, con el campo `propietario` (`cliente_id` más API key). `/v1/query`, `/v1/query/events` y `/v1/retrieve` buscan en el corpus más los documentos del dueño del `X-Client-Id`; los de otros usuarios nunca entran ni en la búsqueda densa ni en BM25. `GET /v1/preguntas-clave` devuelve al instante la ventana guardada de hasta 10 preguntas clave y, si el ranking de semillas cambió, la actualiza en segundo plano con un candado (`actualizando`); `GET /v1/preguntas-clave/{id}` trae sus fragmentos con texto, tablas y recuperaciones. Una semilla es un chunk del corpus con más de 3 recuperaciones; su grupo suma hasta 3 chunks recuperados con ella en 2 o más preguntas, vecinos (±2) o similares (≥ 0.75), de hasta 3 documentos. `llama3.2:3b` escribe una pregunta en español por grupo, que se publica solo si está en español, la búsqueda devuelve la semilla en el top 5 y al menos la mitad del grupo en el top 10, y no repite otra (similitud ≥ 0.9). Solo las semillas nuevas llaman al LLM (hasta 10 por actualización); las que salen se archivan, las que vuelven se reactivan y una semilla fallida se reintenta cuando duplica sus recuperaciones. Con `X-Client-Id`, cada usuario ve la primera variante de cada pregunta que todavía no usó: una pregunta cuenta como usada si llega en `pregunta_clave_id` de `/v1/query` o `/v1/query/events`, o si lo que escribió se parece a una sugerida (similitud ≥ 0.9). Al usarla se genera en segundo plano la siguiente variante, que no puede parecerse (≥ 0.85) a lo que ese usuario ya preguntó; mientras tanto la ventana responde `reformulando`. Con 5 variantes usadas, el lugar lo ocupa la siguiente pregunta archivada. `POST /v1/documentos/{nombre}/preguntas` genera, en una llamada, una pregunta para cada uno de 3 tramos del documento (del corpus o propio), con las mismas validaciones, sin guardarlas, hasta 5 veces por hora por usuario. Piloto con los datos actuales en `experiments/key-questions/results/pilot.json`: 3 semillas, el validador acepta una pregunta real en las 3 y rechaza las 6 erróneas, y de 3 preguntas generadas (3 llamadas) pasó 1; las otras 2 no devolvieron la semilla en el top 5. Una recuperación cuenta si la consulta fue a `corpus`, no se abstuvo, es de los últimos 30 días y menciona al menos un término del vocabulario del corpus; cada pregunta distinta cuenta una vez y los chunks de menos de 40 letras o números no cuentan. El vocabulario sale de los chunks (`shared/vocabulary.py`): siglas, identificadores entre comillas invertidas, nombres de varias palabras y palabras poco comunes repetidas. La migración `s0018_explorar` crea las tablas de carpetas, documentos y resúmenes del usuario, vocabulario y preguntas clave con el rol `app_explorar`; lo que guarda el usuario vive en Postgres y Qdrant, nunca en el repositorio. Con los datos actuales: 210 filas de consultas válidas, 76 chunks contados y 3 con más de 3 recuperaciones.
-  - **Modelo en la nube:** `provider: bedrock` (API Converse, probada con respuestas simuladas) queda listo para cuando haya cuota. Con `provider: none`, `/v1/query` responde 503 y `/v1/retrieve` funciona.
-  - <mark>El gate de evaluación reproduce el `recall@10` de 0.659 del pipeline servido sobre las 135 preguntas, tanto en local como en GitHub, y esa corrida es la línea base.</mark> Con 135 preguntas solo bloquea caídas grandes: solo búsqueda densa (0.637) o solo BM25 (0.615) no llegan a ser significativas.
-- **Enrutador de preguntas (2026-11-05), en modo sombra:** con `router.enabled` en `app/config/pipeline.yaml`, los saludos, agradecimientos y despedidas se reconocen con una regla de frases cerradas y reciben un mensaje fijo con la lista de documentos, sin búsqueda ni LLM. Las demás preguntas pasan por una regresión logística sobre el mismo vector de la búsqueda (`app/config/router.npz`), que sugiere una de 9 rutas. Ninguna ruta del clasificador está activa (`active_routes: []`) porque el experimento N.º 8 no cumplió su regla de adopción: todo lo que no es un saludo se responde con los documentos. Cada consulta guarda en `consultas` la ruta usada, la sugerida, su confianza y su origen (`regla` o `clasificador`, migración `s0015_rutas`). `/v1/query` y el detalle de sesión devuelven la ruta, y `/v1/query/events` emite un paso `enrutador`. El experimento N.º 9 (2026-11-06) tampoco adopta un cambio para las preguntas sobre el propio sistema: una excepción en el prompt hace que `llama3.2:3b` trate 94 de 130 preguntas de contenido como preguntas sobre el asistente, y el clasificador reentrenado con preguntas reales no desvía ninguna de 130 pero acierta solo 48 de 96 en las otras rutas.
-- **Postgres local (2026-10-22):** `docker compose -f docker-compose-dev.yml up -d postgres` y `alembic upgrade heads` crean `documentos`, `chunks`, `preguntas` y `pregunta_documentos`, y `experiments/sql/load_eval.py` carga el corpus servido (5 documentos, 400 chunks con los mismos IDs que Qdrant) y las 135 preguntas, y desde el 2026-10-23 el benchmark del agente: 2 corridas, 270 respuestas y 540 veredictos (juez y humano), con las mismas cifras que el README del experimento N.º 5. Desde el 2026-10-24 seis vistas de análisis (`migrations/views/`) calculan sobre esas tablas, entre otras cosas, las tasas por tipo de pregunta y el κ de Cohen entre juez y humano. Los experimentos 1 a 4 siguen solo en CSV y MLflow. Detalle en `experiments/sql/docs/README.md`.
-- **Versiones fijadas:** Qdrant `v1.19.1` en `docker-compose-dev.yml` (la versión con la que se generaron todos los resultados) y `qdrant-client>=1.19,<1.20`. El juez LLM configurado en `shared/settings.py` es `qwen3:8b`; DeepSeek queda solo en los scripts que reproducen `exp_5` y `exp_6`.
-- **Capas anti-alucinación en línea** (`shared/eval/grounding.py`): LettuceDetect por oración, NLI (mDeBERTa) por oración × chunk, chequeo de cifras contra el contexto y abstención por score de recuperación. Están implementadas y medidas contra la etiqueta humana, sin calibrar: la combinación encuentra 14 de 17 oraciones problemáticas con precisión 0.30, y tarda 15.9 s por pregunta en CPU con el NLI en el host (p50); el contenedor `nli` es varias veces más rápido. La abstención se mide con el score guardado junto a cada chunk (`base_chunks.csv`): las preguntas sin respuesta y con respuesta se solapan, así que no hay umbral adoptado. Resultados y tiempos en el README del experimento N.º 4; con las 135 preguntas, el experimento N.º 7 tampoco adopta la abstención por score.
+> El detalle completo (cada experimento, cada endpoint, la matemática y la estructura) está en **[LABORATORIO.md](LABORATORIO.md)**.
 
-## Stack
+## Índice
 
-- **Qdrant** — vector store para la búsqueda densa (`docker-compose-dev.yml`, puerto `6333`).
-- **Text Embeddings Inference (HuggingFace)** — sirve el modelo de embeddings `paraphrase-multilingual-MiniLM-L12-v2` como servicio HTTP (`docker-compose-dev.yml`, puerto `1010`).
-- **Ollama** — sirve los LLM de generación y de juez (`docker-compose-dev.yml`, puerto `1014`).
-- **LettuceDetect** (`detector/`) — servicio FastAPI propio con `KRLabsOrg/lettucedect-210m-eurobert-es-v1` para detectar alucinación por span (`docker-compose-dev.yml`, puerto `1011`, perfil `eval`).
-- **NLI** (`detector/nli_app.py`) — servicio FastAPI propio con `MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7`, misma imagen que LettuceDetect (`docker-compose-dev.yml`, puerto `1012`, perfil `nli`).
-- **MLflow** — tracking de cada corrida de cada experimento (`docker-compose-dev.yml`, puerto `5000`).
-- **Postgres 17** — base relacional para los resultados de evaluación (`docker-compose-dev.yml`, `pgvector/pgvector:0.8.1-pg17`, puerto `1015`) y para las consultas del servicio (`docker-compose-prod.yml`, `postgres:17`, sin puerto publicado). El esquema se versiona con Alembic (`migrations/`) y se accede con SQLAlchemy (`shared/db.py`).
-- **Arize Phoenix** (`version-21.0.0`) — recibe las trazas OpenTelemetry de la API (`docker-compose-prod.yml`, `127.0.0.1:1016`).
-- **n8n** (`2.45.7`) — corre el canario diario contra `/v1/query` (`docker-compose-prod.yml`, `127.0.0.1:1017`, flujo en `n8n/canario.json`).
+- [Capturas](#capturas)
+- [Resultados](#resultados)
+- [Arquitectura](#arquitectura)
+- [Despliegue](#despliegue)
+- [Inicio rápido](#inicio-rápido)
+- [Stack](#stack)
+- [Cómo se evalúa](#cómo-se-evalúa)
+- [Calidad y CI](#calidad-y-ci)
+- [Estructura](#estructura)
 
-Todos los servicios corren vía `docker-compose up` y se reutilizan entre experimentos.
+## Capturas
 
-### Entorno de desarrollo
+**Conversación.** Cada respuesta muestra sus pasos: la reescritura con el contexto del chat, la búsqueda híbrida con los documentos recuperados, el reranking (omitido en esta configuración) y el envío al modelo, con su latencia y sus tokens. Debajo van las fuentes citadas.
 
-```bash
-pip install -r requirements.txt
-pre-commit install   # activa `ruff check` antes de cada commit y los tests unitarios antes de cada push (los ganchos son locales, no se versionan)
-pytest tests/unit --cov=shared --cov-report=term-missing
-docker compose -f docker-compose-dev.yml up -d postgres
-alembic upgrade heads   # crea las tablas de las dos ramas (evaluacion y servicio) en el Postgres local
-pytest tests/integration
+<p align="center">
+  <img src="docs/evidencia/scribe-conversacion-chat.jpeg" alt="Conversación con los pasos del pipeline y las fuentes citadas" width="820">
+</p>
+
+**Explorar documentos.** Carpetas, los documentos con más actividad (usos, palabras y fragmentos usados) y los temas más buscados en los últimos 30 días.
+
+<p align="center">
+  <img src="docs/evidencia/scribe-explorar.jpeg" alt="Vista Explorar documentos con carpetas, documentos y temas" width="820">
+</p>
+
+**Documento y fragmentos.** El documento con sus fragmentos más recuperados resaltados, y el mapa de los 123 chunks del documento, más intensos cuanto más se recuperan.
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/evidencia/scribe-explorar-documento.jpeg" alt="Documento con los fragmentos más recuperados resaltados"></td>
+    <td width="50%"><img src="docs/evidencia/scribe-explorar-fragmentos.jpeg" alt="Mapa de los chunks del documento según sus recuperaciones"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Top 10 de fragmentos sobre el documento</sub></td>
+    <td align="center"><sub>Todos los fragmentos, con el seleccionado resaltado</sub></td>
+  </tr>
+</table>
+
+**Preguntas clave.** Preguntas sugeridas a partir de los fragmentos más consultados, y preguntas generadas para un documento elegido.
+
+<p align="center">
+  <img src="docs/evidencia/scribe-preguntas-clave.jpeg" alt="Preguntas clave sugeridas y generadas por documento" width="820">
+</p>
+
+## Resultados
+
+Todas las cifras son sobre las 135 preguntas, salvo que se indique otra cosa. El techo de `recall@10` es 115/135 = 0.852, porque 20 preguntas no tienen respuesta en el corpus.
+
+| N.º | Pregunta del experimento | Resultado | Decisión |
+|---|---|---|---|
+| 1 | ¿Qué tamaño y solapamiento de chunk? | `293/25%` → `recall@10` 0.637, `mrr@10` 0.408 | **Adoptado** |
+| 2 | ¿Búsqueda densa, BM25 o fusión? | `hybrid_rrf` 0.659 contra `dense` 0.637 (McNemar p=0.581) | **Adoptado** `hybrid_rrf` |
+| 3 | ¿Sirve un reranker? | `bge-reranker-v2-m3` sube de 0.659 a 0.733 (gana 11, pierde 1; p=0.006) | Fuera del servicio: 4.05 s de p50 en CPU |
+| 4 | ¿Cómo evaluar las respuestas? | Los jueces LLM no coinciden entre sí (23 a 31 %). Contra la etiqueta humana por oración, los detectores encuentran 14 de 17 oraciones problemáticas con precisión 0.30 | Capas implementadas, desactivadas en el servicio |
+| 5 | ¿Un agente supera al pipeline fijo? | 34 de 115 contra 41; 1995 tokens contra 969; p=0.453 | **Se queda el pipeline** |
+| 6 | ¿Cómo usar el historial del chat? | La pregunta reescrita, con búsqueda doble y RRF, recupera 24 de 28 seguimientos contra 18 del literal (p=0.031, `dev`) | **Adoptado** |
+| 7 | ¿Abstenerse según el score de recuperación? | Ningún score evita una alucinación; el LLM ya se abstiene en 17 de 20 | No se adopta |
+| 8 | ¿Enrutar las preguntas por tipo? | El clasificador no cumple su regla de adopción | Solo los saludos se resuelven por regla |
+| 9 | ¿Tratar aparte las preguntas sobre el sistema? | La excepción en el prompt desvía 94 de 130 preguntas de contenido | No se adopta |
+
+**Pipeline servido:** chunking `293/25%` → `hybrid_rrf` top-10 → `llama3.2:3b`, sin reranker, con memoria conversacional. Un gate en CI reproduce su `recall@10` de 0.659 y bloquea los cambios que lo empeoran de forma significativa.
+
+## Arquitectura
+
+```mermaid
+flowchart LR
+    C["Clientes<br/>front web · servidor MCP · canario n8n"] -->|X-API-Key| API["API FastAPI<br/>:1013"]
+    API --> RW["Reescritura con historial<br/>llama3.2:3b"]
+    RW --> HY["Búsqueda híbrida<br/>densa + BM25 → RRF top-10"]
+    HY --> Q[("Qdrant<br/>corpus + documentos del usuario")]
+    HY --> TEI["TEI<br/>embeddings"]
+    HY --> LLM["Ollama<br/>llama3.2:3b"]
+    LLM --> API
+    API --> PG[("Postgres<br/>consultas · sesiones · feedback")]
+    API --> PH["Phoenix<br/>trazas OpenTelemetry"]
+    CORPUS["corpus_demo/"] --> IDX["Indexador incremental"]
+    IDX --> Q
 ```
 
-Las reglas de `ruff` están en `ruff.toml`. El CI (`.github/workflows/ci.yml`) corre en cada push `ruff check .`, `lint-imports` y los tests unitarios con cobertura, y falla si `shared/eval/metrics.py` o `shared/retrieval.py` bajan de 80 %. Los tests unitarios no usan red ni modelos: el embedder, el LLM y el cross-encoder se reemplazan por dobles, y Qdrant se reemplaza por dobles o corre en memoria (`QdrantClient(":memory:")`, en los tests de indexado). El gancho de pre-push (`.pre-commit-config.yaml`) corre lo mismo que el CI, salvo `ruff`, que ya se verifica al hacer commit: `pytest tests/unit` con cobertura y el mínimo de 80 %. Si algo falla, el push se cancela antes de subir nada. Usa el `python` del `PATH`, así que hay que hacer el push con el entorno virtual activado; sin él, el gancho falla y el push también se cancela. Los tests de integración (`tests/integration`) crean una base descartable en Postgres, aplican las migraciones y prueban la API, el indexado, la búsqueda y el servidor MCP contra un Qdrant real, con el embedder y el LLM simulados; se saltean si Postgres o Qdrant no están levantados. En GitHub corren en el job `integration` de `ci.yml`, con Postgres 17 y Qdrant `v1.19.1` como contenedores, en los PR hacia `main` y a mano (`workflow_dispatch`). El gate de evaluación (`.github/workflows/eval.yml`) corre en los PR con la etiqueta `eval` o a mano: indexa `corpus_demo/` con TEI en CPU, calcula el acierto por pregunta en el top 10 de las 135 preguntas y bloquea si se pierden más preguntas de las que se ganan frente a `shared/eval/gate_baseline.csv` con McNemar exacto p < 0.05.
+- **Indexado incremental:** solo se embeben los chunks nuevos o editados. Si cambia la configuración del índice, se reconstruye en otra colección y se mueve el alias, conservando la anterior para volver atrás.
+- **Aislamiento:** los documentos que sube cada usuario viven en una colección aparte, y solo entran en sus propias búsquedas.
+- **Proveedor del modelo:** Ollama en local. Bedrock (API Converse) está implementado con la misma interfaz, y `provider: none` sirve solo la recuperación.
 
-### Modelo de embeddings (descarga previa requerida)
+## Despliegue
 
-El servicio `embedder` corre con `HF_HUB_OFFLINE=1` (no descarga nada en runtime), así que el modelo debe existir en `./embedder_cache/` **antes** de levantar el stack:
+El mismo código (`app/` y `shared/`) corre en dos entornos. Cada uno tiene su propia configuración del pipeline y su propia imagen.
+
+| | Local | Nube |
+|---|---|---|
+| Cómo se levanta | `docker-compose-prod.yml` | Lambda `scribe-lab-api` en `us-east-2`, creada con Terraform |
+| Imagen | [`app/Dockerfile`](app/Dockerfile) | [`app/Dockerfile.lambda`](app/Dockerfile.lambda), con FastAPI detrás de Mangum |
+| Configuración | [`pipeline.yaml`](app/config/pipeline.yaml) | [`pipeline-cloud.yaml`](app/config/pipeline-cloud.yaml) |
+| Recuperación | `hybrid_rrf` top-10 | `hybrid_rrf` top-10 (el mismo pipeline) |
+| Embeddings | TEI | ONNX int8 dentro de la imagen |
+| Vectores | Qdrant en contenedor | Qdrant Cloud |
+| Generación | Ollama `llama3.2:3b` en GPU, con memoria conversacional | No genera (`provider: none`): sirve `/v1/retrieve`, y `/v1/query` responde 503. El proveedor Bedrock está implementado |
+| API keys | Hashes en Postgres | Hashes en SSM Parameter Store |
+| Observabilidad | Logs JSON, Phoenix y canario n8n | CloudWatch Logs, alarmas por correo y presupuestos |
+
+**En la nube, el modelo int8 rinde igual que la línea base:** `recall@10` 0.667 contra 0.659 (gana 2 preguntas y pierde 1, McNemar p=1.0).
+
+### Flujo de entrega
+
+Un cambio llega a producción solo si pasa la calidad del código y, cuando corresponde, la del retrieval. La publicación se hace con un tag.
+
+```mermaid
+flowchart TD
+    A["Cambio en el código"] --> B["Pull request hacia main"]
+    B --> C["CI<br/>ruff · lint-imports · tests unitarios · integración"]
+    B -->|"etiqueta eval"| D["Gate de evaluación<br/>135 preguntas · McNemar contra la línea base"]
+    C --> E["main"]
+    D --> E
+    E --> F["Tag v*"]
+    F --> G["cd.yml"]
+    G --> H["Construye la imagen de la Lambda"]
+    H --> I{"Trivy<br/>¿vulnerabilidad crítica?"}
+    I -->|"sí"| X1["Se frena el despliegue"]
+    I -->|"no"| J["Sube a ECR y publica una versión nueva"]
+    J --> K{"Invoca la versión<br/>¿/health = 200?"}
+    K -->|"no"| X2["live no se mueve"]
+    K -->|"sí"| L["Alias live → versión nueva"]
+    L --> M{"URL pública<br/>¿/health 200 y sin clave 401?"}
+    M -->|"sí"| N["En producción"]
+    M -->|"no"| X3["live vuelve a la versión anterior"]
+```
+
+- **Prueba antes de publicar:** `cd.yml` invoca la versión nueva antes de mover `live`. Así, la espera del primer arranque tras una imagen nueva (unos 45 s) no la sufre quien usa la URL.
+- **Vuelta atrás a mano:** *Actions → cd → Run workflow*, con el número de versión en `rollback_to`.
+
+### Topología en la nube
+
+```mermaid
+flowchart LR
+    C["Clientes"] -->|"X-API-Key"| U["Function URL<br/>alias live"]
+    U --> L["Lambda scribe-lab-api<br/>FastAPI + Mangum · ONNX int8<br/>concurrencia máxima 5"]
+    L --> Q[("Qdrant Cloud<br/>corpus_demo · 400 chunks")]
+    L --> S["SSM Parameter Store<br/>URL y clave de Qdrant · hashes de API keys"]
+    L --> W["CloudWatch Logs<br/>7 días"]
+    W --> A["Alarmas de errores y de rechazos<br/>→ SNS → correo"]
+    B["Presupuestos de USD 1 y USD 10"] --> A2["Aviso por correo"]
+    E[("ECR<br/>últimas 5 imágenes")] -.-> L
+```
+
+- **Todo en código:** [`infra/`](infra/) crea en Terraform el repositorio ECR, el grupo de logs, un rol IAM que solo escribe logs y lee `/scribe-lab/*` de SSM, la Lambda con su alias `live` y su URL pública, y los avisos. `terraform destroy` lo borra entero.
+- **Freno contra abuso:** la concurrencia reservada limita la Lambda a 5 instancias a la vez. Los presupuestos solo avisan, no cortan el gasto.
+- **Sin costo fijo:** no hay NAT Gateway, balanceador, API Gateway ni Secrets Manager. Un workflow semanal ([`qdrant-keepalive.yml`](.github/workflows/qdrant-keepalive.yml)) mantiene activo el clúster de Qdrant Cloud.
+- **Tiempos medidos:** una instancia nueva responde en unos 6.7 s con la imagen en caché, y una caliente en 30 ms dentro de AWS (0.4 s desde fuera).
+
+El paso a paso del despliegue está en [`infra/README.md`](infra/README.md), y el detalle en [LABORATORIO.md](LABORATORIO.md#despliegue-en-aws).
+
+## Inicio rápido
+
+**Requisitos:** Docker, una GPU NVIDIA con el driver y el [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html), y unos 470 MB para el modelo de embeddings. Se comprueba con:
+
+```bash
+docker run --rm --gpus all ubuntu nvidia-smi
+```
+
+**1. Descargar el modelo de embeddings.** TEI corre sin conexión (`HF_HUB_OFFLINE=1`), así que el modelo debe estar en `./embedder_cache/` antes de levantar el stack:
 
 ```bash
 huggingface-cli download sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2 \
@@ -64,65 +179,101 @@ huggingface-cli download sentence-transformers/paraphrase-multilingual-MiniLM-L1
   --include "*.safetensors" "*.json" "sentencepiece.bpe.model" "tokenizer*" "1_Pooling/*" "2_Dense/*"
 ```
 
-**Problema:** sin `--include`, el comando descarga *todos* los formatos del repo (pytorch, tensorflow, onnx x6, openvino x2) — **4.4 GB** — cuando TEI solo usa el safetensors + tokenizer. Con el filtro, baja a **~470 MB**.
+> Sin `--include`, el comando descarga todos los formatos del repositorio (pytorch, tensorflow, onnx ×6, openvino ×2), unos **4.4 GB**, cuando TEI solo usa el safetensors y el tokenizer. Con el filtro baja a **~470 MB**.
 
-## Matemática usada en el proyecto
+**2. Levantar el servicio.** Esto inicia Qdrant, TEI, Ollama, el indexador, las migraciones y la API en el puerto 1013:
 
-Recuperación en `shared/retrieval.py`, métricas en `shared/eval/metrics.py`, verificación de respuestas en `shared/eval/grounding.py` y `detector/`. Cada técnica indica qué pregunta responde.
+```bash
+docker compose -f docker-compose-prod.yml up -d
+```
 
-**Recuperación (qué chunks recibe el LLM)**
+**3. Crear una API key.** La clave se muestra una sola vez:
 
-- **Similitud coseno** (Qdrant, `Distance.COSINE` en `shared/ingest.py`) — ¿qué tan cerca en significado están la pregunta y un chunk? Mide el ángulo entre sus vectores de embeddings, sin importar su largo. Solo compara vectores del mismo modelo de embeddings.
-- **BM25 / Okapi BM25** (`BM25Index`) — ¿qué chunks comparten las palabras exactas de la pregunta? El término `log(1 + (n - freq + 0.5) / (freq + 0.5))` es el **IDF (Inverse Document Frequency)**: pesa más los términos raros del corpus. `k1 = 1.5` satura la repetición de un término y `b = 0.75` penaliza los chunks largos.
-- **RRF / Reciprocal Rank Fusion** (`reciprocal_rank_fusion`) — ¿cómo combinar dos rankings cuyos scores no son comparables (coseno contra BM25)? Suma `1/(k+rank+1)` por lista, usando solo la posición (ver `experiments/hybrid-search/docs/README.md`).
-- **Cross-encoder reranking** (`rerank`) — a diferencia de dense/BM25, que puntúan pregunta y chunk por separado, el cross-encoder procesa el par `(pregunta, chunk)` junto en un solo forward pass y devuelve un score de relevancia. Es más caro por candidato y más preciso para reordenar un pool reducido. `ms-marco` devuelve un **logit** (sin acotar, solo sirve para ordenar), no una probabilidad. El pipeline vigente no lo usa (experimento N.º 3).
+```bash
+docker compose -f docker-compose-prod.yml exec -e KEY_ACTION=create -e KEY_OWNER=demo app python -m app.manage_keys
+```
 
-**Verificación de respuestas (qué oraciones no tienen sustento)**
+**4. Preguntar:**
 
-- **NLI, clasificación de pares** (`detector/nli_app.py`, `nli_scores`) — ¿el chunk (premisa) respalda, contradice o no dice nada sobre la oración (hipótesis)? mDeBERTa clasifica cada par en `entailment`, `neutral` o `contradiction`. Por oración se toma la mayor implicación y la mayor contradicción entre los 10 chunks.
-- **Softmax** (`logits.softmax(-1)`) — convierte los tres puntajes crudos del NLI en probabilidades que suman 1 entre clases excluyentes.
-- **Clasificación por token** (LettuceDetect, `sentence_scores`) — ¿qué tramo de la respuesta parece inventado? El modelo da una probabilidad por token con su rango de caracteres, y la oración toma la probabilidad más alta de sus tokens.
+```bash
+curl -s http://localhost:1013/v1/query \
+  -H "Content-Type: application/json" \
+  -H "X-API-Key: <tu-clave>" \
+  -d '{"question": "¿Cuántas canciones tiene el dataset del benchmark?"}'
+```
 
-**Evaluación (qué tan bien funciona cada pieza)**
+La respuesta trae `answer`, las fuentes citadas (`citations`), las latencias por etapa, los tokens usados y un `consulta_id` para enviar feedback. Con `history` o `session_id`, la pregunta se reescribe con el contexto del chat.
 
-- **Coincidencia difusa de cadenas** (`rapidfuzz.fuzz.partial_ratio_alignment`) — ¿el gold span aparece en el chunk aunque difieran espacios, saltos de línea o cortes? Similitud de Levenshtein ≥ 0.8 y cobertura del span ≥ 0.9 (`shared/eval/EVAL_METHODOLOGY.md`).
-- **Recall@k / MRR@k** — métricas estándar de IR: si el chunk correcto aparece entre los primeros k resultados (recall), y en qué posición (MRR, recíproco del rank).
-- **Precisión y recall de un detector** (fase 2 del experimento N.º 4) — de las oraciones que marca, ¿cuántas tenían problema? Y de las que tenían problema, ¿cuántas marca? Se calculan contra la etiqueta humana por oración.
-- **AUROC** (fase 2 del experimento N.º 4) — ¿qué tan bien ordena un score los positivos por encima de los negativos, sin elegir umbral? Es la proporción de pares (positivo, negativo) bien ordenados: 0.5 es azar y 1.0 es separación perfecta.
-- **Intervalo de Wilson** (`wilson_ci`) — ¿entre qué valores está una proporción medida en pocas preguntas? A diferencia del intervalo normal, no se sale de [0, 1] ni se anula cuando hay 0 o n aciertos. Acota las abstenciones falsas del agente en el experimento N.º 5.
-- **Bootstrap CI** (`bootstrap_ci`) — remuestreo con reemplazo (1000 veces) sobre los aciertos por pregunta para estimar un intervalo de confianza del 95 %, sin asumir una distribución normal.
-- **McNemar exacto** (en los `ANALYSIS.md` de hybrid-search y reranking) — ¿la diferencia entre dos métodos sobre las mismas preguntas es real o azar? Solo cuentan las preguntas donde discrepan, y su reparto se contrasta con una binomial al 50 %. Su potencia, calculada sumando la binomial sobre los pares discordantes, fijó las 64 comparativas nuevas del experimento N.º 5.
-- **Regla de decisión fijada de antemano** (`get_best_run` en `shared/tracking.py`) — `recall@10` con desempate por `mrr@10`, escrita antes de ver los resultados para no elegir la métrica que favorece al método preferido.
+| Endpoint | Para qué |
+|---|---|
+| `POST /v1/query` | Pregunta y respuesta con fuentes |
+| `POST /v1/query/events` | Lo mismo, con los pasos en vivo por SSE |
+| `POST /v1/retrieve` | Solo la recuperación, sin LLM |
+| `POST /v1/feedback` | Valoración de una respuesta |
+| `/v1/sessions` | Chats guardados por cliente |
+| `/v1/documentos`, `/v1/resumenes`, `/v1/temas`, `/v1/carpetas`, `/v1/vocabulario`, `/v1/preguntas-clave` | Explorar documentos |
+| `GET /health`, `GET /ready` | Estado del servicio |
 
-## Experimentos realizados
+La referencia de cada endpoint está en [LABORATORIO.md](LABORATORIO.md#servicio-app).
 
-- **Experimento N.º 1 (chunking)** — resuelto en 6 fases; la última, el recálculo con 135 preguntas del 2026-10-25. Estado vigente en `experiments/chunking/docs/README.md` (fases en `PHASES.md`, análisis en `ANALYSIS.md`), config final en `experiments/chunking/results/best_config_135q.json`. Mejor config (dinámica + tablas separadas del embedding, evaluada con `fuzzy_actual`): `chunk_size=293`, `overlap=25%` → `recall@10=0.637`, `mrr@10=0.408` (con 34 preguntas ganaba `284/25%`, `recall@10=0.765`; las dos rinden igual sobre las 135, McNemar 1/1), con `recall@10` como métrica de decisión (el pipeline le pasa 10 chunks al LLM) y el criterio de acierto y el ground truth auditados en `shared/eval/EVAL_METHODOLOGY.md`. Reemplaza la config `512/25%` de la fase 1 (`recall@5=0.471`), inválida por truncación silenciosa contra el límite de tokens del embedder (ver `ANALYSIS.md` del experimento).
-- **Experimento N.º 2 (hybrid search)** — resuelto en 5 fases; la última, el recálculo con 135 preguntas del 2026-10-25. Estado vigente en `experiments/hybrid-search/docs/README.md` (fases en `PHASES.md`, pruebas pareadas en `ANALYSIS.md`), resultados en `experiments/hybrid-search/results/results_135q.json`. Mejor método: `hybrid_rrf` → `recall@10=0.659`, `mrr@10=0.466`, sobre la config de chunking `293/25%`. Frente a `dense` (0.637) acierta 8 preguntas más y 5 menos, sin diferencia significativa (McNemar p=0.581). Con 34 preguntas había ganado `dense` por desempate en `mrr@10`.
-- **Experimento N.º 3 (reranking)** — resuelto en 6 fases; la última, el recálculo con 135 preguntas del 2026-10-25. Estado vigente en `experiments/reranking/docs/README.md` (fases en `PHASES.md`, pruebas pareadas en `ANALYSIS.md` y `results/paired_135q.json`), resultados en `experiments/reranking/results/results_135q.json`. Sobre los 20 candidatos de `hybrid_rrf`, `BAAI/bge-reranker-v2-m3` sube `recall@10` de 0.659 a 0.733 (gana 11 preguntas y pierde 1, McNemar p=0.006) y `mrr@10` de 0.469 a 0.592, pero el servicio local no lo usa: en CPU tarda 4.05 s de p50 por consulta (`results/latency_cpu_135q.json`), contra ~190 ms en GPU. Tampoco se usa en la nube, porque la Lambda no tiene GPU.
-- **Experimento N.º 4 (evaluación de respuestas)** — en curso, sin resultado final. Estado vigente en `experiments/evaluation/docs/README.md` (fases en `PHASES.md`, análisis en `ANALYSIS.md`). Fase 1: auto-juicio vs. juicio cruzado entre `llama3.2:3b` y `deepseek-r1:7b`; los jueces no coinciden entre sí (acuerdo en groundedness de 23–31 %), así que un `TRUE`/`FALSE` por respuesta no sirve como referencia. Fase 2 (vigente): respuestas de `llama3.1:8b` generadas con el retrieval vigente, etiquetadas a mano por oración, contra las que se calibran detectores especializados (LettuceDetect, NLI con mDeBERTa y `qwen3:8b` como juez de relevancia).
-- **Experimento N.º 5 (agente contra pipeline fijo)** — resuelto: el servicio sigue con el pipeline. Estado vigente en `experiments/agent/docs/README.md` (integración MCP verificada en `MCP_INTEGRATION.md`), etiqueta humana en `experiments/agent/results/exp_2/verdicts_manual.csv`. Con `llama3.1:8b` en los dos lados y la misma recuperación (`/v1/retrieve`), sobre las 135 preguntas, el agente LangGraph no gana en las 64 comparativas nuevas, que es donde podía ganar: el pipeline acierta 5 que el agente no y el agente 2 que el pipeline no (McNemar exacto p=0.453). En total acierta 34 de 115 contra 41 del pipeline, usa 1995 tokens por pregunta contra 969 y tarda 2.4 s de p50 contra 1.3 s. Los dos se abstienen bien en 17 de las 20 preguntas sin respuesta. El juez `qwen3:8b` coincide con la etiqueta humana en 197 de 270 (kappa 0.635). La primera corrida, con 34 preguntas (`exp_1`), queda como antecedente en el mismo README.
-- **Experimento N.º 6 (memoria conversacional)** — memoria adoptada en el servicio. Estado vigente en `experiments/conversation/docs/README.md` (fases en `PHASES.md`, análisis en `ANALYSIS.md`), resultados en `experiments/conversation/results/`. Acumular el historial en la consulta empeora la búsqueda de las preguntas que se entienden solas (fase 1). Sobre 41 conversaciones de `shared/eval/multiturn/`, en los 28 seguimientos que necesitan historial, `hybrid_rrf` acierta 17 con el seguimiento literal, 21 con la pregunta reescrita por `llama3.2:3b` (2/6, p=0.289) y 25 con la pregunta autónoma (2/10, p=0.039). La reescritura no cambia ninguna de las 8 autocontenidas y cuesta 248 ms de p50 en GPU, pero no pasa dos de sus cuatro criterios de aceptación. En la fase 3, un prompt `v2` con búsqueda doble (seguimiento literal y reescrita fusionados con RRF) se eligió en `dev` y acierta 10 de 12 en `test`, contra 11 del oráculo y 7 del literal (0/3, p=0.250); es la candidata. En el set v2 (115 conversaciones), en `dev` recupera 24 de 28 seguimientos contra 18 del literal (0/6 objetivos, p=0.031) y 23 del oráculo, sin cambiar ninguna de las 23 autocontenidas. En su corrida única en `test` recupera 17 de 25 contra 14 sin memoria (3/0, p=0.250) y 19 del oráculo, pierde 1 de 19 autocontenidas y no cambia la abstención: pasa los criterios de v2, aunque la mejora no es significativa. Se adoptó en el servicio el 2026-10-29.
-- **Experimento N.º 7 (abstención por score)** — resuelto: no se adopta, `abstention.enabled` sigue en `false`. Estado vigente en `experiments/abstention/docs/README.md`, resultados en `experiments/abstention/results/abstencion_v1/summary.json`. Sobre las 135 preguntas, con el umbral elegido en una mitad y aplicado a la otra, ningún score (similitud del embedder, `bge-reranker-v2-m3` o `rrf_score`) evita una alucinación: `llama3.2:3b` ya se abstiene en 17 de las 20 preguntas sin respuesta, y las 3 restantes sacan scores tan altos como las preguntas con respuesta. El embedder (AUROC 0.581) bloquea 5 de 56 preguntas con respuesta en verificación; el cross-encoder separa mejor (AUROC 0.751), pero su umbral no atrapa ninguna. El LLM, en cambio, dice "No lo sé" en 33 de las 115 preguntas con respuesta.
+## Stack
 
-La carpeta se renombró de `hybrid-serach` a `hybrid-search` (typo corregido) y los resultados de cada experimento ahora viven en su propia subcarpeta `results/` en vez de sueltos junto al `run.py`.
+| Pieza | Uso |
+|---|---|
+| **FastAPI** | API del servicio, y los detectores LettuceDetect y NLI |
+| **Qdrant** `v1.19.1` | Búsqueda densa |
+| **Text Embeddings Inference** | Embeddings con `paraphrase-multilingual-MiniLM-L12-v2` |
+| **Ollama** / **Bedrock** | LLM de generación y de juez |
+| **Postgres 17** + Alembic + SQLAlchemy | Consultas, sesiones, feedback y resultados de evaluación |
+| **MLflow** | Tracking de cada corrida de cada experimento |
+| **Arize Phoenix** | Trazas OpenTelemetry con atributos OpenInference |
+| **n8n** | Canario diario contra `/v1/query` |
+| **LangGraph** + **MCP** | Agente del experimento N.º 5 y servidor MCP (`buscar_documentos`, `preguntar`) |
+| **LettuceDetect**, **mDeBERTa NLI** | Detección de oraciones sin sustento |
+| **AWS Lambda**, ECR, SSM, CloudWatch, Budgets | Despliegue en la nube |
+| **Terraform** | Infraestructura como código |
+| **GitHub Actions** + Trivy | CI, gate de evaluación y entrega continua |
+| **Qdrant Cloud** + ONNX Runtime | Vectores y embeddings int8 en la nube |
+
+Los puertos y las versiones de cada servicio están en [LABORATORIO.md](LABORATORIO.md#stack-y-versiones-fijadas).
+
+## Cómo se evalúa
+
+- **Set de 135 preguntas** con gold spans en [`shared/eval/questions/`](shared/eval/questions/): 37 simples, 55 comparativas dentro de un documento, 23 comparativas entre documentos y 20 sin respuesta.
+- **Criterio de acierto auditado:** coincidencia difusa del gold span en el chunk (Levenshtein ≥ 0.8, cobertura ≥ 0.9), en [`EVAL_METHODOLOGY.md`](shared/eval/EVAL_METHODOLOGY.md).
+- **Regla de decisión fijada de antemano:** `recall@10` con desempate por `mrr@10`, escrita antes de ver los resultados.
+- **Estadística:** McNemar exacto para comparar métodos sobre las mismas preguntas, intervalos de Wilson y bootstrap, y AUROC para los detectores. Su potencia fijó el tamaño del set.
+- **Etiqueta humana:** el juez `qwen3:8b` coincide con ella en 197 de 270 veredictos (kappa 0.635).
+
+La explicación de cada técnica, con la pregunta que responde, está en [LABORATORIO.md](LABORATORIO.md#matemática-usada-en-el-proyecto).
+
+## Calidad y CI
+
+- **CI en cada push:** `ruff check .`, `lint-imports` (el código de producción no puede importar el de laboratorio) y los tests unitarios. Falla si las métricas o el retrieval bajan de 80 % de cobertura.
+- **Tests de integración:** migraciones, API, indexado, búsqueda y servidor MCP contra Postgres 17 y Qdrant reales.
+- **Gate de evaluación:** compara el acierto por pregunta contra la línea base con McNemar exacto (p < 0.05).
+
+```bash
+pip install -r requirements.txt
+pre-commit install
+pytest tests/unit --cov=shared --cov-report=term-missing
+```
 
 ## Estructura
 
-- `app/` — servicio FastAPI (`main.py`, `api/v1.py`, `schemas.py`, `deps.py`), logs JSON (`log.py`), API keys (`auth.py`) y su script (`manage_keys.py`), registro de consultas (`query_log.py`), trazas (`telemetry.py`), indexador incremental detrás del alias de Qdrant (`reindex.py`), `config/pipeline.yaml` y `Dockerfile` sin root.
-- `corpus_demo/` — corpus versionado que indexa el servicio.
-- `shared/` — código común: ingesta/chunking, retrieval (dense, BM25, RRF, rerank), pipeline del servicio (`pipeline.py`), clientes LLM (Ollama y Bedrock, más un modo sin modelo), spans OpenTelemetry (`tracing.py`), prompts, tracking, settings, el set de evaluación y el gate (`shared/eval`). `.importlinter` impide que el código de producción importe el de laboratorio.
-- `experiments/chunking/` — experimento N.º 1: barrido de `chunk_size`/`overlap`, con tablas markdown separadas del embedding.
-- `experiments/hybrid-search/` — experimento N.º 2: dense vs. BM25 vs. fusión híbrida (RRF).
-- `experiments/reranking/` — experimento N.º 3: cross-encoder sobre el mejor retriever de la etapa anterior.
-- `experiments/evaluation/` — experimento N.º 4: evaluación de respuestas (jueces LLM en la fase 1, verificación por oración contra etiquetas humanas en `generative/`).
-- `experiments/sql/` — carga idempotente en Postgres del corpus servido, del set de preguntas y del benchmark del agente (`load_eval.py`).
-- `experiments/agent/` — experimento N.º 5: agente con tool calling contra el pipeline fijo, con el mismo modelo y la misma recuperación.
-- `experiments/conversation/` — experimento N.º 6: memoria conversacional, con el seguimiento literal, el historial concatenado y la pregunta reescrita por un LLM.
-- `experiments/abstention/` — experimento N.º 7: abstención por score de recuperación (embedder, cross-encoder y RRF) contra la abstención del propio LLM.
-- `agent/` — agente LangGraph (`python -m agent "pregunta"`): `qwen3:8b` con `buscar_documentos` del servidor MCP y `no_hay_respuesta` local, límite de pasos y tokens, y registro de cada llamada con su latencia.
-- `mcp_server/` — servidor MCP por stdio (`python -m mcp_server.server`) con `buscar_documentos` (`/v1/retrieve`) y `preguntar` (`/v1/query`); se registra en Claude Code con `claude mcp add`.
-- `migrations/` — migraciones de Alembic en dos ramas, en modo autocommit y con una sentencia DDL por migración. La rama `evaluacion` crea `documentos`, `chunks`, `preguntas`, `pregunta_documentos`, `corridas_eval`, `resultados_pregunta`, `veredictos`, `conversaciones_eval`, `turnos_eval` y seis vistas de análisis. La rama `servicio`, sin claves foráneas ni JSONB para que también corra en Aurora DSQL, crea `api_keys`, `sesiones`, `consultas`, `consulta_chunks`, `feedback`, `canario_ejecuciones`, el rol `app_writer` y cinco vistas de operación; `docker-compose-prod.yml` aplica solo esta rama (`alembic upgrade servicio@head`).
-- `n8n/` — flujo del canario diario (`canario.json`) y el script que lo importa con sus credenciales (`importar.sh`).
-- `detector/` — imagen de los servicios LettuceDetect (`detector_app.py`) y NLI (`nli_app.py`): FastAPI, versiones fijas, arranque offline.
-- `tests/` — `unit/` (métricas, BM25/RRF, ingesta, parseo del juez, capas de grounding, carga de respuestas y chunks, pipeline, API, cliente LLM, indexado incremental, servidor MCP y agente; los corre el CI) `data/` (verifica que los gold spans sean literales en el corpus y que cada tipo de pregunta tenga los gold spans que le corresponden, y que los veredictos cargados en Postgres y el κ de su vista coincidan con el archivo de etiquetas: corre solo en local) e `integration/` (migraciones, restricciones, carga y vistas contra Postgres, y el flujo API → Qdrant → Postgres con API key: corre en local y en el job `integration` del CI).
+| Carpeta | Contenido |
+|---|---|
+| [`app/`](app/) | Servicio FastAPI, indexador incremental y configuración del pipeline |
+| [`shared/`](shared/) | Ingesta, retrieval, pipeline, clientes LLM y set de evaluación |
+| [`experiments/`](experiments/) | Un experimento por carpeta, cada uno con su README |
+| [`agent/`](agent/) | Agente LangGraph |
+| [`mcp_server/`](mcp_server/) | Servidor MCP por stdio |
+| [`detector/`](detector/) | Servicios LettuceDetect y NLI |
+| [`migrations/`](migrations/) | Alembic en dos ramas: evaluación y servicio |
+| [`n8n/`](n8n/) | Flujo del canario diario |
+| [`corpus_demo/`](corpus_demo/) | Corpus que indexa el servicio |
+| [`infra/`](infra/) | Terraform de AWS: ECR, Lambda, IAM, logs y avisos |
+| [`.github/workflows/`](.github/workflows/) | CI, gate de evaluación, entrega continua y keepalive de Qdrant |
+| [`tests/`](tests/) | Tests unitarios, de datos y de integración |
 
+El detalle de cada carpeta está en [LABORATORIO.md](LABORATORIO.md#estructura-del-repositorio).
