@@ -510,4 +510,4 @@ Todos los servicios corren con `docker compose up` y se reutilizan entre experim
   - `integration/`: migraciones, restricciones, carga y vistas contra Postgres, y el flujo API → Qdrant → Postgres con API key. Corre en local y en el job `integration` del CI.
 - [`infra/`](infra/): Terraform de AWS (ECR, logs, IAM, Lambda con alias `live` y URL pública, presupuestos y alarmas), con su paso a paso en `README.md`.
 - [`.github/workflows/`](.github/workflows/): `ci.yml` (lint, unitarios e integración), `eval.yml` (gate de evaluación), `cd.yml` (entrega continua a la Lambda) y `qdrant-keepalive.yml`.
-- [`docs/evidencia/`](docs/evidencia/): capturas de la interfaz usadas en el README.
+- [`docs/evidencia/`](docs/evidencia/): capturas de la interfaz, mostradas en [`EVIDENCIA.md`](EVIDENCIA.md).

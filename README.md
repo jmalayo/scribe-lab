@@ -1,6 +1,6 @@
 # scribe-lab
 
-[![ci](https://github.com/jmalayo/scribe-lab/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/jmalayo/scribe-lab/actions/workflows/ci.yml)
+![ci](https://github.com/jmalayo/scribe-lab/actions/workflows/ci.yml/badge.svg?branch=main)
 
 **Sistema RAG (Retrieval-Augmented Generation) en español, en el que cada decisión del pipeline se tomó con un experimento medido.**
 
@@ -10,11 +10,12 @@ scribe-lab responde preguntas sobre un corpus técnico propio (`music-tagger`, [
 - **Un servicio HTTP** (`app/`) que sirve el pipeline ganador, con memoria conversacional, historial de chats, pasos en vivo por SSE, exploración de documentos, API keys, trazas y un canario diario.
 - **Un despliegue en AWS** (`infra/`, `.github/workflows/cd.yml`): la infraestructura está en Terraform y la entrega es continua, con una prueba de humo y vuelta atrás automática.
 
-> El detalle completo (cada experimento, cada endpoint, la matemática y la estructura) está en **[LABORATORIO.md](LABORATORIO.md)**.
+> El detalle completo (cada experimento, cada endpoint, la matemática y la estructura) está en **[LABORATORIO.md](LABORATORIO.md)**, y las capturas de la interfaz en **[EVIDENCIA.md](EVIDENCIA.md)**.
+
+
 
 ## Índice
 
-- [Capturas](#capturas)
 - [Resultados](#resultados)
 - [Arquitectura](#arquitectura)
 - [Despliegue](#despliegue)
@@ -24,54 +25,25 @@ scribe-lab responde preguntas sobre un corpus técnico propio (`music-tagger`, [
 - [Calidad y CI](#calidad-y-ci)
 - [Estructura](#estructura)
 
-## Capturas
 
-**Conversación.** Cada respuesta muestra sus pasos: la reescritura con el contexto del chat, la búsqueda híbrida con los documentos recuperados, el reranking (omitido en esta configuración) y el envío al modelo, con su latencia y sus tokens. Debajo van las fuentes citadas.
-
-<p align="center">
-  <img src="docs/evidencia/scribe-conversacion-chat.jpeg" alt="Conversación con los pasos del pipeline y las fuentes citadas" width="820">
-</p>
-
-**Explorar documentos.** Carpetas, los documentos con más actividad (usos, palabras y fragmentos usados) y los temas más buscados en los últimos 30 días.
-
-<p align="center">
-  <img src="docs/evidencia/scribe-explorar.jpeg" alt="Vista Explorar documentos con carpetas, documentos y temas" width="820">
-</p>
-
-**Documento y fragmentos.** El documento con sus fragmentos más recuperados resaltados, y el mapa de los 123 chunks del documento, más intensos cuanto más se recuperan.
-
-<table>
-  <tr>
-    <td width="50%"><img src="docs/evidencia/scribe-explorar-documento.jpeg" alt="Documento con los fragmentos más recuperados resaltados"></td>
-    <td width="50%"><img src="docs/evidencia/scribe-explorar-fragmentos.jpeg" alt="Mapa de los chunks del documento según sus recuperaciones"></td>
-  </tr>
-  <tr>
-    <td align="center"><sub>Top 10 de fragmentos sobre el documento</sub></td>
-    <td align="center"><sub>Todos los fragmentos, con el seleccionado resaltado</sub></td>
-  </tr>
-</table>
-
-**Preguntas clave.** Preguntas sugeridas a partir de los fragmentos más consultados, y preguntas generadas para un documento elegido.
-
-<p align="center">
-  <img src="docs/evidencia/scribe-preguntas-clave.jpeg" alt="Preguntas clave sugeridas y generadas por documento" width="820">
-</p>
 
 ## Resultados
 
 Todas las cifras son sobre las 135 preguntas, salvo que se indique otra cosa. El techo de `recall@10` es 115/135 = 0.852, porque 20 preguntas no tienen respuesta en el corpus.
 
-| N.º | Pregunta del experimento | Resultado | Decisión |
-|---|---|---|---|
-| 1 | ¿Qué tamaño y solapamiento de chunk? | `293/25%` → `recall@10` 0.637, `mrr@10` 0.408 | **Adoptado** |
-| 2 | ¿Búsqueda densa, BM25 o fusión? | `hybrid_rrf` 0.659 contra `dense` 0.637 (McNemar p=0.581) | **Adoptado** `hybrid_rrf` |
-| 3 | ¿Sirve un reranker? | `bge-reranker-v2-m3` sube de 0.659 a 0.733 (gana 11, pierde 1; p=0.006) | Fuera del servicio: 4.05 s de p50 en CPU |
-| 4 | ¿Cómo evaluar las respuestas? | Los jueces LLM no coinciden entre sí (23 a 31 %). Contra la etiqueta humana por oración, los detectores encuentran 14 de 17 oraciones problemáticas con precisión 0.30 | Capas implementadas, desactivadas en el servicio |
-| 5 | ¿Un agente supera al pipeline fijo? | 34 de 115 contra 41; 1995 tokens contra 969; p=0.453 | **Se queda el pipeline** |
-| 6 | ¿Cómo usar el historial del chat? | La pregunta reescrita, con búsqueda doble y RRF, recupera 24 de 28 seguimientos contra 18 del literal (p=0.031, `dev`) | **Adoptado** |
-| 7 | ¿Abstenerse según el score de recuperación? | Ningún score evita una alucinación; el LLM ya se abstiene en 17 de 20 | No se adopta |
-| 8 | ¿Enrutar las preguntas por tipo? | El clasificador no cumple su regla de adopción | Solo los saludos se resuelven por regla |
-| 9 | ¿Tratar aparte las preguntas sobre el sistema? | La excepción en el prompt desvía 94 de 130 preguntas de contenido | No se adopta |
+
+| N.º | Pregunta del experimento                       | Resultado                                                                                                                                                              | Decisión                                         |
+| --- | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| 1   | ¿Qué tamaño y solapamiento de chunk?           | `293/25%` → `recall@10` 0.637, `mrr@10` 0.408                                                                                                                          | **Adoptado**                                     |
+| 2   | ¿Búsqueda densa, BM25 o fusión?                | `hybrid_rrf` 0.659 contra `dense` 0.637 (McNemar p=0.581)                                                                                                              | **Adoptado** `hybrid_rrf`                        |
+| 3   | ¿Sirve un reranker?                            | `bge-reranker-v2-m3` sube de 0.659 a 0.733 (gana 11, pierde 1; p=0.006)                                                                                                | Fuera del servicio: 4.05 s de p50 en CPU         |
+| 4   | ¿Cómo evaluar las respuestas?                  | Los jueces LLM no coinciden entre sí (23 a 31 %). Contra la etiqueta humana por oración, los detectores encuentran 14 de 17 oraciones problemáticas con precisión 0.30 | Capas implementadas, desactivadas en el servicio |
+| 5   | ¿Un agente supera al pipeline fijo?            | 34 de 115 contra 41; 1995 tokens contra 969; p=0.453                                                                                                                   | **Se queda el pipeline**                         |
+| 6   | ¿Cómo usar el historial del chat?              | La pregunta reescrita, con búsqueda doble y RRF, recupera 24 de 28 seguimientos contra 18 del literal (p=0.031, `dev`)                                                 | **Adoptado**                                     |
+| 7   | ¿Abstenerse según el score de recuperación?    | Ningún score evita una alucinación; el LLM ya se abstiene en 17 de 20                                                                                                  | No se adopta                                     |
+| 8   | ¿Enrutar las preguntas por tipo?               | El clasificador no cumple su regla de adopción                                                                                                                         | Solo los saludos se resuelven por regla          |
+| 9   | ¿Tratar aparte las preguntas sobre el sistema? | La excepción en el prompt desvía 94 de 130 preguntas de contenido                                                                                                      | No se adopta                                     |
+
 
 **Pipeline servido:** chunking `293/25%` → `hybrid_rrf` top-10 → `llama3.2:3b`, sin reranker, con memoria conversacional. Un gate en CI reproduce su `recall@10` de 0.659 y bloquea los cambios que lo empeoran de forma significativa.
 
@@ -92,25 +64,31 @@ flowchart LR
     IDX --> Q
 ```
 
+
+
 - **Indexado incremental:** solo se embeben los chunks nuevos o editados. Si cambia la configuración del índice, se reconstruye en otra colección y se mueve el alias, conservando la anterior para volver atrás.
 - **Aislamiento:** los documentos que sube cada usuario viven en una colección aparte, y solo entran en sus propias búsquedas.
 - **Proveedor del modelo:** Ollama en local. Bedrock (API Converse) está implementado con la misma interfaz, y `provider: none` sirve solo la recuperación.
+
+
 
 ## Despliegue
 
 El mismo código (`app/` y `shared/`) corre en dos entornos. Cada uno tiene su propia configuración del pipeline y su propia imagen.
 
-| | Local | Nube |
-|---|---|---|
-| Cómo se levanta | `docker-compose-prod.yml` | Lambda `scribe-lab-api` en `us-east-2`, creada con Terraform |
-| Imagen | [`app/Dockerfile`](app/Dockerfile) | [`app/Dockerfile.lambda`](app/Dockerfile.lambda), con FastAPI detrás de Mangum |
-| Configuración | [`pipeline.yaml`](app/config/pipeline.yaml) | [`pipeline-cloud.yaml`](app/config/pipeline-cloud.yaml) |
-| Recuperación | `hybrid_rrf` top-10 | `hybrid_rrf` top-10 (el mismo pipeline) |
-| Embeddings | TEI | ONNX int8 dentro de la imagen |
-| Vectores | Qdrant en contenedor | Qdrant Cloud |
-| Generación | Ollama `llama3.2:3b` en GPU, con memoria conversacional | No genera (`provider: none`): sirve `/v1/retrieve`, y `/v1/query` responde 503. El proveedor Bedrock está implementado |
-| API keys | Hashes en Postgres | Hashes en SSM Parameter Store |
-| Observabilidad | Logs JSON, Phoenix y canario n8n | CloudWatch Logs, alarmas por correo y presupuestos |
+
+|                 | Local                                                   | Nube                                                                                                                   |
+| --------------- | ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Cómo se levanta | `docker-compose-prod.yml`                               | Lambda `scribe-lab-api` en `us-east-2`, creada con Terraform                                                           |
+| Imagen          | `[app/Dockerfile](app/Dockerfile)`                      | `[app/Dockerfile.lambda](app/Dockerfile.lambda)`, con FastAPI detrás de Mangum                                         |
+| Configuración   | `[pipeline.yaml](app/config/pipeline.yaml)`             | `[pipeline-cloud.yaml](app/config/pipeline-cloud.yaml)`                                                                |
+| Recuperación    | `hybrid_rrf` top-10                                     | `hybrid_rrf` top-10 (el mismo pipeline)                                                                                |
+| Embeddings      | TEI                                                     | ONNX int8 dentro de la imagen                                                                                          |
+| Vectores        | Qdrant en contenedor                                    | Qdrant Cloud                                                                                                           |
+| Generación      | Ollama `llama3.2:3b` en GPU, con memoria conversacional | No genera (`provider: none`): sirve `/v1/retrieve`, y `/v1/query` responde 503. El proveedor Bedrock está implementado |
+| API keys        | Hashes en Postgres                                      | Hashes en SSM Parameter Store                                                                                          |
+| Observabilidad  | Logs JSON, Phoenix y canario n8n                        | CloudWatch Logs, alarmas por correo y presupuestos                                                                     |
+
 
 **En la nube, el modelo int8 rinde igual que la línea base:** `recall@10` 0.667 contra 0.659 (gana 2 preguntas y pierde 1, McNemar p=1.0).
 
@@ -139,8 +117,12 @@ flowchart TD
     M -->|"no"| X3["live vuelve a la versión anterior"]
 ```
 
+
+
 - **Prueba antes de publicar:** `cd.yml` invoca la versión nueva antes de mover `live`. Así, la espera del primer arranque tras una imagen nueva (unos 45 s) no la sufre quien usa la URL.
 - **Vuelta atrás a mano:** *Actions → cd → Run workflow*, con el número de versión en `rollback_to`.
+
+
 
 ### Topología en la nube
 
@@ -156,12 +138,14 @@ flowchart LR
     E[("ECR<br/>últimas 5 imágenes")] -.-> L
 ```
 
-- **Todo en código:** [`infra/`](infra/) crea en Terraform el repositorio ECR, el grupo de logs, un rol IAM que solo escribe logs y lee `/scribe-lab/*` de SSM, la Lambda con su alias `live` y su URL pública, y los avisos. `terraform destroy` lo borra entero.
+
+
+- **Todo en código:** `[infra/](infra/)` crea en Terraform el repositorio ECR, el grupo de logs, un rol IAM que solo escribe logs y lee `/scribe-lab/`* de SSM, la Lambda con su alias `live` y su URL pública, y los avisos. `terraform destroy` lo borra entero.
 - **Freno contra abuso:** la concurrencia reservada limita la Lambda a 5 instancias a la vez. Los presupuestos solo avisan, no cortan el gasto.
-- **Sin costo fijo:** no hay NAT Gateway, balanceador, API Gateway ni Secrets Manager. Un workflow semanal ([`qdrant-keepalive.yml`](.github/workflows/qdrant-keepalive.yml)) mantiene activo el clúster de Qdrant Cloud.
+- **Sin costo fijo:** no hay NAT Gateway, balanceador, API Gateway ni Secrets Manager. Un workflow semanal (`[qdrant-keepalive.yml](.github/workflows/qdrant-keepalive.yml)`) mantiene activo el clúster de Qdrant Cloud.
 - **Tiempos medidos:** una instancia nueva responde en unos 6.7 s con la imagen en caché, y una caliente en 30 ms dentro de AWS (0.4 s desde fuera).
 
-El paso a paso del despliegue está en [`infra/README.md`](infra/README.md), y el detalle en [LABORATORIO.md](LABORATORIO.md#despliegue-en-aws).
+El paso a paso del despliegue está en `[infra/README.md](infra/README.md)`, y el detalle en [LABORATORIO.md](LABORATORIO.md#despliegue-en-aws).
 
 ## Inicio rápido
 
@@ -204,43 +188,47 @@ curl -s http://localhost:1013/v1/query \
 
 La respuesta trae `answer`, las fuentes citadas (`citations`), las latencias por etapa, los tokens usados y un `consulta_id` para enviar feedback. Con `history` o `session_id`, la pregunta se reescribe con el contexto del chat.
 
-| Endpoint | Para qué |
-|---|---|
-| `POST /v1/query` | Pregunta y respuesta con fuentes |
-| `POST /v1/query/events` | Lo mismo, con los pasos en vivo por SSE |
-| `POST /v1/retrieve` | Solo la recuperación, sin LLM |
-| `POST /v1/feedback` | Valoración de una respuesta |
-| `/v1/sessions` | Chats guardados por cliente |
-| `/v1/documentos`, `/v1/resumenes`, `/v1/temas`, `/v1/carpetas`, `/v1/vocabulario`, `/v1/preguntas-clave` | Explorar documentos |
-| `GET /health`, `GET /ready` | Estado del servicio |
+
+| Endpoint                                                                                                 | Para qué                                |
+| -------------------------------------------------------------------------------------------------------- | --------------------------------------- |
+| `POST /v1/query`                                                                                         | Pregunta y respuesta con fuentes        |
+| `POST /v1/query/events`                                                                                  | Lo mismo, con los pasos en vivo por SSE |
+| `POST /v1/retrieve`                                                                                      | Solo la recuperación, sin LLM           |
+| `POST /v1/feedback`                                                                                      | Valoración de una respuesta             |
+| `/v1/sessions`                                                                                           | Chats guardados por cliente             |
+| `/v1/documentos`, `/v1/resumenes`, `/v1/temas`, `/v1/carpetas`, `/v1/vocabulario`, `/v1/preguntas-clave` | Explorar documentos                     |
+| `GET /health`, `GET /ready`                                                                              | Estado del servicio                     |
+
 
 La referencia de cada endpoint está en [LABORATORIO.md](LABORATORIO.md#servicio-app).
 
 ## Stack
 
-| Pieza | Uso |
-|---|---|
-| **FastAPI** | API del servicio, y los detectores LettuceDetect y NLI |
-| **Qdrant** `v1.19.1` | Búsqueda densa |
-| **Text Embeddings Inference** | Embeddings con `paraphrase-multilingual-MiniLM-L12-v2` |
-| **Ollama** / **Bedrock** | LLM de generación y de juez |
-| **Postgres 17** + Alembic + SQLAlchemy | Consultas, sesiones, feedback y resultados de evaluación |
-| **MLflow** | Tracking de cada corrida de cada experimento |
-| **Arize Phoenix** | Trazas OpenTelemetry con atributos OpenInference |
-| **n8n** | Canario diario contra `/v1/query` |
-| **LangGraph** + **MCP** | Agente del experimento N.º 5 y servidor MCP (`buscar_documentos`, `preguntar`) |
-| **LettuceDetect**, **mDeBERTa NLI** | Detección de oraciones sin sustento |
-| **AWS Lambda**, ECR, SSM, CloudWatch, Budgets | Despliegue en la nube |
-| **Terraform** | Infraestructura como código |
-| **GitHub Actions** + Trivy | CI, gate de evaluación y entrega continua |
-| **Qdrant Cloud** + ONNX Runtime | Vectores y embeddings int8 en la nube |
+
+| Pieza                                         | Uso                                                                            |
+| --------------------------------------------- | ------------------------------------------------------------------------------ |
+| **FastAPI**                                   | API del servicio, y los detectores LettuceDetect y NLI                         |
+| **Qdrant** `v1.19.1`                          | Búsqueda densa                                                                 |
+| **Text Embeddings Inference**                 | Embeddings con `paraphrase-multilingual-MiniLM-L12-v2`                         |
+| **Ollama** / **Bedrock**                      | LLM de generación y de juez                                                    |
+| **Postgres 17** + Alembic + SQLAlchemy        | Consultas, sesiones, feedback y resultados de evaluación                       |
+| **MLflow**                                    | Tracking de cada corrida de cada experimento                                   |
+| **Arize Phoenix**                             | Trazas OpenTelemetry con atributos OpenInference                               |
+| **n8n**                                       | Canario diario contra `/v1/query`                                              |
+| **LangGraph** + **MCP**                       | Agente del experimento N.º 5 y servidor MCP (`buscar_documentos`, `preguntar`) |
+| **LettuceDetect**, **mDeBERTa NLI**           | Detección de oraciones sin sustento                                            |
+| **AWS Lambda**, ECR, SSM, CloudWatch, Budgets | Despliegue en la nube                                                          |
+| **Terraform**                                 | Infraestructura como código                                                    |
+| **GitHub Actions** + Trivy                    | CI, gate de evaluación y entrega continua                                      |
+| **Qdrant Cloud** + ONNX Runtime               | Vectores y embeddings int8 en la nube                                          |
+
 
 Los puertos y las versiones de cada servicio están en [LABORATORIO.md](LABORATORIO.md#stack-y-versiones-fijadas).
 
 ## Cómo se evalúa
 
-- **Set de 135 preguntas** con gold spans en [`shared/eval/questions/`](shared/eval/questions/): 37 simples, 55 comparativas dentro de un documento, 23 comparativas entre documentos y 20 sin respuesta.
-- **Criterio de acierto auditado:** coincidencia difusa del gold span en el chunk (Levenshtein ≥ 0.8, cobertura ≥ 0.9), en [`EVAL_METHODOLOGY.md`](shared/eval/EVAL_METHODOLOGY.md).
+- **Set de 135 preguntas** con gold spans en `[shared/eval/questions/](shared/eval/questions/)`: 37 simples, 55 comparativas dentro de un documento, 23 comparativas entre documentos y 20 sin respuesta.
+- **Criterio de acierto auditado:** coincidencia difusa del gold span en el chunk (Levenshtein ≥ 0.8, cobertura ≥ 0.9), en `[EVAL_METHODOLOGY.md](shared/eval/EVAL_METHODOLOGY.md)`.
 - **Regla de decisión fijada de antemano:** `recall@10` con desempate por `mrr@10`, escrita antes de ver los resultados.
 - **Estadística:** McNemar exacto para comparar métodos sobre las mismas preguntas, intervalos de Wilson y bootstrap, y AUROC para los detectores. Su potencia fijó el tamaño del set.
 - **Etiqueta humana:** el juez `qwen3:8b` coincide con ella en 197 de 270 veredictos (kappa 0.635).
@@ -259,21 +247,28 @@ pre-commit install
 pytest tests/unit --cov=shared --cov-report=term-missing
 ```
 
+
+
 ## Estructura
 
-| Carpeta | Contenido |
-|---|---|
-| [`app/`](app/) | Servicio FastAPI, indexador incremental y configuración del pipeline |
-| [`shared/`](shared/) | Ingesta, retrieval, pipeline, clientes LLM y set de evaluación |
-| [`experiments/`](experiments/) | Un experimento por carpeta, cada uno con su README |
-| [`agent/`](agent/) | Agente LangGraph |
-| [`mcp_server/`](mcp_server/) | Servidor MCP por stdio |
-| [`detector/`](detector/) | Servicios LettuceDetect y NLI |
-| [`migrations/`](migrations/) | Alembic en dos ramas: evaluación y servicio |
-| [`n8n/`](n8n/) | Flujo del canario diario |
-| [`corpus_demo/`](corpus_demo/) | Corpus que indexa el servicio |
-| [`infra/`](infra/) | Terraform de AWS: ECR, Lambda, IAM, logs y avisos |
-| [`.github/workflows/`](.github/workflows/) | CI, gate de evaluación, entrega continua y keepalive de Qdrant |
-| [`tests/`](tests/) | Tests unitarios, de datos y de integración |
+```text
+rag-system-lab/
+├── app/                  Servicio FastAPI, indexador incremental y configuración del pipeline
+├── shared/               Ingesta, retrieval, pipeline, clientes LLM y set de evaluación
+├── corpus_demo/          Corpus que indexa el servicio
+│
+├── experiments/          Un experimento por carpeta, cada uno con su README
+│
+├── agent/                Agente LangGraph
+├── mcp_server/           Servidor MCP por stdio
+├── detector/             Servicios LettuceDetect y NLI
+│
+├── migrations/           Alembic en dos ramas: evaluación y servicio
+├── n8n/                  Flujo del canario diario
+├── infra/                Terraform de AWS: ECR, Lambda, IAM, logs y avisos
+├── .github/workflows/    CI, gate de evaluación, entrega continua y keepalive de Qdrant
+│
+└── tests/                Tests unitarios, de datos y de integración
+```
 
 El detalle de cada carpeta está en [LABORATORIO.md](LABORATORIO.md#estructura-del-repositorio).
