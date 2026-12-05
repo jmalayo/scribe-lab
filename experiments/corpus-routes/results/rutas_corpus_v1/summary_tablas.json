@@ -1,0 +1,253 @@
+{
+ "exp": "rutas_corpus_v1",
+ "parte": "tablas",
+ "ajuste": null,
+ "modelo": "llama3.2:3b",
+ "juez": "qwen3:8b",
+ "semilla": 42,
+ "corridas": 2,
+ "duracion_s": 347,
+ "tablas_entrenamiento": [
+  "T01",
+  "T03",
+  "T05",
+  "T07",
+  "T09",
+  "T11",
+  "T13"
+ ],
+ "por_corrida": {
+  "1": {
+   "celdas_correctas": "0/86",
+   "exactitud": 0.0,
+   "por_tabla": {
+    "T01": "0/6",
+    "T02": "0/6",
+    "T03": "0/6",
+    "T04": "0/4",
+    "T05": "0/5",
+    "T06": "0/4",
+    "T07": "0/5",
+    "T08": "0/6",
+    "T09": "0/5",
+    "T10": "0/10",
+    "T11": "0/4",
+    "T12": "0/20",
+    "T13": "0/3",
+    "T14": "0/2"
+   },
+   "entrenamiento": "0/34",
+   "prueba": "0/52",
+   "celdas_inventadas": {},
+   "no_encontrado_en_T13_T14": "0/3",
+   "no_encontrado_mal": [
+    {
+     "tabla": "T13",
+     "fila_esperada": "XGBoost",
+     "mostrado": ""
+    },
+    {
+     "tabla": "T14",
+     "fila_esperada": "Nova Micro",
+     "mostrado": ""
+    },
+    {
+     "tabla": "T14",
+     "fila_esperada": "Nova Lite",
+     "mostrado": ""
+    }
+   ],
+   "motivos_de_error": {
+    "sin_cita": 33,
+    "": 24,
+    "fila_faltante": 19,
+    "numero_fuera_de_cita": 5,
+    "cita_no_literal": 5
+   },
+   "filas_faltantes": {
+    "T06": [
+     "Lineal (2 ejes, calibrado)",
+     "Árbol simple (max_depth=4)",
+     "CLAP zero-shot, prompts largos"
+    ],
+    "T07": [
+     "Preparación — caché",
+     "0 — Separabilidad",
+     "1 — Baseline leave-one-out",
+     "2 — Curva k-shot",
+     "3 — Gate híbrido"
+    ],
+    "T08": [
+     "THREADS",
+     "FORMAT/BITRATE",
+     "MAX_RETRIES_PER_TRACK",
+     "ETA_WINDOW",
+     "TOP_N/CLIENT_CHAIN_LEN",
+     "MIN_SCORE"
+    ],
+    "T13": [
+     "Árbol de decisión",
+     "Random Forest",
+     "XGBoost"
+    ],
+    "T14": [
+     "Nova Micro",
+     "Nova Lite"
+    ]
+   },
+   "filas_extra": {
+    "T04": [
+     "Sin perc_ratio",
+     "Diferencia"
+    ],
+    "T06": [
+     "Árbol/RF",
+     "CLAP"
+    ],
+    "T07": [
+     "alta-agresiva",
+     "alta-ritmica",
+     "baja-contemplativa",
+     "baja-ritmica",
+     "incrementable-decreciente"
+    ],
+    "T08": [
+     "Canal",
+     "Mono",
+     "MERT espera un solo canal y la separación estéreo aporta espacialidad, irrelevante para energía/ritmo/timbre"
+    ],
+    "T13": [
+     "0 — Separabilidad",
+     "1 — Baseline leave-one-out con multi-prototipo",
+     "2 — Curva k-shot",
+     "3 — Gate híbrido para `incrementable-decreciente`",
+     "Preparación — caché de embeddings"
+    ],
+    "T14": [
+     "Consulta 1",
+     "Consulta 2",
+     "Consulta 3",
+     "Consulta 4",
+     "Consulta 5"
+    ]
+   }
+  },
+  "2": {
+   "celdas_correctas": "0/86",
+   "exactitud": 0.0,
+   "por_tabla": {
+    "T01": "0/6",
+    "T02": "0/6",
+    "T03": "0/6",
+    "T04": "0/4",
+    "T05": "0/5",
+    "T06": "0/4",
+    "T07": "0/5",
+    "T08": "0/6",
+    "T09": "0/5",
+    "T10": "0/10",
+    "T11": "0/4",
+    "T12": "0/20",
+    "T13": "0/3",
+    "T14": "0/2"
+   },
+   "entrenamiento": "0/34",
+   "prueba": "0/52",
+   "celdas_inventadas": {},
+   "no_encontrado_en_T13_T14": "0/3",
+   "no_encontrado_mal": [
+    {
+     "tabla": "T13",
+     "fila_esperada": "XGBoost",
+     "mostrado": ""
+    },
+    {
+     "tabla": "T14",
+     "fila_esperada": "Nova Micro",
+     "mostrado": ""
+    },
+    {
+     "tabla": "T14",
+     "fila_esperada": "Nova Lite",
+     "mostrado": ""
+    }
+   ],
+   "motivos_de_error": {
+    "sin_cita": 33,
+    "": 24,
+    "fila_faltante": 19,
+    "numero_fuera_de_cita": 5,
+    "cita_no_literal": 5
+   },
+   "filas_faltantes": {
+    "T06": [
+     "Lineal (2 ejes, calibrado)",
+     "Árbol simple (max_depth=4)",
+     "CLAP zero-shot, prompts largos"
+    ],
+    "T07": [
+     "Preparación — caché",
+     "0 — Separabilidad",
+     "1 — Baseline leave-one-out",
+     "2 — Curva k-shot",
+     "3 — Gate híbrido"
+    ],
+    "T08": [
+     "THREADS",
+     "FORMAT/BITRATE",
+     "MAX_RETRIES_PER_TRACK",
+     "ETA_WINDOW",
+     "TOP_N/CLIENT_CHAIN_LEN",
+     "MIN_SCORE"
+    ],
+    "T13": [
+     "Árbol de decisión",
+     "Random Forest",
+     "XGBoost"
+    ],
+    "T14": [
+     "Nova Micro",
+     "Nova Lite"
+    ]
+   },
+   "filas_extra": {
+    "T04": [
+     "Sin perc_ratio",
+     "Diferencia"
+    ],
+    "T06": [
+     "Árbol/RF",
+     "CLAP"
+    ],
+    "T07": [
+     "alta-agresiva",
+     "alta-ritmica",
+     "baja-contemplativa",
+     "baja-ritmica",
+     "incrementable-decreciente"
+    ],
+    "T08": [
+     "Canal",
+     "Mono",
+     "MERT espera un solo canal y la separación estéreo aporta espacialidad, irrelevante para energía/ritmo/timbre"
+    ],
+    "T13": [
+     "0 — Separabilidad",
+     "1 — Baseline leave-one-out con multi-prototipo",
+     "2 — Curva k-shot",
+     "3 — Gate híbrido para `incrementable-decreciente`",
+     "Preparación — caché de embeddings"
+    ],
+    "T14": [
+     "Consulta 1",
+     "Consulta 2",
+     "Consulta 3",
+     "Consulta 4",
+     "Consulta 5"
+    ]
+   }
+  }
+ },
+ "regla": "≥ 90 % de celdas correctas con valor y cita verificados por código, 0 celdas inventadas y «no encontrado» en las celdas ausentes de T13 y T14, en las dos corridas",
+ "cumple": false
+}

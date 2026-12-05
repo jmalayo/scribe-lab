@@ -25,3 +25,9 @@ memory:
   max_tokens: 120
   prompt_version: v2
   rrf_k: 60
+router:
+  enabled: true
+  model_path: app/config/router.npz
+  active_routes: []
+  fallback_model_path: app/config/router_segunda_oportunidad.npz
+  fallback_routes: [saludo_cortesia, conversacion_retroalimentacion, meta_capacidad, fuera_de_alcance]

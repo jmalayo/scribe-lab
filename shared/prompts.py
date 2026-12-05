@@ -4,6 +4,8 @@ PROMPT_VERSION = "v1"
 
 ABSTENTION_ANSWER = "No lo sé según el contexto proporcionado."
 
+V1_ABSTENTION = "No lo sé según el contexto proporcionado."
+
 ANSWER_PROMPT_V1 = dedent("""
     Responde la pregunta usando ÚNICAMENTE el contexto de abajo. Si el contexto no contiene la respuesta, di "No lo sé según el contexto proporcionado."
 
@@ -13,9 +15,49 @@ ANSWER_PROMPT_V1 = dedent("""
     Responde en español, de forma concisa (2-3 oraciones):
     """)
 
+ANSWER_PROMPT_V2 = dedent("""
+    Responde la pregunta usando ÚNICAMENTE el contexto de abajo. No uses conocimiento general.
+
+    Elige un estado:
+    - "respondida": el contexto responde la pregunta. Escribe la respuesta en "respuesta".
+    - "parcial": el contexto responde solo una parte. En "respuesta" pon lo que sí está y en "falta" lo que no está.
+    - "no_se": el contexto no tiene nada que responda la pregunta. Deja "respuesta" vacía y pon en "tema", en pocas palabras, de qué trata la pregunta.
+
+    Reglas para "respuesta":
+    - Si el contexto usa un término pero no lo define, dilo así: «Los documentos no definen X, pero lo usan así: ...».
+    - Si la pregunta da por cierto algo que el contexto contradice, corrígelo con lo que dice el contexto.
+    - Si el contexto dice que algo se eliminó, no se ejecutó o es histórico, dilo.
+    - Si piden ver una tabla o los datos tal cual, copia la tabla del contexto en Markdown.
+    - En español y concisa.
+
+    Contexto: {context}
+    Pregunta: {question}
+
+    Responde solo con un objeto JSON con las claves "estado", "respuesta", "falta" y "tema".
+    """)
+
+BINARY_STATUS_INSTRUCTION = (
+    'Devuelve solo un objeto JSON con las claves "estado" y "respuesta". "estado" es "respondida" si respondes '
+    'con el contexto, o "no_se" si el contexto no contiene la respuesta; en ese caso deja "respuesta" vacía.\n'
+)
+
+FALSE_NEGATION_INSTRUCTION = (
+    'Usa "no_se" solo si el contexto no tiene nada que responda la pregunta. Si el contexto responde una parte, '
+    "responde esa parte.\n"
+)
+
+ANSWER_PROMPT_V2A = ANSWER_PROMPT_V1 + BINARY_STATUS_INSTRUCTION
+
+ANSWER_PROMPT_V2B = ANSWER_PROMPT_V2A + FALSE_NEGATION_INSTRUCTION
+
 ANSWER_PROMPTS = {
-    "v1": ANSWER_PROMPT_V1
+    "v1": ANSWER_PROMPT_V1,
+    "v2": ANSWER_PROMPT_V2,
+    "v2a": ANSWER_PROMPT_V2A,
+    "v2b": ANSWER_PROMPT_V2B,
 }
+
+STRUCTURED_PROMPTS = frozenset({"v2", "v2a", "v2b"})
 
 REWRITE_SYSTEM_V2 = dedent("""
     Reescribís la última pregunta de una conversación para que se entienda sola y sirva para buscar en documentos técnicos.
@@ -117,6 +159,20 @@ def chunk_block(chunk: dict) -> str:
         block += f"\n\n{tables_str}"
 
     return block
+
+HISTORY_BLOCK = (
+    "Conversación previa (úsala para entender a qué se refiere la pregunta; si la pregunta es sobre la "
+    "conversación o pide otro formato para la respuesta anterior, puedes usar lo que dice):\n{history}\n\n"
+)
+
+
+def with_history(prompt: str, history_text: str) -> str:
+
+    block = HISTORY_BLOCK.format(history=history_text)
+    index = prompt.find("Contexto:")
+
+    return prompt[:index] + block + prompt[index:] if index >= 0 else block + prompt
+
 
 def build_context_text(context_chunks: list[dict]) -> str:
 

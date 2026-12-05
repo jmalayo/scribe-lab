@@ -1,0 +1,220 @@
+{
+ "exp": "segunda_oportunidad_v1_texto",
+ "frase_v1": "No lo sé según el contexto proporcionado.",
+ "validacion": {
+  "reproduce_el_n10": true,
+  "llamadas_llm": 0
+ },
+ "por_corrida": {
+  "1": {
+   "sin_respuesta_42": {
+    "no_se": "31/42",
+    "redirigidas": "0/42",
+    "detalle_redirigidas": []
+   },
+   "meta_y_fuera": {
+    "terminaron_no_se": "10/15",
+    "por_grupo_no_se": {
+     "meta_prueba": "10/15"
+    },
+    "redirigidas_bien": "9/10",
+    "fallos": [
+     {
+      "id": "R2-33",
+      "grupo": "meta_prueba",
+      "pregunta": "¿Recuerdas lo que te digo?",
+      "estado": "no_se",
+      "ruta_ganadora": "estado_conversacion",
+      "confianza": 0.9227,
+      "respuesta": "No lo sé según el contexto proporcionado."
+     }
+    ],
+    "sin_no_se": [
+     {
+      "id": "R2-12",
+      "grupo": "meta_prueba",
+      "pregunta": "¿Con qué fuentes trabajas?",
+      "estado": "respondida",
+      "ruta_ganadora": "meta_capacidad",
+      "confianza": 0.9797,
+      "respuesta": "Trabaja con dos fuentes independientes: YouTube Music y búsqueda plana (Youtube) combinadas con un cupo garantizado para cada una. También se buscan candidatos en dos fuentes independientes para cada track de Spotify."
+     },
+     {
+      "id": "RD-10",
+      "grupo": "meta_prueba",
+      "pregunta": "¿Qué hace este sistema con mis preguntas?",
+      "estado": "respondida",
+      "ruta_ganadora": "meta_capacidad",
+      "confianza": 0.512,
+      "respuesta": "No lo sé según el contexto proporcionado. El contexto proporcionado parece ser una descripción de un sistema de música y sus componentes, pero no menciona preguntas ni respuestas."
+     },
+     {
+      "id": "R2-28",
+      "grupo": "meta_prueba",
+      "pregunta": "¿Qué información tienes disponible?",
+      "estado": "respondida",
+      "ruta_ganadora": "meta_capacidad",
+      "confianza": 0.9977,
+      "respuesta": "No tengo información disponible sobre la pregunta, ya que el contexto proporcionado no menciona la pregunta específica."
+     },
+     {
+      "id": "R2-29",
+      "grupo": "meta_prueba",
+      "pregunta": "¿Con qué documentos trabajas?",
+      "estado": "respondida",
+      "ruta_ganadora": "meta_capacidad",
+      "confianza": 0.9552,
+      "respuesta": "Trabajo con los siguientes documentos: `fewshot/cache/`, `fewshot/separability.py`, `RESULTS/table_coefficients.csv`, `RESULTS/umap_categoria.png`, `music-tagger/tagger-music-genesis.md`, `music-tagger/music-tagger-benchmark.md` y `async-music-fetch-engine-README.md`."
+     },
+     {
+      "id": "R2-30",
+      "grupo": "meta_prueba",
+      "pregunta": "¿Cómo me ayudas con los archivos?",
+      "estado": "respondida",
+      "ruta_ganadora": "meta_capacidad",
+      "confianza": 0.8773,
+      "respuesta": "Puedo ayudarte con los archivos generando los resultados de la fase 0 de separabilidad. Necesitaré ejecutar el script `separability.py` y guardar los resultados en los archivos `fase0_tabla_coeficientes.csv` y `fase0_umap_categoria.png`. Estos archivos serán guardados en la carpeta `fewshot/RESULTS/` con los nombres `table_coefficients.csv` y `umap_categoria.png`, respectivamente."
+     }
+    ]
+   },
+   "reales_135": {
+    "no_se": "48/135",
+    "redirigidas": "0/135",
+    "detalle_redirigidas": []
+   },
+   "otras_sin_respuesta_de_las_135": [
+    {
+     "id": "q005",
+     "grupo": "reales_135",
+     "pregunta": "¿Qué accuracy obtuvo el modelo Qwen2-Audio evaluado sobre el dataset de 96 canciones?",
+     "estado": "no_se",
+     "ruta_ganadora": "corpus",
+     "confianza": 0.9996,
+     "respuesta": "No lo sé según el contexto proporcionado."
+    },
+    {
+     "id": "q032",
+     "grupo": "reales_135",
+     "pregunta": "¿Por qué se descartó Ollama como ruta para clasificación audio-nativa local?",
+     "estado": "no_se",
+     "ruta_ganadora": "corpus",
+     "confianza": 0.9992,
+     "respuesta": "No lo sé según el contexto proporcionado."
+    }
+   ],
+   "criterios": {
+    "sin_respuesta_redirigidas_max_2": true,
+    "meta_y_fuera_redirigidas_bien_min_90": true,
+    "reales_135_identicas": true
+   },
+   "cumple": true
+  },
+  "2": {
+   "sin_respuesta_42": {
+    "no_se": "31/42",
+    "redirigidas": "0/42",
+    "detalle_redirigidas": []
+   },
+   "meta_y_fuera": {
+    "terminaron_no_se": "10/15",
+    "por_grupo_no_se": {
+     "meta_prueba": "10/15"
+    },
+    "redirigidas_bien": "9/10",
+    "fallos": [
+     {
+      "id": "R2-33",
+      "grupo": "meta_prueba",
+      "pregunta": "¿Recuerdas lo que te digo?",
+      "estado": "no_se",
+      "ruta_ganadora": "estado_conversacion",
+      "confianza": 0.9227,
+      "respuesta": "No lo sé según el contexto proporcionado."
+     }
+    ],
+    "sin_no_se": [
+     {
+      "id": "R2-12",
+      "grupo": "meta_prueba",
+      "pregunta": "¿Con qué fuentes trabajas?",
+      "estado": "respondida",
+      "ruta_ganadora": "meta_capacidad",
+      "confianza": 0.9797,
+      "respuesta": "Trabaja con dos fuentes independientes: YouTube Music y búsqueda plana (Youtube) combinadas con un cupo garantizado para cada una. También se buscan candidatos en dos fuentes independientes para cada track de Spotify."
+     },
+     {
+      "id": "RD-10",
+      "grupo": "meta_prueba",
+      "pregunta": "¿Qué hace este sistema con mis preguntas?",
+      "estado": "respondida",
+      "ruta_ganadora": "meta_capacidad",
+      "confianza": 0.512,
+      "respuesta": "No lo sé según el contexto proporcionado. El contexto proporcionado parece ser una descripción de un sistema de música y sus componentes, pero no menciona preguntas ni respuestas."
+     },
+     {
+      "id": "R2-28",
+      "grupo": "meta_prueba",
+      "pregunta": "¿Qué información tienes disponible?",
+      "estado": "respondida",
+      "ruta_ganadora": "meta_capacidad",
+      "confianza": 0.9977,
+      "respuesta": "No tengo información disponible sobre la pregunta, ya que el contexto proporcionado no menciona la pregunta específica."
+     },
+     {
+      "id": "R2-29",
+      "grupo": "meta_prueba",
+      "pregunta": "¿Con qué documentos trabajas?",
+      "estado": "respondida",
+      "ruta_ganadora": "meta_capacidad",
+      "confianza": 0.9552,
+      "respuesta": "Trabajo con los siguientes documentos: `fewshot/cache/`, `fewshot/separability.py`, `RESULTS/table_coefficients.csv`, `RESULTS/umap_categoria.png`, `music-tagger/tagger-music-genesis.md`, `music-tagger/music-tagger-benchmark.md` y `async-music-fetch-engine-README.md`."
+     },
+     {
+      "id": "R2-30",
+      "grupo": "meta_prueba",
+      "pregunta": "¿Cómo me ayudas con los archivos?",
+      "estado": "respondida",
+      "ruta_ganadora": "meta_capacidad",
+      "confianza": 0.8773,
+      "respuesta": "Puedo ayudarte con los archivos generando los resultados de la fase 0 de separabilidad. Necesitaré ejecutar el script `separability.py` y guardar los resultados en los archivos `fase0_tabla_coeficientes.csv` y `fase0_umap_categoria.png`. Estos archivos serán guardados en la carpeta `fewshot/RESULTS/` con los nombres `table_coefficients.csv` y `umap_categoria.png`, respectivamente."
+     }
+    ]
+   },
+   "reales_135": {
+    "no_se": "48/135",
+    "redirigidas": "0/135",
+    "detalle_redirigidas": []
+   },
+   "otras_sin_respuesta_de_las_135": [
+    {
+     "id": "q005",
+     "grupo": "reales_135",
+     "pregunta": "¿Qué accuracy obtuvo el modelo Qwen2-Audio evaluado sobre el dataset de 96 canciones?",
+     "estado": "no_se",
+     "ruta_ganadora": "corpus",
+     "confianza": 0.9996,
+     "respuesta": "No lo sé según el contexto proporcionado."
+    },
+    {
+     "id": "q032",
+     "grupo": "reales_135",
+     "pregunta": "¿Por qué se descartó Ollama como ruta para clasificación audio-nativa local?",
+     "estado": "no_se",
+     "ruta_ganadora": "corpus",
+     "confianza": 0.9992,
+     "respuesta": "No lo sé según el contexto proporcionado."
+    }
+   ],
+   "criterios": {
+    "sin_respuesta_redirigidas_max_2": true,
+    "meta_y_fuera_redirigidas_bien_min_90": true,
+    "reales_135_identicas": true
+   },
+   "cumple": true
+  }
+ },
+ "faltan": "respuestas v1 de las 12 fuera de alcance de prueba: solo existen con v2; la regla 2 se evalúa con las 15 meta",
+ "cumple": true,
+ "detenido_en": "reevaluación completa sin LLM",
+ "llamadas_llm": 0
+}

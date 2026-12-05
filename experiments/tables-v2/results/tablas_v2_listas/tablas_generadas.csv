@@ -1,0 +1,36 @@
+tabla;pedido;tabla_elegida;seleccion;markdown
+T01;Compárame 1, 3 y 16 workers con HPSS: reloj de pared total y tiempo real por canción;music-tagger-benchmark#3;"{""columnas"": [""Reloj de pared (s)""], ""filas"": [""Sin warm-up"", ""Con warm-up""], ""filas_ausentes"": [], ""columnas_ausentes"": [""CPU acumulada (s)"", ""Paralelismo (×)""]}";"| Corrida (con HPSS, `N_WORKERS=16`) | Reloj de pared (s) | CPU acumulada (s) | Paralelismo (×) |
+| --- | --- | --- | --- |
+| Sin warm-up | 545.9 (9.10 min) | no encontrado | no encontrado |
+| Con warm-up | 484.1 (8.07 min) | no encontrado | no encontrado |
+
+Fuentes: `music-tagger-benchmark.md`."
+T05;Lista en una tabla las clases del dataset y cuántas canciones tiene cada una;fewshot-resultados#2;"{""columnas"": [""n"", ""Silhouette"", ""→ alta-agresiva"", ""→ alta-ritmica"", ""→ baja-contemplativa"", ""→ baja-ritmica"", ""→ incrementable-decreciente""], ""filas"": [""`alta-agresiva`"", ""`alta-ritmica`"", ""`baja-contemplativa`"", ""`baja-ritmica`"", ""`incrementable-decreciente`""], ""filas_ausentes"": [], ""columnas_ausentes"": []}";"| Categoría (fila) | n | Silhouette | → alta-agresiva | → alta-ritmica |
+| --- | --- | --- | --- | --- |
+| `alta-agresiva` | 16 | 0.0797 | **0.0685** | 0.0948 |
+| `alta-ritmica` | 27 | -0.0397 | 0.0948 | **0.0881** |
+| `baja-contemplativa` | 9 | 0.0221 | 0.1236 | 0.1206 |
+| `baja-ritmica` | 21 | -0.0532 | 0.0961 | 0.0916 |
+| `incrementable-decreciente` | 23 | 0.0667 | 0.0882 | 0.0860 |
+
+Fuentes: `fewshot-resultados.md`.
+
+Puede faltar alguna fila: solo aparecen las que encontré en los fragmentos recuperados."
+T07;Tabla de las fases del plan few-shot y su estado;fewshot-resultados#1;"{""columnas"": [""Estado"", ""Artefactos""], ""filas"": [""Preparación — caché de embeddings"", ""0 — Separabilidad"", ""1 — Baseline leave-one-out con multi-prototipo"", ""2 — Curva k-shot"", ""3 — Gate híbrido para `incrementable-decreciente`""], ""filas_ausentes"": [], ""columnas_ausentes"": []}";"| Fase del plan | Estado | Artefactos |
+| --- | --- | --- |
+| Preparación — caché de embeddings | Ejecutada | `fewshot/cache/`: 96 archivos `.npy`, uno por canción |
+| 0 — Separabilidad | Ejecutada **solo en parte** | `fewshot/separability.py`, `RESULTS/table_coefficients.csv`, `RESULTS/umap_categoria.png` |
+| 1 — Baseline leave-one-out con multi-prototipo | No ejecutada | No existen `prototypes.py`, `leave_one_out.py` ni `fase1_baseline.md` |
+| 2 — Curva k-shot | No ejecutada | No existen `kshot_curve.py` ni `fase2_kshot_curve.md` |
+| 3 — Gate híbrido para `incrementable-decreciente` | No ejecutada | No existe `hybrid_gate.py` |
+
+Fuentes: `fewshot-resultados.md`."
+T13;Tabla comparando Árbol de decisión, Random Forest y XGBoost en balanced accuracy sin perc_ratio;music-tagger-benchmark#8;"{""columnas"": [""n"", ""Recall"", ""Precisión"", ""F1""], ""filas"": [""`alta-agresiva`"", ""`alta-ritmica`"", ""`baja-contemplativa`"", ""`baja-ritmica`"", ""`incrementable-decreciente`""], ""filas_ausentes"": [], ""columnas_ausentes"": []}";"| Categoría | n | Recall | Precisión | F1 |
+| --- | --- | --- | --- | --- |
+| `alta-agresiva` | 16 | 75.0 % | 63.2 % | 68.6 % |
+| `alta-ritmica` | 27 | 70.4 % | 79.2 % | 74.5 % |
+| `baja-contemplativa` | 9 | 100.0 % | 56.2 % | 72.0 % |
+| `baja-ritmica` | 21 | 61.9 % | 92.9 % | 74.3 % |
+| `incrementable-decreciente` | 23 | 78.3 % | 78.3 % | 78.3 % |
+
+Fuentes: `music-tagger-benchmark.md`."

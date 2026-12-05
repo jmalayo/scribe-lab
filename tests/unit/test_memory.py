@@ -225,3 +225,55 @@ def test_history_turns_are_validated(api_with_memory):
     )
 
     assert resp.status_code == 422
+
+
+def test_answer_history_goes_into_the_generator_prompt_before_the_context():
+
+    llm = FakeLLM()
+    config = make_config(memory={"enabled": True, "answer_history": True})
+    pipeline = make_pipeline(config=config, llm=llm, rewriter=FakeRewriter())
+    pipeline.run("Ponlo en una tabla.", history=HISTORY)
+    prompt = llm.prompts[-1]
+
+    assert "Conversación previa" in prompt
+    assert prompt.index("Usuario: ¿Qué métrica usa el benchmark?") < prompt.index("Contexto:")
+
+
+def test_answer_history_off_keeps_the_prompt_without_history():
+
+    llm = FakeLLM()
+    memory_pipeline(llm=llm).run("Ponlo en una tabla.", history=HISTORY)
+
+    assert "Conversación previa" not in llm.prompts[-1]
+
+
+def test_reuse_sources_appends_previous_chunks_not_already_retrieved():
+
+    from tests.unit.test_pipeline import make_chunk
+
+    config = make_config(memory={"enabled": True, "reuse_sources": 2})
+    pipeline = make_pipeline(config=config, rewriter=FakeRewriter())
+    previous = [make_chunk(0, 0.5), make_chunk(90, 0.5), make_chunk(91, 0.5), make_chunk(92, 0.5)]
+    result = pipeline.run("Ponlo en una tabla.", history=HISTORY, previous_chunks=previous)
+    ids = [c["chunk_id"] for c in result.chunks]
+
+    assert ids[-2:] == ["c90", "c91"]
+    assert ids.count("c0") == 1
+
+
+def test_without_previous_sources_the_question_is_searched_literally():
+
+    rewriter = FakeRewriter()
+    result = memory_pipeline(rewriter=rewriter).run("¿Y qué podrías mostrarme?", history=HISTORY, rewrite=False)
+
+    assert rewriter.messages == []
+    assert result.rewritten_question is None
+
+
+def test_with_previous_sources_the_rewrite_is_unchanged():
+
+    rewriter = FakeRewriter()
+    result = memory_pipeline(rewriter=rewriter).run("¿Y por qué varía?", history=HISTORY)
+
+    assert len(rewriter.messages) == 1
+    assert result.rewritten_question == "¿Por qué varía tanto la balanced accuracy?"

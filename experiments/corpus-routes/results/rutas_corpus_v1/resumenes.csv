@@ -1,0 +1,151 @@
+corrida;documento;resumen
+1;PLAN-fewshot-mert-prototipos.md;"1. Documento: PLAN-fewshot-mert-prototipos.md
+2. Estado de entrada: DSP cerrado (`REPORT-002`), Random Forest como referencia honesta (48.9% ± 13.3, balanced accuracy, 5-fold CV, 96 canciones bien etiquetadas).
+3. Prerrequisitos: Backbone `m-a-p/MERT-v1-95M` (HuggingFace), Hardware GPU liviana alcanza (RTX 5060/5080); CPU funciona para 96 canciones, solo más lento, Caché obligatorio de embeddings guardados en `.npy` por canción.
+4. Estructura de carpetas: `music-tagger-benchmark/` con carpetas `fewshot/` y `shared/`.
+5. Fase 0 — Verificar separabilidad antes de construir nada (medio día): Se embeben las 96 canciones con MERT, se proyecta a 2D con UMAP dos veces.
+6. Fase 1 — Baseline de prototipos con leave-one-out (1 día): Se calculan los prototipos usando las otras 95 canciones, se clasifica cada canción por prototipo más cercano.
+7. Fase 2 — Curva de k-shot: Se repite la Fase 1, pero construyendo los prototipos con solo K canciones elegidas al azar por categoría.
+8. Fase 3 — Resolver `incrementable-decreciente`: Se aplica un gate híbrido, reusando DSP sin tocarlo.
+9. Fase 4 — Flujo de producto (después de validar Fases 0-3): Solo si el resultado de las fases anteriores lo justifica, se permite al usuario subir playlist y elegir K canciones por categoría.
+10. Regla de reporte, heredada sin excepción: Cada `RESULTS.md` sigue el mismo formato que `REPORT-002` y el ADR de HPSS."
+1;async-music-fetch-engine-README.md;"1. El documento trata sobre un subproyecto de una solución orientada al análisis de sonido mediante *machine learning* supervisado, que consiste en un sistema de descarga física de música para la obtención y almacenamiento de archivos de audio en el formato configurado a partir de URL públicas de YouTube/YouTube Music o de playlists personales del servicio de *streaming* Spotify.
+
+2. Los resultados incluyen la capacidad de descargar música de YouTube y Spotify, con un total de 54 tracks en una playlist de Spotify descargados en 6.6 segundos, lo que representa una reducción significativa del tiempo de respuesta.
+
+3. La arquitectura del proyecto incluye dos reglas que mantienen a `musictools` genuinamente reusable fuera de este proyecto: nunca importar de `app` y nunca leer `.env` ni resolver rutas desde `__file__`.
+
+4. El proyecto utiliza Docker para correr en un contenedor, lo que permite la ejecución de la API de manera persistente y accesible desde otro dispositivo en la LAN.
+
+5. La API ofrece varias rutas para interactuar con el sistema, incluyendo la descarga de URLs sueltas y playlists completas de Spotify, la visualización del estado de los jobs y la autenticación con Spotify.
+
+6. El proyecto utiliza la licencia MIT."
+1;fewshot-resultados.md;"*   El documento es un informe sobre los resultados de una fase de un plan de investigación, específicamente la fase 0, que se refiere a la separabilidad de las canciones en categorías.
+*   Los resultados de la fase 0 se ejecutaron solo en parte, ya que la fase 1 (baseline leave-one-out con multi-prototipo) y la fase 2 (curva k-shot) no se ejecutaron.
+*   La fase 0 se ejecutó con un modelo de MERT (Multitask Embedding Representation Transformer) y se calcularon los embeddings de las canciones.
+*   Los resultados de la fase 0 incluyen una tabla de coeficientes y una imagen de UMAP (Uniform Manifold Approximation and Projection) que muestran la separabilidad de las canciones en categorías.
+*   La tabla de coeficientes muestra la silhouette promedio de las canciones de cada categoría y la distancia coseno promedio entre las canciones de la categoría de la fila y las de cada columna.
+*   Los resultados de la fase 0 muestran que las categorías `alta-agresiva` y `incrementable-decreciente` tienen silhouette positivos más altos y las menores distancias intra-categoría.
+*   La fase 0 también muestra que las categorías `baja-contemplativa` y `baja-ritmica` tienen silhouette negativo, lo que indica que no están bien separadas.
+*   Los resultados de la fase 0 no incluyen una decisión registrada de seguir, no seguir o seguir con ajuste, ya que el criterio de corte no se aplicó debido a la falta de silhouette por género.
+*   La fase 0 se ejecutó con un modelo de MERT que no fue fine-tuned y se corrió en GPU si había CUDA disponible y en CPU si no.
+*   Los resultados de la fase 0 se guardaron en archivos como `table_coefficients.csv` y `umap_categoria.png` en la carpeta `fewshot/RESULTS/`."
+1;music-tagger-benchmark.md;"* El documento es un análisis y benchmark de clasificación musical mediante técnicas de DSP y ML supervisado.
+* Se realizaron 4 técnicas de clasificación: formula lineal ponderada con umbrales calibrados, árbol de decisión, Random Forest y clasificación zero-shot con CLAP.
+* La ruta CLAP se eliminó del proyecto en la reestructuración de `dsp/` a `features/` + `ml/`.
+* El pipeline actual es solo DSP + ML supervisado.
+* El benchmark se realizó sobre un dataset de 96 canciones con 5 clases: alta-agresiva, alta-ritmica, baja-contemplativa, baja-ritmica y incrementable-decreciente.
+* El análisis mostró que la técnica de DSP más costosa fue HPSS, que acumula ~87% del tiempo de extracción por segmento.
+* La evaluación se realizó sobre 28 de las 96 canciones, estratificadas por segmento.
+* El análisis de la técnica de DSP mostró que la reducción del kernel de HPSS no mejoró la precisión, pero redujo el costo computacional.
+* La evaluación de la técnica de ML mostró que la eliminación de HPSS mejoró la precisión del modelo Random Forest.
+* La matriz de confusión del acuerdo final del router mostró que el modelo tiene dificultades para distinguir entre las categorías de ritmo y energía.
+* La evaluación de la técnica de embeddings MERT mostró que no hay un cluster limpio por categoría en el espacio crudo de MERT.
+* La contención de CPU y paralelismo mostró que la reducción del kernel de HPSS no mejoró la eficiencia computacional.
+* La normalización de `dyn_spread` y la calibración por percentiles mostraron que la raíz cuadrada es una aproximación cercana a la ley de potencia de Stevens.
+* La evaluación de la técnica de gating LRA estilo EBU R128 mostró que la técnica es efectiva para calcular la loudness de bloques de audio."
+1;tagger-music-genesis.md;"Aquí te presento las viñetas con los puntos más importantes del documento:
+
+1. El documento es histórico y no refleja el estado actual del proyecto. Los números de accuracy, tiempo y configuración pueden haber cambiado desde la última versión documentada.
+
+2. La arquitectura del sistema de clasificación de intensidad/ritmo de canciones consiste en dos rutas independientes: Route A (DSP clásico) y Route B (CLAP zero-shot). La combinación de ambas rutas se utiliza para clasificar cada canción por confianza.
+
+3. La fórmula de score para Route A es la siguiente:
+```
+score_energia = 0.35*noise_n + 0.35*onset_strength_n + 0.20*centroide_n + 0.10*(1-dyn_spread_n)
+score_ritmo   = 0.45*onset_density_n + 0.35*perc_ratio_n + 0.20*tempo_n
+```
+4. La normalización de los 9 rangos de normalización se realiza sobre percentiles reales de 95%.
+
+5. La configuración de audio se utiliza con un SR de 44100 y un N_FFT de 4096, lo que reduce la ventana temporal real a la mitad.
+
+6. La métrica de evaluación es la accuracy global vs. la balanced accuracy. La optimización de la accuracy global sobre clases desbalanceadas produce un punto ciego real.
+
+7. La fuente de etiquetas es una hoja de Excel de canciones, columnas `music_name`, `genre`, `album`, `categorico` (etiqueta humana), `procesar` (flag de cola de extracción).
+
+8. Hay varios bugs conocidos al momento de este documento, incluyendo:
+* Mismatch de esquema de columnas entre el summary de features más reciente y el clasificador.
+* Resumibilidad rota entre corridas.
+* Crash al loguear fallos.
+
+9. Hay varias pendientes técnicas abiertas, incluyendo:
+* Confirmar si `ONSET_GATE_PCT=50` es un cambio intencional.
+* Validar `kernel_size=15` para HPSS con el mismo criterio estadístico riguroso que rechazó `kernel_size=9`.
+* Correr la comparación completa entre prompts largos y prompts cortos de Route B sobre el dataset completo.
+* Evaluar la resolución de casos ambiguos vía CLAP sobre el conjunto completo de canciones ""ambigua""."
+2;PLAN-fewshot-mert-prototipos.md;"1. El documento es un plan de investigación para una ruta few-shot con embeddings MERT + prototipos, y se trata de clasificar canciones de música.
+
+2. Los resultados de la Fase 0 muestran que MERT separa por género, no por energía/ritmo, y se recomienda seguir con un backbone distinto o una normalización por género previa al cálculo de prototipos.
+
+3. La Fase 1 muestra un baseline de prototipos con leave-one-out, y se obtiene una precisión del 48.9% ± 13.3.
+
+4. La Fase 2 muestra una curva de k-shot, y se obtiene una precisión que varía según el valor de k.
+
+5. La Fase 3 muestra un gate híbrido que reusa DSP sin tocarlo, y se obtiene una precisión mejorada.
+
+6. La Fase 4 muestra un flujo de producto que utiliza los prototipos calculados en la Fase 3, y se obtiene una precisión mejorada.
+
+7. La Fase 5 es opcional y se refiere a la implementación de LC-Protonets, que requiere re-etiquetar permitiendo múltiples categorías por canción.
+
+8. El cronograma estimado es de aproximadamente 2 días para las fases 0-3, y se considera que el plan es barato porque no requiere entrenamiento.
+
+9. Los riesgos identificados son la tendencia temporal, la variabilidad del support set elegido por el usuario, la separación por género, la pérdida de interpretabilidad frente a DSP, y el costo de cómputo por canción.
+
+10. La regla de reporte es la misma que la de HPSS, y se requiere que cada `RESULTS.md` siga el mismo formato que `REPORT-002` y el ADR de HPSS."
+2;async-music-fetch-engine-README.md;"1. El documento trata sobre un subproyecto de una solución orientada al análisis de sonido mediante *machine learning* supervisado, que consiste en un sistema de descarga física de música para la obtención y almacenamiento de archivos de audio en el formato configurado a partir de URL públicas de YouTube/YouTube Music o de playlists personales del servicio de *streaming* Spotify.
+
+2. Los resultados incluyen la capacidad de descargar música de YouTube y Spotify, con un total de 54 tracks descargados en una prueba con una playlist de 54 tracks, lo que reduce el tiempo promedio por canción de ~38-39 segundos a ~6.6 segundos.
+
+3. La arquitectura del proyecto incluye dos reglas para mantener a `musictools` genuinamente reusable fuera de este proyecto: nunca importar de `app` y nunca leer `.env` ni resolver rutas desde `__file__`.
+
+4. El proyecto utiliza Docker para correr la API, pero no es un requisito. También se puede correr la API directamente en local con el intérprete del sistema.
+
+5. La API ofrece varias rutas para descargar música, incluyendo `/downloads/download-urls-manual` y `/downloads/download-spotify-playlist`, así como `/stages/view-download-status` y `/auth/spotify/login` para la autenticación con Spotify.
+
+6. La API utiliza OAuth para autenticar con Spotify y obtener un token de acceso, que se almacena en la base de datos SQLite.
+
+7. El proyecto utiliza `yt-dlp` para descargar música de YouTube y `ffmpeg` para normalizar el audio.
+
+8. La base de datos SQLite se utiliza para almacenar la información de los tracks descargados, incluyendo el título, el artista, la duración y el formato del archivo.
+
+9. El proyecto utiliza `Alembic` para gestionar las migraciones de la base de datos.
+
+10. La licencia del proyecto es MIT."
+2;fewshot-resultados.md;"*   El documento trata sobre los resultados ejecutados de la ruta few-shot planificada en `PLAN-fewshot-mert-prototipos.md`, verificados contra el código de `fewshot/` y los archivos de `fewshot/RESULTS/`.
+*   La Fase 0 quedó incompleta respecto a lo planificado, ya que solo se calculó la versión por categoría y no se aplicó el criterio de corte de frenar si el silhouette por categoría queda notablemente por debajo del silhouette por género.
+*   Los resultados de la Fase 0 (solo por categoría) incluyen un silhouette global de 0.0085 y una tabla por categoría con silhouettes promedio de las canciones de cada categoría y distancias coseno promedio entre las canciones de la categoría de la fila y las de cada columna.
+*   La lectura de los resultados muestra que algunas categorías tienen silhouette positivos más altos y menores distancias intra-categoría, mientras que otras tienen silhouette negativo y distancias intra-categoría más altas.
+*   El documento también menciona que no hay ninguna accuracy de clasificación por prototipos y que la única referencia de desempeño sigue siendo el Random Forest sobre features DSP (48.9 % ± 13.3 de balanced accuracy, 5-fold).
+*   La Fase 0 no se ejecutó completamente, ya que no se calculó el silhouette por género y no se aplicó el criterio de corte.
+*   El documento también menciona que no se ejecutó la Fase 1 (baseline leave-one-out con multi-prototipo), la Fase 2 (curva k-shot) y la Fase 3 (gate híbrido para `incrementable-decreciente`)."
+2;music-tagger-benchmark.md;"* El documento es un análisis y benchmark de clasificación musical mediante técnicas de DSP y ML supervisado.
+* La prueba de optimización de HPSS (High-Pass Filter Short-Time) no fue exitosa, ya que ninguna variante del kernel pasó el umbral de aceptación.
+* La feature `perc_ratio` se eliminó del pipeline de extracción debido a su alto costo computacional y su impacto negativo en la precisión del modelo.
+* La optimización de la calibración de `perc_ratio` no fue exitosa, ya que la extrapolación lineal del desvío a kernel=31 no fue precisa.
+* La matriz de confusión del acuerdo final del router muestra que el modelo tiene dificultades para separar categorías que no están bien definidas, como `alta-agresiva` y `incrementable-decreciente`.
+* La evaluación de embeddings MERT no fue exitosa, ya que el valor global del silhouette score es cero, lo que indica que las categorías no se pueden separar en el espacio de embeddings.
+* La contención de CPU y el paralelismo no fueron evaluados de manera exhaustiva, pero se observa que el uso de 16 workers aumenta significativamente el tiempo de procesamiento.
+* La normalización de `dyn_spread` y la calibración por percentiles fueron evaluadas, pero no se encontraron problemas significativos.
+* La prueba de gating LRA estilo EBU R128 no fue evaluada."
+2;tagger-music-genesis.md;"Aquí te presento las viñetas con los puntos más importantes del documento:
+
+1. El documento es histórico y no refleja el estado actual del proyecto. Los números de accuracy, tiempo y configuración mencionados en el documento pueden no ser los actuales.
+
+2. La arquitectura del sistema de clasificación de intensidad/ritmo de canciones consiste en dos rutas independientes: Route A (DSP clásico) y Route B (CLAP zero-shot). La combinación de ambas rutas se utiliza para clasificar cada canción por confianza.
+
+3. La fórmula de score para Route A es la siguiente:
+```
+score_energia = 0.35*noise_n + 0.35*onset_strength_n + 0.20*centroide_n + 0.10*(1-dyn_spread_n)
+score_ritmo   = 0.45*onset_density_n + 0.35*perc_ratio_n + 0.20*tempo_n
+```
+4. La normalización de los 9 rangos de normalización se realiza sobre percentiles reales de los datos.
+
+5. La configuración de audio se utiliza con un SR de 44100 y un N_FFT de 4096.
+
+6. La métrica de evaluación es la accuracy global vs. balanced accuracy. Optimizar accuracy global sobre clases desbalanceadas produce un punto ciego real.
+
+7. La fuente de etiquetas es una hoja de Excel de canciones con columnas `music_name`, `genre`, `album`, `categorico` y `procesar`.
+
+8. Hay algunos bugs conocidos al momento de este documento, como el mismatch de esquema de columnas entre el summary de features y el clasificador, y el crash al loguear fallos.
+
+9. Hay algunas pendientes técnicas abiertas, como confirmar si `ONSET_GATE_PCT=50` es un cambio intencional, y correr la comparación completa entre prompts largos y prompts cortos de Route B sobre el dataset completo."

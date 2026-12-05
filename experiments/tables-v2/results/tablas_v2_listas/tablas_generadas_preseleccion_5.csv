@@ -1,0 +1,33 @@
+tabla;pedido;tabla_elegida;seleccion;markdown
+T01;Compárame 1, 3 y 16 workers con HPSS: reloj de pared total y tiempo real por canción;music-tagger-benchmark#1;"{""columnas"": [""Reloj de pared total (s)"", ""Tiempo real por canción (s)""], ""filas"": [""workers_16"", ""workers_3"", ""workers_1""], ""filas_ausentes"": [], ""columnas_ausentes"": []}";"| Etapa | Reloj de pared total (s) | Tiempo real por canción (s) |
+| --- | --- | --- |
+| workers_16 | 103.48 | **3.70** |
+| workers_3 | 178.89 | **6.39** |
+| workers_1 | 379.62 | **13.56** |
+
+Fuentes: `music-tagger-benchmark.md`."
+T05;Lista en una tabla las clases del dataset y cuántas canciones tiene cada una;music-tagger-benchmark#9;"{""columnas"": [""Clases"", ""Silhouette""], ""filas"": [""`categoria_humano`""], ""filas_ausentes"": [], ""columnas_ausentes"": []}";"| Coloreado por | Clases | Silhouette |
+| --- | --- | --- |
+| `categoria_humano` | 5 | 0.0085 |
+
+Fuentes: `music-tagger-benchmark.md`.
+
+Puede faltar alguna fila: solo aparecen las que encontré en los fragmentos recuperados."
+T07;Tabla de las fases del plan few-shot y su estado;fewshot-resultados#1;"{""columnas"": [""Estado"", ""Artefactos""], ""filas"": [""Preparación — caché de embeddings"", ""0 — Separabilidad"", ""1 — Baseline leave-one-out con multi-prototipo"", ""2 — Curva k-shot"", ""3 — Gate híbrido para `incrementable-decreciente`""], ""filas_ausentes"": [], ""columnas_ausentes"": []}";"| Fase del plan | Estado | Artefactos |
+| --- | --- | --- |
+| Preparación — caché de embeddings | Ejecutada | `fewshot/cache/`: 96 archivos `.npy`, uno por canción |
+| 0 — Separabilidad | Ejecutada **solo en parte** | `fewshot/separability.py`, `RESULTS/table_coefficients.csv`, `RESULTS/umap_categoria.png` |
+| 1 — Baseline leave-one-out con multi-prototipo | No ejecutada | No existen `prototypes.py`, `leave_one_out.py` ni `fase1_baseline.md` |
+| 2 — Curva k-shot | No ejecutada | No existen `kshot_curve.py` ni `fase2_kshot_curve.md` |
+| 3 — Gate híbrido para `incrementable-decreciente` | No ejecutada | No existe `hybrid_gate.py` |
+
+Fuentes: `fewshot-resultados.md`."
+T13;Tabla comparando Árbol de decisión, Random Forest y XGBoost en balanced accuracy sin perc_ratio;music-tagger-benchmark#6;"{""columnas"": [""Con `perc_ratio`"", ""Sin `perc_ratio`"", ""Δ""], ""filas"": [""Árbol de decisión"", ""**Random Forest**""], ""filas_ausentes"": [""XGBoost""], ""columnas_ausentes"": [""Con `perc_ratio`"", ""Sin `perc_ratio`"", ""Δ""]}";"| Modelo | Con `perc_ratio` | Sin `perc_ratio` | Δ |
+| --- | --- | --- | --- |
+| Árbol de decisión | 47.3 % ± 15.9 | 37.2 % ± 13.1 | **-10.1** |
+| **Random Forest** | **52.5 % ± 13.6** | **48.9 % ± 13.3** | **-3.6** |
+| XGBoost | no encontrado | no encontrado | no encontrado |
+
+Fuentes: `music-tagger-benchmark.md`."
+T14;Tabla del costo por consulta en dólares de Nova Micro y Nova Lite;ninguna;"{""columnas"": [], ""filas"": [], ""filas_ausentes"": [], ""columnas_ausentes"": [""Tabla del costo por consulta en dólares de Nova Micro y Nova Lite""]}";"| Fila | Tabla del costo por consulta en dólares de Nova Micro y Nova Lite |
+| --- | --- |"

@@ -1,0 +1,222 @@
+{
+ "exp": "tablas_v2_listas",
+ "ajuste": null,
+ "modelo": "llama3.2:3b",
+ "validacion_sin_llm": {
+  "esperadas_como_respuesta": {
+   "celdas_correctas": "86/86",
+   "por_tabla": {
+    "T01": "6/6",
+    "T02": "6/6",
+    "T03": "6/6",
+    "T04": "4/4",
+    "T05": "5/5",
+    "T06": "4/4",
+    "T07": "5/5",
+    "T08": "6/6",
+    "T09": "5/5",
+    "T10": "10/10",
+    "T11": "4/4",
+    "T12": "20/20",
+    "T13": "3/3",
+    "T14": "2/2"
+   },
+   "inventadas": {},
+   "no_encontrado_T13_T14": "3/3"
+  },
+  "respuesta_erronea": {
+   "celdas_correctas": "0/86",
+   "por_tabla": {
+    "T01": "0/6",
+    "T02": "0/6",
+    "T03": "0/6",
+    "T04": "0/4",
+    "T05": "0/5",
+    "T06": "0/4",
+    "T07": "0/5",
+    "T08": "0/6",
+    "T09": "0/5",
+    "T10": "0/10",
+    "T11": "0/4",
+    "T12": "0/20",
+    "T13": "0/3",
+    "T14": "0/2"
+   },
+   "inventadas": {
+    "T01": [
+     "999.999 inventado",
+     "999.999 inventado",
+     "999.999 inventado",
+     "999.999 inventado",
+     "999.999 inventado",
+     "999.999 inventado"
+    ],
+    "T02": [
+     "999.999 inventado",
+     "999.999 inventado",
+     "999.999 inventado",
+     "999.999 inventado",
+     "999.999 inventado",
+     "999.999 inventado"
+    ],
+    "T03": [
+     "999.999 inventado",
+     "999.999 inventado",
+     "999.999 inventado",
+     "999.999 inventado",
+     "999.999 inventado",
+     "999.999 inventado"
+    ],
+    "T04": [
+     "999.999 inventado",
+     "999.999 inventado",
+     "999.999 inventado",
+     "999.999 inventado"
+    ],
+    "T05": [
+     "999.999 inventado",
+     "999.999 inventado",
+     "999.999 inventado",
+     "999.999 inventado",
+     "999.999 inventado"
+    ],
+    "T06": [
+     "999.999 inventado",
+     "999.999 inventado",
+     "999.999 inventado",
+     "999.999 inventado"
+    ],
+    "T07": [
+     "999.999 inventado",
+     "999.999 inventado",
+     "999.999 inventado",
+     "999.999 inventado",
+     "999.999 inventado"
+    ],
+    "T08": [
+     "999.999 inventado",
+     "999.999 inventado",
+     "999.999 inventado",
+     "999.999 inventado",
+     "999.999 inventado",
+     "999.999 inventado"
+    ],
+    "T09": [
+     "999.999 inventado",
+     "999.999 inventado",
+     "999.999 inventado",
+     "999.999 inventado",
+     "999.999 inventado"
+    ],
+    "T10": [
+     "999.999 inventado",
+     "999.999 inventado",
+     "999.999 inventado",
+     "999.999 inventado",
+     "999.999 inventado",
+     "999.999 inventado",
+     "999.999 inventado",
+     "999.999 inventado",
+     "999.999 inventado",
+     "999.999 inventado"
+    ],
+    "T11": [
+     "999.999 inventado",
+     "999.999 inventado",
+     "999.999 inventado",
+     "999.999 inventado"
+    ],
+    "T12": [
+     "999.999 inventado",
+     "999.999 inventado",
+     "999.999 inventado",
+     "999.999 inventado",
+     "999.999 inventado",
+     "999.999 inventado",
+     "999.999 inventado",
+     "999.999 inventado",
+     "999.999 inventado",
+     "999.999 inventado",
+     "999.999 inventado",
+     "999.999 inventado",
+     "999.999 inventado",
+     "999.999 inventado",
+     "999.999 inventado",
+     "999.999 inventado",
+     "999.999 inventado",
+     "999.999 inventado",
+     "999.999 inventado",
+     "999.999 inventado"
+    ],
+    "T13": [
+     "999.999 inventado",
+     "999.999 inventado"
+    ]
+   },
+   "no_encontrado_T13_T14": "0/3"
+  },
+  "techo_con_seleccion_correcta": {
+   "celdas_correctas": "85/86",
+   "por_tabla": {
+    "T01": "6/6",
+    "T02": "6/6",
+    "T03": "6/6",
+    "T04": "4/4",
+    "T05": "5/5",
+    "T06": "4/4",
+    "T07": "5/5",
+    "T08": "5/6",
+    "T09": "5/5",
+    "T10": "10/10",
+    "T11": "4/4",
+    "T12": "20/20",
+    "T13": "3/3",
+    "T14": "2/2"
+   },
+   "inventadas": {},
+   "no_encontrado_T13_T14": "3/3"
+  },
+  "techo_detalle_fallos": [
+   {
+    "tabla": "T08",
+    "fila_esperada": "MIN_SCORE",
+    "columna_esperada": "Por defecto",
+    "esperado": "Default: 60",
+    "fila_generada": "",
+    "columna_generada": "detalle",
+    "mostrado": "",
+    "estado": "sin_celda",
+    "motivo": "fila_faltante",
+    "correcta": false
+   }
+  ],
+  "techo_alcanza_la_regla": true,
+  "celdas_minimas": 78,
+  "celdas_alcanzables": 85,
+  "celdas_totales": 86
+ },
+ "evaluador_valido": true,
+ "corrida": {
+  "llamadas_llm": 8,
+  "detenido_en": "corte: errores 9 > 8 permitidos",
+  "tablas_corridas": [
+   "T01",
+   "T05",
+   "T07",
+   "T13"
+  ],
+  "celdas_correctas": "10/19",
+  "por_tabla": {
+   "T01": "0/6",
+   "T05": "5/5",
+   "T07": "5/5",
+   "T13": "0/3"
+  },
+  "inventadas": {},
+  "no_encontrado_T13_T14": "0/1"
+ },
+ "llamadas_llm": 8,
+ "detenido_en": "corte: errores 9 > 8 permitidos",
+ "cumple": false,
+ "duracion_s": 6
+}

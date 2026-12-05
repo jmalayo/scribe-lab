@@ -1,0 +1,9 @@
+- Es un documento histórico: sus cifras no son las vigentes; la fuente vigente es `music-tagger-benchmark.md`.
+- Arquitectura de dos rutas (A: DSP clásico, B: CLAP zero-shot) combinadas con un router de confianza.
+- Resultados históricos: lineal 38.7 % global, árbol 59.7 %, Random Forest 73.9 %, CLAP 16.8 %.
+- Fórmulas de score de energía y de ritmo, con normalización por percentiles p5/p95.
+- No asumir que el 73.9 % es reproducible sin re-verificar contra el dataset actual.
+- Descartes: score aditivo único (v1), reducción de 12 a 9 parámetros, etiquetado de género vía API.
+- Auditoría: el SR vigente es 22050 (no 44100).
+- Retroceso de dataset de 128 a 81 canciones documentado.
+- Bugs conocidos: mismatch de esquema de columnas, resumibilidad rota y crash al loguear fallos.

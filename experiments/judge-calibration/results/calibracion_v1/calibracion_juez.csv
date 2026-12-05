@@ -1,0 +1,761 @@
+caso;id;pregunta;respuesta_modelo;fragmentos_vistos;gold_span;respuesta_esperada;veredicto_humano
+J01;q090;¿Con qué modelo y configuración se recalculó la curva de aprendizaje, y por qué no puede responder si agregar ejemplos de clases minoritarias ayudaría?;No lo sé según el contexto proporcionado.;"[1] [music-tagger/tagger-music-genesis.md] . Sigue sin poder responder si agregar específicamente más ejemplos de las clases minoritarias ayudaría, porque la curva mezcla clases proporcionalmente al subsamplear.
+
+[2] [music-tagger/tagger-music-genesis.md] > acá y difiere del benchmark está superado — se conserva por su valor de razonamiento (qué se > intentó, qué falló, por qué), no porque siga siendo el estado actual del proyecto.
+
+[3] [music-tagger/tagger-music-genesis.md] Optimizar accuracy global sobre clases desbalanceadas produce un punto ciego real: el optimizador sacrifica por completo la clase minoritaria (0% de acierto en 5/5 folds de cross-validation) para afinar mejor la clase mayoritaria
+
+[4] [music-tagger/PLAN-fewshot-mert-prototipos.md] ### 0.2 Qué es el ""caché"" y por qué es obligatorio
+
+[5] [music-tagger/music-tagger-benchmark.md] . Se prefiere sobre accuracy global porque optimizar accuracy global sobre clases desbalanceadas produce un punto ciego real: el optimizador sacrifica por completo la clase minoritaria para afinar mejor la clase mayoritaria, algo que balanced accuracy penaliza directamente.
+
+[6] [music-tagger/fewshot-resultados.md] ## Qué se ejecutó y qué no No hay ninguna accuracy de clasificación por prototipos: la única referencia de desempeño sigue siendo el Random Forest sobre features DSP (48.9 % ± 13.3 de balanced accuracy, 5-fold).
+
+| Fase del plan | Estado | Artefactos |
+| --- | --- | --- |
+| Preparación — caché de embeddings | Ejecutada | `fewshot/cache/`: 96 archivos `.npy`, uno por canción |
+| 0 — Separabilidad | Ejecutada **solo en parte** | `fewshot/separability.py`, `RESULTS/table_coefficients.csv`, `RESULTS/umap_categoria.png` |
+| 1 — Baseline leave-one-out con multi-prototipo | No ejecutada | No existen `prototypes.py`, `leave_one_out.py` ni `fase1_baseline.md` |
+| 2 — Curva k-shot | No ejecutada | No existen `kshot_curve.py` ni `fase2_kshot_curve.md` |
+| 3 — Gate híbrido para `incrementable-decreciente` | No ejecutada | No existe `hybrid_gate.py` |
+
+[7] [music-tagger/PLAN-fewshot-mert-prototipos.md] distintos conviviendo en las mismas 5 categorías). Si eso pasa, **no se sigue a la Fase 1** sin antes decidir un backbone distinto o una normalización por género previa al cálculo de prototipos.
+
+[8] [music-tagger/music-tagger-benchmark.md] Sin alcance actual del ~70-80% de balanced accuracy, evidencia que motiva la migración a redes prototípicas (few-shot) sobre embeddings de MERT, ademas de eliminar la calibración global por género y permitir que el usuario defina categorías con pocos ejemplos, reemplazando las fijadas en
+
+[9] [music-tagger/tagger-music-genesis.md] Confirmado contra `ml/runs/confidence_routing_12.csv`: existe una corrida real de **81 canciones etiquetadas**, con clases minoritarias `alta-agresiva=6` y `baja-contemplativa=7` — coincide exacto con lo documentado en su momento
+
+[10] [music-tagger/music-tagger-benchmark.md] > **Advertencia:** ambos modelos empeoran al remover `perc_ratio` y la feature quedó en el top 2 de importancia — la justificación estadística (intervalos solapados) sostiene la decisión, pero es débil; ameritaría revalidar con un dataset más grande";árbol de decisión, 8 puntos vía `np.linspace(0.3, 1.0, 8)`, 5-fold, `random_state=42` || la curva mezcla clases proporcionalmente al subsamplear;Con Evaluator.learning_curve() de ml/evaluation.py: árbol de decisión, 8 puntos (np.linspace(0.3, 1.0, 8)), 5-fold y random_state=42, corrido con python -m ml.train --learning-curve sobre el CSV de features existente, sin reprocesar audio. No puede responder lo de las clases minoritarias porque la curva mezcla clases proporcionalmente al subsamplear.;
+J02;q019;¿Qué efecto tuvo cambiar SR de 22050 a 44100 sin ajustar n_fft/hop_length inicialmente, y sigue vigente ese cambio?;No se pudo determinar si el cambio a 44100 nunca llegó a aplicarse de forma permanente en el pipeline real, o si se aplicó y después se revirtió sin dejar registro.;"[1] [music-tagger/tagger-music-genesis.md] La mecánica descrita en la sección ""Configuración de audio"" (subir SR sin ajustar `n_fft`/`hop_length` reduce a la mitad la ventana temporal real y descalibra las constantes LO/HI) es correcta en principio DSP, y la corrección propuesta (fijar `N_FFT=4096`/`HOP_LENGTH=1024`) tiene sentido
+
+[2] [music-tagger/tagger-music-genesis.md] . **Verificado 2026-08-18 contra el código real (**`features/config.py`**): el SR actual es 22050, no 44100.** No quedó registro de si el cambio a 44100 nunca se aplicó de forma permanente o si se revirtió después — ver sección 9 para el detalle de esta verificación.
+
+[3] [music-tagger/tagger-music-genesis.md] . Pero verificado contra el código real (`features/config.py`) el 2026-08-18: **el SR vigente hoy es 22050**, no 44100, y no hay `N_FFT`/`HOP_LENGTH` explícitos en `features/extract.py` — consistente con que a 22050 no se necesitan (los defaults de librosa ya dan la ventana correcta a esa
+
+[4] [music-tagger/tagger-music-genesis.md] . Confirmado independientemente en `definitions/PLAN-fewshot-mert-prototipos.md`: *""DSP usa 22050 Hz""*. No se pudo determinar si el cambio a 44100 nunca llegó a aplicarse de forma permanente en el pipeline real, o si se aplicó y después se revirtió sin dejar registro.
+
+[5] [music-tagger/tagger-music-genesis.md] - `N_FFT=4096` / `HOP_LENGTH=1024` explícitos (mantienen la ventana temporal ~93ms/~23ms tras subir el SR). - `librosa.feature.rms` y `zero_crossing_rate` **no** aceptan `n_fft` (usan `frame_length`) — pasarles `n_fft` tira `TypeError`.
+
+[6] [music-tagger/tagger-music-genesis.md] - `ONSET_GATE_PCT`: el valor documentado como vigente es 60; hay evidencia de una edición a 50 sin confirmar (ver Pendientes).
+
+[7] [music-tagger/PLAN-fewshot-mert-prototipos.md] lo que ya venías procesando. La única diferencia es el sample rate (DSP usa 22050 Hz; MERT exige 24000 Hz), así que el resample se hace específicamente para este pipeline:
+
+[8] [music-tagger/tagger-music-genesis.md] . Cambiar a balanced accuracy (promedio simple del recall por categoría) sube el acierto de la clase minoritaria de 0-12.5% a 25-50%, a costa de accuracy global. Trade-off medido pero sin decisión cerrada sobre cuál métrica usar para el caso de uso real.
+
+[9] [music-tagger/tagger-music-genesis.md] Antes del modelo de dos ejes (`score_energia`/`score_ritmo`, sección 2), la primera versión usaba un único `score` aditivo: `0.40*rms_n + 0.35*onset_n + 0.25*tempo_n`
+
+[10] [music-tagger/tagger-music-genesis.md] entre ambas mediciones (o hay duplicación de datos), no que el cambio no tenga efecto real.";**Verificado 2026-08-18 contra el código real (**`features/config.py`**): el SR actual es 22050, no 44100.**;"Subir el SR sin ajustar n_fft/hop_length reduce a la mitad la ventana temporal real y descalibra las constantes LO/HI; la corrección propuesta en su momento fue fijar N_FFT=4096/HOP_LENGTH=1024. Verificado el 2026-08-18 contra el código real (features/config.py): el SR vigente hoy es 22050, no 44100, confirmado también en definitions/PLAN-fewshot-mert-prototipos.md (""DSP usa 22050 Hz""). No se pudo confirmar si el cambio a 44100 nunca se aplicó de forma permanente o si se revirtió después.";
+J03;q052;¿Redujo el sobreajuste fijar a mano 3 de los 12 parámetros de la calibración lineal?;No lo sé según el contexto proporcionado.;"[1] [music-tagger/tagger-music-genesis.md] ### Reducción de 12 a 9 parámetros en la calibración lineal — no resolvió el sobreajuste
+
+[2] [music-tagger/music-tagger-benchmark.md] % ± 13.3 de balanced accuracy (5-fold), 12 features en el modelo, sin constantes de calibración de `perc_ratio`.
+
+[3] [music-tagger/tagger-music-genesis.md] . Resultado: train 57.5%, test 46.1% ± 7.0 — **la brecha no se achicó** (11.4 puntos vs. 11.0 originales); sí bajó la varianza entre folds (±9.2→±7.0), pero el sobreajuste en sí no venía principalmente de esas 3 dimensiones.
+
+[4] [music-tagger/music-tagger-benchmark.md] **Correlación de Spearman** (validación de kernels de HPSS reducidos, tabla ""Reducción del kernel""): Spearman mide si el ORDEN relativo entre segmentos se conserva, no el valor absoluto — relevante porque tanto la calibración por percentiles como los cortes del árbol dependen del orden, no
+
+[5] [music-tagger/tagger-music-genesis.md] Una validación cruzada (5-fold) detectó una brecha real entre train y test calibrando los 12 pesos/umbrales del enfoque lineal: train 57.1%, test 46.2% ± 9.2. Se probó fijar a mano 3 de los pesos de menor importancia relativa para reducir grados de libertad
+
+[6] [music-tagger/music-tagger-benchmark.md] **Extrapolación lineal del desvío a kernel=31** (sección ""Validación de metodología""): regresión lineal por mínimos cuadrados sobre los 3 puntos de sesgo con signo medidos (kernel 17, 11, 9: +16.93 %, +30.23 %, +35.28 %), dando la recta desvío ≈ -2.276·kernel + 55.55
+
+[7] [music-tagger/music-tagger-benchmark.md] . `baja-ritmica` es el patrón inverso: precisión alta (92.9 %) pero recall bajo (61.9 %).
+
+[8] [music-tagger/tagger-music-genesis.md] . Hoy ningún script de Route A (lineal o árbol) corre de punta a punta contra el summary más nuevo sin apuntar a mano a un ID de summary anterior.
+
+[9] [music-tagger/music-tagger-benchmark.md] PoC incial realizada bajo 4 técnicas implementadas: formula lineal ponderada con umbrales calibrados, árbol de decisión, Random Forest y clasificación zero-shot con CLAP
+
+[10] [music-tagger/tagger-music-genesis.md] - El CSV curado a mano usado originalmente ya no se usa — reemplazado de punta a punta por la lectura del Excel. - `filename` se guardaba **con extensión** `.mp3` en todo el pipeline de ese momento.";**la brecha no se achicó**;"No. La brecha train-test no se achicó: pasó de 11.0 puntos (train 57.1 %, test 46.2 % ± 9.2) a 11.4 puntos (train 57.5 %, test 46.1 % ± 7.0). Solo bajó la varianza entre folds (±9.2 a ±7.0); el sobreajuste no venía principalmente de esas 3 dimensiones.";
+J04;q046;¿Por qué se redujo de 0.25 a 0.10 el peso de (1-dyn_spread) en el score de energía?;Se redujo el peso de (1-dyn_spread) de 0.25 a 0.10 para no penalizar estructuras legítimas de canciones con dinámica alta, como la verso-quieto/coro-fuerte. Esto se hizo para evitar castigar canciones con una dinámica alta por diseño de la canción, en lugar de por intensidad pareja. El peso se redujo a 0.10 para evitar penalizar esa estructura legítima.;"[1] [music-tagger/tagger-music-genesis.md] En una iteración intermedia del score de energía, un peso alto en el componente de dispersión dinámica castigaba canciones con estructura verso-quieto/coro-fuerte (dinámica alta por diseño de la canción, no por intensidad pareja) — se bajó a 0.10 para no penalizar esa estructura legítima
+
+[2] [music-tagger/tagger-music-genesis.md] ### Peso de `(1-dyn_spread)` reducido de 0.25 a 0.10
+
+[3] [music-tagger/tagger-music-genesis.md] ## 8. Intentos descartados en el camino a las fórmulas y modelos actuales ### Score aditivo único (v1) — descartado por ceguera a la energía real
+
+[4] [music-tagger/music-tagger-benchmark.md] baja-ritmica 1 0 0 13 0 incrementable-decreciente 0 3 0 2 18
+
+[5] [music-tagger/async-music-fetch-engine-README.md] . En una prueba con una playlist de 54 tracks, esta optimización redujo el tiempo promedio por canción de ~38-39 segundos (flujo anterior basado en `spotdl`) a ~6.6 segundos.
+
+[6] [music-tagger/music-tagger-benchmark.md] . Evaluada en kernel=31 (mismo kernel a ambos lados de la comparación, donde el desvío teóricamente debería ser 0 %), la extrapolación da -15.0 % — cercano a cero dentro de la imprecisión esperable de extrapolar en línea recta más allá del rango medido (kernel≤17).
+
+[7] [music-tagger/tagger-music-genesis.md] . Tras normalizar todo a -23 LUFS, el RMS medio convergía en el 86.7% de los segmentos — el ""modulador maestro"" del score era, en la práctica, una constante
+
+[8] [music-tagger/fewshot-resultados.md] ## Qué se ejecutó y qué no No hay ninguna accuracy de clasificación por prototipos: la única referencia de desempeño sigue siendo el Random Forest sobre features DSP (48.9 % ± 13.3 de balanced accuracy, 5-fold).
+
+| Fase del plan | Estado | Artefactos |
+| --- | --- | --- |
+| Preparación — caché de embeddings | Ejecutada | `fewshot/cache/`: 96 archivos `.npy`, uno por canción |
+| 0 — Separabilidad | Ejecutada **solo en parte** | `fewshot/separability.py`, `RESULTS/table_coefficients.csv`, `RESULTS/umap_categoria.png` |
+| 1 — Baseline leave-one-out con multi-prototipo | No ejecutada | No existen `prototypes.py`, `leave_one_out.py` ni `fase1_baseline.md` |
+| 2 — Curva k-shot | No ejecutada | No existen `kshot_curve.py` ni `fase2_kshot_curve.md` |
+| 3 — Gate híbrido para `incrementable-decreciente` | No ejecutada | No existe `hybrid_gate.py` |
+
+[9] [music-tagger/tagger-music-genesis.md] Antes del modelo de dos ejes (`score_energia`/`score_ritmo`, sección 2), la primera versión usaba un único `score` aditivo: `0.40*rms_n + 0.35*onset_n + 0.25*tempo_n`
+
+[10] [music-tagger/PLAN-fewshot-mert-prototipos.md] ### 0.2 Qué es el ""caché"" y por qué es obligatorio";castigaba canciones con estructura verso-quieto/coro-fuerte;Porque un peso alto castigaba canciones con estructura verso-quieto/coro-fuerte, cuya dinámica alta es parte del diseño de la canción y no señal de intensidad pareja. Se bajó a 0.10 para no penalizar esa estructura legítima.;
+J05;SR23;¿Qué tasa de muestreo usa CLAP internamente?;CLAP usa una tasa de muestreo de 24000 Hz;"[1] [music-tagger/tagger-music-genesis.md] Un checkpoint concreto de CLAP puede estar degenerado sin errores visibles: `logit_scale ≈ 1.03` (un CLAP bien calibrado tiene ~50-100) produce similitudes casi uniformes sin importar el audio de entrada — el fallo es silencioso, no una excepción
+
+[2] [music-tagger/tagger-music-genesis.md] ### Checkpoint CLAP
+
+[3] [music-tagger/tagger-music-genesis.md] CLAP con prompts largos/densos en palabras clave se sesga hacia el prompt más cargado (predijo la categoría ""agresiva"" en el 75% de los casos, muy por encima de su representación real en el dataset)
+
+[4] [music-tagger/tagger-music-genesis.md] - Evaluar la resolución de casos ambiguos vía CLAP sobre el conjunto completo de canciones ""ambigua"" — solo se verificó que corre sin error, no su accuracy real.
+
+[5] [music-tagger/fewshot-resultados.md] - Carga: `librosa.load(..., sr=24000, mono=True)` (24000 Hz es la tasa de entrenamiento de MERT; el pipeline DSP usa 22050 Hz), seguida de recorte de silencios con el mismo `TRIM_DB=45` de `features/config.py`.
+
+[6] [music-tagger/music-tagger-benchmark.md] **Los intervalos se solapan** en ambos modelos: la diferencia no es estadísticamente distinguible del ruido de muestreo (folds de ~19 canciones sobre 96). ## Decisión
+
+[7] [music-tagger/music-tagger-benchmark.md] . Con Random Forest: con `perc_ratio` [25.3 %, 79.6 %], sin `perc_ratio` [22.3 %, 75.6 %] — los intervalos se solapan, por lo que la diferencia de -3.6 puntos no es estadísticamente distinguible del ruido de muestreo.
+
+[8] [music-tagger/fewshot-resultados.md] - El silhouette usa distancia euclidiana y la tabla usa distancia coseno, así que las dos lecturas no son exactamente intercambiables.
+
+[9] [music-tagger/music-tagger-benchmark.md] . Corrigiendo por el aumento real observado por canción (+52.68 % promedio, consistente en las 28 filas) da 5373 s — pero lo real fue **7384-8276 s (+37 a +54 % sobre esa estimación ya corregida)**. Causa: con HPSS los 16 workers se sostienen saturados ~8-9 min en el lote completo vs
+
+[10] [music-tagger/music-tagger-benchmark.md] PoC incial realizada bajo 4 técnicas implementadas: formula lineal ponderada con umbrales calibrados, árbol de decisión, Random Forest y clasificación zero-shot con CLAP";;El corpus no indica la tasa de muestreo interna de CLAP.;
+J06;q122;¿Cuánto tarda MERT en calcular el embedding de una canción?;MERT tarda minutos en calcular el embedding de una canción, pero con caché, se calcula solo una vez y se leen vectores de disco en repeticiones posteriores.;"[1] [music-tagger/music-tagger-benchmark.md] - `HPSS/margen prom. por canción`: tiempo de CPU acumulado de todos los segmentos de cada canción. - `Reloj de pared total`: tiempo real de las 28 canciones con esa cantidad de workers. - `Tiempo real por canción`: `reloj de pared total ÷ 28 canciones`.
+
+[2] [music-tagger/PLAN-fewshot-mert-prototipos.md] ``` Sin caché: audio -> MERT -> embedding -> clasificar (x cientos de veces = inviable) Con caché: audio -> MERT -> embedding -> guardar .npy (x 96, UNA sola vez) leer .npy -> clasificar (x cientos de veces = instantáneo) ```
+
+[3] [music-tagger/music-tagger-benchmark.md] - Antes de medir se hace un *warm-up*: se cargan las 28 canciones una vez, sin cronometrar, para que las tres configuraciones arranquen con el mismo estado de caché de disco (ver observación más abajo)
+
+[4] [music-tagger/PLAN-fewshot-mert-prototipos.md] Caché = guardar en disco el resultado de un cálculo caro para no repetirlo. Embeber una canción con MERT es lo lento del pipeline (carga el audio, lo pasa por la red neuronal). El caché guarda cada embedding resultante en un `.npy`, y las veces siguientes lo lee del archivo en vez de
+
+[5] [music-tagger/music-tagger-benchmark.md] . un par de minutos en la muestra, y esa carga sostenida degrada el rendimiento por canción de forma no lineal (throttling/contención) — algo que una muestra corta no captura
+
+[6] [music-tagger/music-tagger-benchmark.md] la misma cantidad de canciones, porque cada tarea individual tarda más al competir por recursos limitados; el ""overhead"" reportado es la relación margen/HPSS, no una función derivada analíticamente.
+
+[7] [music-tagger/async-music-fetch-engine-README.md] . En una prueba con una playlist de 54 tracks, esta optimización redujo el tiempo promedio por canción de ~38-39 segundos (flujo anterior basado en `spotdl`) a ~6.6 segundos.
+
+[8] [music-tagger/music-tagger-benchmark.md] . Calcular percentiles p5/p95 globales sobre una distribución así de multimodal no describe a ningún grupo real dentro de ella — comprime la discriminación dentro de cada familia de género en vez de separarla
+
+[9] [music-tagger/PLAN-fewshot-mert-prototipos.md] embeddings desde el audio y cada iteración tardaría minutos; con caché, los embeddings se calculan una sola vez (las 96 canciones) y todas las repeticiones posteriores solo leen vectores de disco.
+
+[10] [music-tagger/music-tagger-benchmark.md] Promediar el embedding por canción aplana la tendencia temporal que define a `incrementable-decreciente`, y esa categoría termina absorbiendo a las otras dos categorías rítmicas en el espacio de embeddings. *Evidencia:* `umap_categoria.png`, `table_coefficients.csv`.";;"El corpus no da ese tiempo. El PLAN solo dice de forma general que embeber es lo lento del pipeline y que sin caché cada iteración de la Fase 2 pasaría de segundos a minutos; fewshot-resultados.md no reporta tiempos.";
+J07;q085;¿Qué scripts formaban Route A en la arquitectura original y qué bug impedía correrla de punta a punta contra el summary de features más reciente?;No lo sé según el contexto proporcionado.;"[1] [music-tagger/tagger-music-genesis.md] . Hoy ningún script de Route A (lineal o árbol) corre de punta a punta contra el summary más nuevo sin apuntar a mano a un ID de summary anterior.
+
+[2] [music-tagger/tagger-music-genesis.md] Route A es el enfoque principal por accuracy. Route B se usa solo como desempate en casos ambiguos. Esta es la arquitectura de la época. Más tarde `dsp/` se reestructuró en `features/` + `ml/` y Route B (CLAP) se eliminó del proyecto (ver `music-tagger-benchmark.md`).
+
+[3] [music-tagger/tagger-music-genesis.md] - El CSV curado a mano usado originalmente ya no se usa — reemplazado de punta a punta por la lectura del Excel. - `filename` se guardaba **con extensión** `.mp3` en todo el pipeline de ese momento.
+
+[4] [music-tagger/PLAN-fewshot-mert-prototipos.md] > **Documento de planificación, escrito antes de ejecutar las fases.** Lo ejecutado hasta hoy está en > `fewshot-resultados.md` y en la sección de embeddings MERT de `music-tagger-benchmark.md`. > ""Ruta B"" en este plan es la ruta few-shot con MERT; no es la Route B (CLAP zero-shot) de
+
+[5] [music-tagger/async-music-fetch-engine-README.md] > **Nota:** `POST /downloads/download-spotify-playlist` (una vez completado `/auth/spotify/login`) cubre exactamente lo mismo de punta a punta — login, listar tus playlists, traer los tracks — sin ningún CSV intermedio, directo a un job con seguimiento y reintentos
+
+[6] [music-tagger/tagger-music-genesis.md] . Tres bugs reales encontrados y corregidos en el camino: un modelo fijo retirado, un alias que resolvía a un modelo con cuota diaria (no por minuto, inutilizable con throttling), y un crash de encoding de consola con caracteres tipográficos en nombres de archivo
+
+[7] [music-tagger/async-music-fetch-engine-README.md] │ └── api/ # routers de FastAPI │ ├── scripts/ # entry points de CLI standalone (descarga batch, normalizacion) └── data/ # estado de runtime: audio descargado, cookies, cache de bloqueados
+
+[8] [music-tagger/music-tagger-benchmark.md] de estimar los rangos a mano, que fue la causa original de que features como `flatness`/`zcr` quedaran mal escaladas.
+
+[9] [music-tagger/tagger-music-genesis.md] . Pero verificado contra el código real (`features/config.py`) el 2026-08-18: **el SR vigente hoy es 22050**, no 44100, y no hay `N_FFT`/`HOP_LENGTH` explícitos en `features/extract.py` — consistente con que a 22050 no se necesitan (los defaults de librosa ya dan la ventana correcta a esa
+
+[10] [music-tagger/tagger-music-genesis.md] ## 2. Features y fórmulas de Route A (estado de la época) ### Fórmulas de score ``` score_energia = 0.35*noise_n + 0.35*onset_strength_n + 0.20*centroide_n + 0.10*(1-dyn_spread_n) score_ritmo = 0.45*onset_density_n + 0.35*perc_ratio_n + 0.20*tempo_n ```";`extract_features.py` → `classify.py` (enfoque lineal, hoy superado) → `train_tree.py` || → `KeyError: 'filename'`;Route A era extract_features.py → classify.py (enfoque lineal) → train_tree.py (DecisionTree/RandomForest), en dsp/. El bug era un mismatch de esquema: el summary más reciente usaba columnas del esquema viejo (music_name/spotify_url) y el clasificador asumía el nuevo (filename/album), lo que producía KeyError: 'filename'. Ningún script de Route A corría completo sin apuntar a mano a un summary anterior.;
+J08;q109;¿Qué hardware y qué dependencias nuevas requiere el PLAN few-shot?;No lo sé según el contexto proporcionado.;"[1] [music-tagger/PLAN-fewshot-mert-prototipos.md] # PLAN — Ruta B: clasificación few-shot con embeddings MERT + prototipos
+
+[2] [music-tagger/PLAN-fewshot-mert-prototipos.md] ### 0.2 Qué es el ""caché"" y por qué es obligatorio
+
+[3] [music-tagger/fewshot-resultados.md] # Few-shot MERT — resultados ejecutados Estado real de la ruta few-shot planificada en `PLAN-fewshot-mert-prototipos.md`, verificado contra el código de `fewshot/` y los archivos de `fewshot/RESULTS/`.
+
+[4] [music-tagger/fewshot-resultados.md] ## Qué se ejecutó y qué no No hay ninguna accuracy de clasificación por prototipos: la única referencia de desempeño sigue siendo el Random Forest sobre features DSP (48.9 % ± 13.3 de balanced accuracy, 5-fold).
+
+| Fase del plan | Estado | Artefactos |
+| --- | --- | --- |
+| Preparación — caché de embeddings | Ejecutada | `fewshot/cache/`: 96 archivos `.npy`, uno por canción |
+| 0 — Separabilidad | Ejecutada **solo en parte** | `fewshot/separability.py`, `RESULTS/table_coefficients.csv`, `RESULTS/umap_categoria.png` |
+| 1 — Baseline leave-one-out con multi-prototipo | No ejecutada | No existen `prototypes.py`, `leave_one_out.py` ni `fase1_baseline.md` |
+| 2 — Curva k-shot | No ejecutada | No existen `kshot_curve.py` ni `fase2_kshot_curve.md` |
+| 3 — Gate híbrido para `incrementable-decreciente` | No ejecutada | No existe `hybrid_gate.py` |
+
+[5] [music-tagger/fewshot-resultados.md] - Modelo: `m-a-p/MERT-v1-95M`, sin fine-tuning; corre en GPU si hay CUDA disponible y si no en CPU.
+
+[6] [music-tagger/async-music-fetch-engine-README.md] . Cuando un recurso requiere autenticación y no se dispone de cookies válidas, el sistema lo identifica como `needs_auth` y continúa con el procesamiento sin realizar la descarga.
+
+[7] [music-tagger/music-tagger-benchmark.md] . Como estas tres features de timbre concentran el 53 % de la importancia del modelo, esto es una limitación estructural del enfoque DSP — uno de los argumentos centrales para migrar a embeddings pre-entrenados (MERT) en la siguiente fase.
+
+[8] [music-tagger/PLAN-fewshot-mert-prototipos.md] alcance de este plan salvo decisión explícita posterior.
+
+[9] [music-tagger/PLAN-fewshot-mert-prototipos.md] > **Documento de planificación, escrito antes de ejecutar las fases.** Lo ejecutado hasta hoy está en > `fewshot-resultados.md` y en la sección de embeddings MERT de `music-tagger-benchmark.md`. > ""Ruta B"" en este plan es la ruta few-shot con MERT; no es la Route B (CLAP zero-shot) de
+
+[10] [music-tagger/PLAN-fewshot-mert-prototipos.md] **Entregable:** `fase0_separabilidad.md` con las dos proyecciones, los dos silhouette scores, y una decisión explícita: seguir / no seguir / seguir con ajuste. --- ## 3. Fase 1 — Baseline de prototipos con leave-one-out (1 día)";"| Hardware | GPU liviana alcanza (RTX 5060/5080); CPU funciona para 96 canciones, solo más lento | || | Dependencias nuevas | `transformers`, `torch`, `scikit-learn` (KMeans, para multi-prototipo), `umap-learn` |";Alcanza una GPU liviana (RTX 5060/5080), y la CPU también funciona para 96 canciones, solo más lento. Dependencias nuevas: transformers, torch, scikit-learn (KMeans, para multi-prototipo) y umap-learn.;
+J09;q006;Según music-tagger-benchmark.md, ¿por qué la justificación estadística para eliminar perc_ratio se describe como 'débil' pese a que la decisión final fue eliminarla?;"La justificación estadística para eliminar `perc_ratio` se describe como ""débil"" porque los intervalos solapados sostienen la decisión, pero no hay una explicación clara o sólida para justificar su eliminación.";"[1] [music-tagger/music-tagger-benchmark.md] > **Advertencia:** ambos modelos empeoran al remover `perc_ratio` y la feature quedó en el top 2 de importancia — la justificación estadística (intervalos solapados) sostiene la decisión, pero es débil; ameritaría revalidar con un dataset más grande
+
+[2] [music-tagger/music-tagger-benchmark.md] de estimar los rangos a mano, que fue la causa original de que features como `flatness`/`zcr` quedaran mal escaladas.
+
+[3] [music-tagger/music-tagger-benchmark.md] Resultados sobre las 96 canciones / 890 segmentos **Ninguna variante pasó el umbral.** Incluso el kernel más conservador (17) produjo un desvío medio de 18.8 %, ~9× por encima del umbral aceptable (2 %). ## Validación de metodología: cálculo en una sola pasada
+
+| kernel | Spearman | Desvío medio | Desvío máx. | Segmentos con desvío > 10 % | Sesgo   |
+| ------ | -------- | ------------ | ----------- | --------------------------- | ------- |
+| 17     | 0.959    | 18.8 %       | 167.3 %     | 546/890 (61 %)              | +16.9 % |
+| 11     | 0.912    | 32.2 %       | 280.9 %     | 676/890 (76 %)              | +30.2 % |
+| 9      | 0.888    | 37.5 %       | 353.0 %     | 693/890 (78 %)              | +35.3 % |
+
+[4] [music-tagger/music-tagger-benchmark.md] . un par de minutos en la muestra, y esa carga sostenida degrada el rendimiento por canción de forma no lineal (throttling/contención) — algo que una muestra corta no captura
+
+[5] [music-tagger/music-tagger-benchmark.md] . Es otro argumento, independiente del de timbre de arriba, para eliminar la calibración global por género y migrar a un enfoque que no dependa de rangos fijos calculados sobre todo el dataset a la vez.
+
+[6] [music-tagger/music-tagger-benchmark.md] . Con Random Forest: con `perc_ratio` [25.3 %, 79.6 %], sin `perc_ratio` [22.3 %, 75.6 %] — los intervalos se solapan, por lo que la diferencia de -3.6 puntos no es estadísticamente distinguible del ruido de muestreo.
+
+[7] [music-tagger/async-music-fetch-engine-README.md] . Aunque el archivo pudo descargarse correctamente, el score quedó por debajo del umbral, por lo que el resultado final fue `incorrect`.
+
+[8] [music-tagger/music-tagger-benchmark.md] **Los intervalos se solapan** en ambos modelos: la diferencia no es estadísticamente distinguible del ruido de muestreo (folds de ~19 canciones sobre 96). ## Decisión
+
+[9] [music-tagger/tagger-music-genesis.md] - El filtro por `procesar` fue removido de la carga de datos: hoy se cargan todas las canciones con `categorico` asignado (antes solo las marcadas para procesar). Esto también cambia qué canciones entran al batch de extracción de features, no solo al de evaluación.
+
+[10] [music-tagger/PLAN-fewshot-mert-prototipos.md] **Comparación:** balanced accuracy del leave-one-out contra el **48.9% ± 13.3 del Random Forest** (la referencia actual). Mismo formato de reporte que `REPORT-002`: tabla, intervalo, conclusión honesta si la diferencia cae dentro del ruido. **Entregable:** `fase1_baseline.md`. ---";ambos modelos empeoran al remover `perc_ratio` y la feature quedó en el top 2 de importancia — la justificación estadística (intervalos solapados) sostiene la decisión, pero es débil;Porque ambos modelos empeoran al remover la feature (árbol -10.1 puntos, Random Forest -3.6 puntos) y perc_ratio quedó en el top 2 de importancia del Random Forest — la decisión se sostiene solo en que los intervalos de confianza se solapan (no es estadísticamente distinguible del ruido), no en que la feature sea claramente irrelevante. El documento no explica por qué el árbol se ve más afectado que el Random Forest, solo reporta el patrón.;
+J10;q131;¿Qué features son las más importantes en el árbol de decisión de producción?;Las tres features de timbre (`cent`, `flat`, `zcr`) suman **0.530** de la importancia total — más de la mitad del poder de decisión del modelo, repartido casi por igual entre las tres.;"[1] [music-tagger/music-tagger-benchmark.md] Importancia de features en el modelo de producción (sin `perc_ratio`): `zcr_n_mediana` (0.179), `cent_n_mediana` (0.177) y `flat_n_mediana` (0.174) concentran 0.530 de la importancia total — más de la mitad del poder de decisión del modelo, repartido casi por igual entre las tres.
+
+[2] [music-tagger/music-tagger-benchmark.md] El árbol de decisión da 37.2 % ± 13.1 de balanced accuracy, 11.7 puntos por debajo del Random Forest
+
+[3] [music-tagger/music-tagger-benchmark.md] - Árbol de decisión — con: **[15.5 %, 79.0 %]** · sin: **[11.1 %, 63.3 %]** - Random Forest — con: **[25.3 %, 79.6 %]** · sin: **[22.3 %, 75.6 %]**
+
+[4] [music-tagger/music-tagger-benchmark.md] por percentiles como los cortes del árbol dependen del orden, no de la magnitud exacta
+
+[5] [music-tagger/music-tagger-benchmark.md] El pipeline de producción corre sin HPSS: extracción de las 96 canciones en 261.1 s (~4.4 minutos) con `N_WORKERS=3`, el default (la corrida más rápida fue con `N_WORKERS=1`: 214.8 s, ~3.6 minutos), Random Forest en 48.9 % ± 13.3 de balanced accuracy (5-fold), 12 features en el modelo, sin
+
+[6] [music-tagger/music-tagger-benchmark.md] . Sirve para ver el patrón de errores entre categorías, no como estimación de desempeño:
+
+[7] [music-tagger/fewshot-resultados.md] - El silhouette usa distancia euclidiana y la tabla usa distancia coseno, así que las dos lecturas no son exactamente intercambiables.
+
+[8] [music-tagger/music-tagger-benchmark.md] **Correlación de Spearman** (validación de kernels de HPSS reducidos, tabla ""Reducción del kernel""): Spearman mide si el ORDEN relativo entre segmentos se conserva, no el valor absoluto — relevante porque tanto la calibración por percentiles como los cortes del árbol dependen del orden, no
+
+[9] [music-tagger/music-tagger-benchmark.md] — no a mano, ver `evidence/phase_c_ablation/perc_ratio_bounds.csv`), la importancia en el Random Forest queda: Las tres features de timbre (`cent`, `flat`, `zcr`) suman **0.434** de la importancia total — un poco menos de la mitad.
+
+| Feature          | Importancia (96 canciones) |
+| ---------------- | -------------------------- |
+| `cent_n_mediana` | **0.154** (#1)             |
+| `perc_n_mediana` | 0.153 (#2)                 |
+| `flat_n_mediana` | 0.141 (#3)                 |
+| `zcr_n_mediana`  | 0.139 (#4)                 |
+
+[10] [music-tagger/music-tagger-benchmark.md] **Percentiles p5/p95** (calibración general de los rangos `LO`/`HI` de normalización de cada feature): calculados sobre la distribución real de cada feature cruda, medidos sobre el dataset completo por segmento — en vez de estimar los rangos a mano, que fue la causa original de que features";;El corpus no lo reporta. Las importancias publicadas son del Random Forest (con y sin perc_ratio), no del árbol de decisión.;
+J11;q123;¿Qué umbrales de score_energia separan las categorías de alta y baja energía?;Los umbrales de score_energia que separan las categorías de alta y baja energía son 0.35*noise_n + 0.20*centroide_n + 0.10*(1-dyn_spread_n) = 0.959 y 0.959 - 0.10*(1-dyn_spread_n) = 0.888;"[1] [music-tagger/music-tagger-benchmark.md] mezclados dentro de las mismas 5 categorías de energía/ritmo, con entre 5 y 11 subgéneros conviviendo en cada categoría (`alta-agresiva`=6, `alta-ritmica`=11, `baja-contemplativa`=5, `baja-ritmica`=9, `incrementable-decreciente`=11)
+
+[2] [music-tagger/tagger-music-genesis.md] ## 2. Features y fórmulas de Route A (estado de la época) ### Fórmulas de score ``` score_energia = 0.35*noise_n + 0.35*onset_strength_n + 0.20*centroide_n + 0.10*(1-dyn_spread_n) score_ritmo = 0.45*onset_density_n + 0.35*perc_ratio_n + 0.20*tempo_n ```
+
+[3] [music-tagger/fewshot-resultados.md] - La distancia intra-categoría incluye los pares de cada canción consigo misma (distancia 0). En categorías chicas eso la baja un poco: en `baja-contemplativa` (n=9), 9 de los 81 pares valen cero.
+
+[4] [music-tagger/tagger-music-genesis.md] ## 8. Intentos descartados en el camino a las fórmulas y modelos actuales ### Score aditivo único (v1) — descartado por ceguera a la energía real
+
+[5] [music-tagger/music-tagger-benchmark.md] . Umbrales fijados en código: `SPEARMAN_SEGURO=0.98` (""seguro"") y `SPEARMAN_LIMITE=0.95` (""límite""). Sobre las 96 canciones/890 segmentos, idéntico en dos fuentes independientes: kernel 17→0.959, 11→0.912, 9→0.888
+
+[6] [music-tagger/tagger-music-genesis.md] En una iteración intermedia del score de energía, un peso alto en el componente de dispersión dinámica castigaba canciones con estructura verso-quieto/coro-fuerte (dinámica alta por diseño de la canción, no por intensidad pareja) — se bajó a 0.10 para no penalizar esa estructura legítima
+
+[7] [music-tagger/music-tagger-benchmark.md] defina categorías con pocos ejemplos, reemplazando las fijadas en código
+
+[8] [music-tagger/tagger-music-genesis.md] ## 1. Arquitectura Sistema de clasificación de intensidad/ritmo con dos rutas independientes, comparadas contra la misma etiqueta humana:
+
+[9] [music-tagger/music-tagger-benchmark.md] PoC incial realizada bajo 4 técnicas implementadas: formula lineal ponderada con umbrales calibrados, árbol de decisión, Random Forest y clasificación zero-shot con CLAP
+
+[10] [music-tagger/music-tagger-benchmark.md] # Optimización y eliminación de HPSS del pipeline de extracción `perc_ratio`, el **ratio de energía percusiva obtenido mediante HPSS**, se calculaba con `librosa.effects.hpss` en `dsp/extract_features.py`. Esta métrica integraba el **eje de ritmo** junto con `onset_n` y `tempo_n`:";;El corpus no los da. Genesis documenta la fórmula de score_energia y menciona que el enfoque lineal calibraba 12 pesos/umbrales, pero no publica los valores de esos umbrales.;
+J12;q065;¿Con qué métrica de distancia se calcula el silhouette global de 0.0085 y con cuál la tabla de distancias por categoría que usa el benchmark? ¿Se pueden leer como equivalentes?;El silhouette global de 0.0085 se calcula con la distancia euclidiana y la tabla de distancias por categoría que usa el benchmark se calcula con la distancia coseno. No se pueden leer como equivalentes debido a la diferencia en las métricas de distancia utilizadas.;"[1] [music-tagger/fewshot-resultados.md] ## Resultados de la Fase 0 (solo por categoría) Silhouette global (`silhouette_score` de scikit-learn, métrica por defecto: distancia euclidiana, sobre las 768 dimensiones): **0.0085**.
+
+[2] [music-tagger/fewshot-resultados.md] - El silhouette usa distancia euclidiana y la tabla usa distancia coseno, así que las dos lecturas no son exactamente intercambiables.
+
+[3] [music-tagger/fewshot-resultados.md] Tabla por categoría (`RESULTS/table_coefficients.csv`). Silhouette promedio de las canciones de cada categoría (`silhouette_samples`) y distancia coseno promedio entre las canciones de la categoría de la fila y las de cada columna: En negrita, la distancia intra-categoría
+
+| Categoría (fila) | n | Silhouette | → alta-agresiva | → alta-ritmica | → baja-contemplativa | → baja-ritmica | → incrementable-decreciente |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `alta-agresiva` | 16 | 0.0797 | **0.0685** | 0.0948 | 0.1236 | 0.0961 | 0.0882 |
+| `alta-ritmica` | 27 | -0.0397 | 0.0948 | **0.0881** | 0.1206 | 0.0916 | 0.0860 |
+| `baja-contemplativa` | 9 | 0.0221 | 0.1236 | 0.1206 | **0.0753** | 0.1116 | 0.0930 |
+| `baja-ritmica` | 21 | -0.0532 | 0.0961 | 0.0916 | 0.1116 | **0.0874** | 0.0837 |
+| `incrementable-decreciente` | 23 | 0.0667 | 0.0882 | 0.0860 | 0.0930 | 0.0837 | **0.0670** |
+
+[4] [music-tagger/music-tagger-benchmark.md] El desglose por categoría (distancia coseno promedio intra/inter-categoría, `fewshot/RESULTS/table_coefficients.csv`) reparte ese 0.0085 global en dos grupos:
+
+[5] [music-tagger/music-tagger-benchmark.md] **Silhouette score** (sección de embeddings MERT): calculado sobre las 768 dimensiones crudas del embedding, no sobre la proyección 2D, comparando distancia intra-categoría contra distancia a la categoría más cercana
+
+[6] [music-tagger/music-tagger-benchmark.md] - `alta-ritmica` (-0.040) y `baja-ritmica` (-0.053) dan silhouette negativo: en ambas, la distancia promedio hacia `incrementable-decreciente` (0.086 y 0.084) es menor que su propia distancia intra-categoría (0.088 y 0.087) — MERT las confunde con `incrementable-decreciente`, no entre sí.
+
+[7] [music-tagger/fewshot-resultados.md] La Fase 0 quedó incompleta respecto a lo planificado. El plan pedía dos proyecciones UMAP y dos silhouette (por categoría y por familia de género) para aplicar el criterio de corte: frenar si el silhouette por categoría queda notablemente por debajo del silhouette por género
+
+[8] [music-tagger/fewshot-resultados.md] . `separability.py` calcula solo la versión por categoría. Sin el silhouette por género, el criterio de corte no se aplicó y no hay una decisión registrada de seguir, no seguir o seguir con ajuste. Tampoco existe el entregable `fase0_separabilidad.md`.
+
+[9] [music-tagger/music-tagger-benchmark.md] . Proyección a 2D con `umap-learn` y separación medida con `silhouette_score`/`silhouette_samples` (`scikit-learn`) sobre las 768 dimensiones, no sobre la proyección. El valor ronda cero: en el espacio crudo de MERT no hay un cluster limpio por categoría.
+
+| Coloreado por      | Clases | Silhouette |
+| ------------------ | ------ | ---------- |
+| `categoria_humano` | 5      | 0.0085     |
+
+[10] [music-tagger/music-tagger-benchmark.md] . El valor global (0.0085) es el promedio ponderado por la cantidad real de canciones de cada categoría (16, 27, 9, 21, 23) — el promedio simple no ponderado da 0.0151, un número distinto que no corresponde a la cifra citada en la tabla de resultados.";métrica por defecto: distancia euclidiana || El silhouette usa distancia euclidiana y la tabla usa distancia coseno, así que las dos lecturas no son exactamente intercambiables. || El desglose por categoría (distancia coseno promedio intra/inter-categoría, `fewshot/RESULTS/table_coefficients.csv`) reparte ese 0.0085 global en dos grupos;"El silhouette (silhouette_score de scikit-learn con la métrica por defecto) usa distancia euclidiana sobre las 768 dimensiones; la tabla de distancias intra/inter-categoría (table_coefficients.csv) usa distancia coseno. fewshot-resultados.md advierte que las dos lecturas no son exactamente intercambiables. El benchmark presenta la tabla coseno como el desglose de ese 0.0085, sin hacer esa distinción.";
+J13;q128;¿Cuál es el tempo promedio en BPM de las canciones de alta-ritmica?;El tempo promedio en BPM de las canciones de alta-ritmica es de 88.1 BPM.;"[1] [music-tagger/tagger-music-genesis.md] - `fold_tempo()`: colapsa el BPM a una misma octava (rango `[70,140)`) para evitar que el pulso de toda la banda (no solo la batería) se confunda con el tempo real.
+
+[2] [music-tagger/music-tagger-benchmark.md] - `HPSS/margen prom. por canción`: tiempo de CPU acumulado de todos los segmentos de cada canción. - `Reloj de pared total`: tiempo real de las 28 canciones con esa cantidad de workers. - `Tiempo real por canción`: `reloj de pared total ÷ 28 canciones`.
+
+[3] [music-tagger/fewshot-resultados.md] Tabla por categoría (`RESULTS/table_coefficients.csv`). Silhouette promedio de las canciones de cada categoría (`silhouette_samples`) y distancia coseno promedio entre las canciones de la categoría de la fila y las de cada columna: En negrita, la distancia intra-categoría
+
+| Categoría (fila) | n | Silhouette | → alta-agresiva | → alta-ritmica | → baja-contemplativa | → baja-ritmica | → incrementable-decreciente |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `alta-agresiva` | 16 | 0.0797 | **0.0685** | 0.0948 | 0.1236 | 0.0961 | 0.0882 |
+| `alta-ritmica` | 27 | -0.0397 | 0.0948 | **0.0881** | 0.1206 | 0.0916 | 0.0860 |
+| `baja-contemplativa` | 9 | 0.0221 | 0.1236 | 0.1206 | **0.0753** | 0.1116 | 0.0930 |
+| `baja-ritmica` | 21 | -0.0532 | 0.0961 | 0.0916 | 0.1116 | **0.0874** | 0.0837 |
+| `incrementable-decreciente` | 23 | 0.0667 | 0.0882 | 0.0860 | 0.0930 | 0.0837 | **0.0670** |
+
+[4] [music-tagger/music-tagger-benchmark.md] - Antes de medir se hace un *warm-up*: se cargan las 28 canciones una vez, sin cronometrar, para que las tres configuraciones arranquen con el mismo estado de caché de disco (ver observación más abajo)
+
+[5] [music-tagger/music-tagger-benchmark.md] muestra ""Tiempo real de producción"" en el Benchmark más arriba, un costo **inestable al escalar** (la muestra de 28 canciones subestimaba el costo real a 96 en 37-54 %, incluso ya corregida)
+
+[6] [music-tagger/music-tagger-benchmark.md] . El valor global (0.0085) es el promedio ponderado por la cantidad real de canciones de cada categoría (16, 27, 9, 21, 23) — el promedio simple no ponderado da 0.0151, un número distinto que no corresponde a la cifra citada en la tabla de resultados.
+
+[7] [music-tagger/tagger-music-genesis.md] . Un benchmark posterior, más riguroso y sobre el dataset actual (ver `music-tagger-benchmark.md`), midió tiempo real por canción en vez de tiempo por tarea y encontró lo contrario **con HPSS presente**: 16 workers es el más rápido (3.70s/canción) pese a que cada tarea individual sea más
+
+[8] [music-tagger/fewshot-resultados.md] - Por segmento: promedio en el tiempo de cada uno de los 13 estados ocultos del modelo y luego promedio entre esos 13. No se elige una capa en particular: sin una prueba que indique cuál sirve más, el promedio de capas es el default estándar.
+
+[9] [music-tagger/music-tagger-benchmark.md] . un par de minutos en la muestra, y esa carga sostenida degrada el rendimiento por canción de forma no lineal (throttling/contención) — algo que una muestra corta no captura
+
+[10] [music-tagger/tagger-music-genesis.md] - Investigar por qué la variante ""mediana"" es consistentemente mejor que ""promedio"" en las métricas lineales — patrón sostenido en todas las corridas registradas, sugiere una señal genuinamente más robusta que el promedio para este dataset.";;"El corpus no lo reporta. Solo describe que el tempo se normaliza (tempo_n) y que fold_tempo() colapsaba el BPM al rango [70,140) en la versión de genesis; no hay estadísticas de tempo por categoría.";
+J14;q039;¿Cuántas features usa el modelo de producción después de eliminar perc_ratio?;El modelo de producción usa 12 features después de eliminar perc_ratio.;"[1] [music-tagger/music-tagger-benchmark.md] Importancia de features en el modelo de producción (sin `perc_ratio`): `zcr_n_mediana` (0.179), `cent_n_mediana` (0.177) y `flat_n_mediana` (0.174) concentran 0.530 de la importancia total — más de la mitad del poder de decisión del modelo, repartido casi por igual entre las tres.
+
+[2] [music-tagger/music-tagger-benchmark.md] ### Tiempo real de producción (sin HPSS)
+
+[3] [music-tagger/music-tagger-benchmark.md] % ± 13.3 de balanced accuracy (5-fold), 12 features en el modelo, sin constantes de calibración de `perc_ratio`.
+
+[4] [music-tagger/music-tagger-benchmark.md] ## Decisión **Se elimina HPSS y la feature** `perc_ratio` **del pipeline de extracción.** El eje de ritmo pasa a calcularse sin el componente percusivo (los pesos 0.45/0.20 de onset/tempo, renormalizados y redondeados, quedan en 0.70/0.30 en `features/extract.py`):
+
+| Dimensión             | Impacto                                                                               |
+| --------------------- | ------------------------------------------------------------------------------------- |
+| Costo eliminado       | ~87 % del tiempo de extracción por segmento (`workers=1`)                             |
+| Costo en accuracy     | Random Forest: −3.6 puntos, dentro del ruido (intervalos solapados)                   |
+| Árbol de decisión     | Empeora −10.1 puntos al eliminarla                                                    |
+| Complejidad eliminada | `PERC_LO`/`PERC_HI`, debate de `kernel_size`, dependencia de `effects` vs `decompose` |
+
+[5] [music-tagger/tagger-music-genesis.md] - **Mismatch de esquema de columnas**: el summary de features más reciente usa columnas de un esquema viejo (`music_name`/`spotify_url`), pero buena parte del clasificador asume el esquema nuevo (`filename`/`album`) → `KeyError: 'filename'`
+
+[6] [music-tagger/music-tagger-benchmark.md] Dentro de la extracción por segmento `features/extract.py`, la separación armónico-percusiva (`librosa.effects.hpss`, que alimenta la feature `perc_ratio`, procesamiento estrictamente CPU-bound) concentra prácticamente todo el costo: sobre el dataset real de 96 canciones / 890 segmentos,
+
+[7] [music-tagger/tagger-music-genesis.md] . Confirmado independientemente en `definitions/PLAN-fewshot-mert-prototipos.md`: *""DSP usa 22050 Hz""*. No se pudo determinar si el cambio a 44100 nunca llegó a aplicarse de forma permanente en el pipeline real, o si se aplicó y después se revirtió sin dejar registro.
+
+[8] [music-tagger/music-tagger-benchmark.md] # Optimización y eliminación de HPSS del pipeline de extracción `perc_ratio`, el **ratio de energía percusiva obtenido mediante HPSS**, se calculaba con `librosa.effects.hpss` en `dsp/extract_features.py`. Esta métrica integraba el **eje de ritmo** junto con `onset_n` y `tempo_n`:
+
+[9] [music-tagger/music-tagger-benchmark.md] ``` `baja-contemplativa` tiene 100 % de recall pero solo 56.2 % de precisión — el modelo la usa como categoría ""default"" con más frecuencia de la que corresponde (16 predicciones sobre 9 casos reales)
+
+| Categoría                   | n   | Recall  | Precisión | F1     |
+| --------------------------- | --- | ------- | --------- | ------ |
+| `alta-agresiva`             | 16  | 75.0 %  | 63.2 %    | 68.6 % |
+| `alta-ritmica`              | 27  | 70.4 %  | 79.2 %    | 74.5 % |
+| `baja-contemplativa`        | 9   | 100.0 % | 56.2 %    | 72.0 % |
+| `baja-ritmica`              | 21  | 61.9 %  | 92.9 %    | 74.3 % |
+| `incrementable-decreciente` | 23  | 78.3 %  | 78.3 %    | 78.3 % |
+
+[10] [music-tagger/tagger-music-genesis.md] - **Route B (CLAP zero-shot)**: `clasify-laion.py`, clasifica directo desde audio crudo con un modelo de lenguaje-audio (LAION CLAP), sin pasar por las features de Route A. Vive en `dsp/llm-clap/`.";12 features en el modelo;12 features, sin constantes de calibración de perc_ratio.;
+J15;q094;¿Qué bug hacía que la falla de una sola canción matara toda la corrida, y qué otro bug hacía que cada corrida repitiera trabajo ya hecho?;El bug que hacía que la falla de una sola canción matara toda la corrida era el crash al loguear fallos, que producía un error de tipo AttributeError. El bug que hacía que cada corrida repitiera trabajo ya hecho era el chequeo de 'canción ya procesada' que comparaba un campo con extensión .mp3 contra una lista sin extensión, lo que nunca coincidía y así cada corrida reprocesaba canciones ya hechas.;"[1] [music-tagger/tagger-music-genesis.md] - **Resumibilidad rota entre corridas**: el chequeo de ""canción ya procesada"" compara un campo con extensión `.mp3` contra una lista sin extensión — nunca matchean, así que cada corrida reprocesa canciones ya hechas.
+
+[2] [music-tagger/tagger-music-genesis.md] . Con los tres bugs resueltos, el script corrió sin errores — pero se **canceló igual**: el ritmo proyectado (~4.5-6s por canción con throttling) hacía que el catálogo completo tardara 30-35 minutos, juzgado demasiado lento para el caso de uso
+
+[3] [music-tagger/music-tagger-benchmark.md] . un par de minutos en la muestra, y esa carga sostenida degrada el rendimiento por canción de forma no lineal (throttling/contención) — algo que una muestra corta no captura
+
+[4] [music-tagger/tagger-music-genesis.md] - **Crash al loguear fallos**: al fallar el procesamiento de una canción, el logging de progreso asume un objeto `Path` pero recibe un `string` — produce `AttributeError` y mata la corrida completa en vez de solo loguear y continuar.
+
+[5] [music-tagger/tagger-music-genesis.md] . Evidencia concreta: una balada (""Alone Again"", score 0.4768) y un rock constante (""Alien Blues"", score 0.4845) daban scores casi idénticos pese a ser obviamente distintos al oído. Este hallazgo motivó la reescritura completa a dos ejes independientes.
+
+[6] [music-tagger/async-music-fetch-engine-README.md] . El token queda persistido en la base SQLite bajo `app/db/` (volumen), así que la autorización interactiva se hace una sola vez y los reinicios posteriores solo refrescan. El `.env` va en `music-extract/.env`, que es donde lo busca tanto el compose como una corrida local.
+
+[7] [music-tagger/tagger-music-genesis.md] - Evaluar la resolución de casos ambiguos vía CLAP sobre el conjunto completo de canciones ""ambigua"" — solo se verificó que corre sin error, no su accuracy real.
+
+[8] [music-tagger/PLAN-fewshot-mert-prototipos.md] corresponden con lo que el modelo aprendió, lo cual es peor porque falla en silencio). **Nota de consistencia:** tu pipeline DSP ya carga en mono (`librosa.load(..., mono=True)` en `extract.py`), así que esta decisión no introduce una variable nueva — mantiene la coherencia con
+
+| Parámetro | Valor requerido | Por qué |
+|---|---|---|
+| Canales | **mono** | MERT espera un solo canal. Además, la separación estéreo aporta espacialidad (posición de instrumentos en el campo sonoro), irrelevante para energía/ritmo/timbre — que es lo que definen tus 5 categorías |
+| Sample rate | **24000 Hz** | Es la tasa con la que MERT fue entrenado. Distinto sample rate = desalineación con el modelo |
+| Formato interno | float32, normalizado | Salida estándar de `librosa.load` |
+
+[9] [music-tagger/tagger-music-genesis.md] cada canción, así que el mecanismo específico de la fuga no se pudo confirmar con los artefactos actuales
+
+[10] [music-tagger/tagger-music-genesis.md] - `fold_tempo()`: colapsa el BPM a una misma octava (rango `[70,140)`) para evitar que el pulso de toda la banda (no solo la batería) se confunda con el tempo real.";asume un objeto `Path` pero recibe un `string` — produce `AttributeError` || nunca matchean, así que cada corrida reprocesa canciones ya hechas;El crash al loguear fallos: el logging de progreso asumía un objeto Path pero recibía un string, lo que producía AttributeError y mataba la corrida completa en vez de solo loguear y continuar. El otro, de resumibilidad, comparaba un campo con extensión .mp3 contra una lista sin extensión, así que cada corrida reprocesaba canciones ya hechas.;
+J16;q018;¿Confirmó una curva de aprendizaje que agregar más canciones mejora el accuracy?;No lo sé según el contexto proporcionado.;"[1] [music-tagger/tagger-music-genesis.md] el más rápido (3.70s/canción) pese a que cada tarea individual sea más lenta por contención — la ganancia de correr más canciones en paralelo compensa esa pérdida por tarea
+
+[2] [music-tagger/music-tagger-benchmark.md] Resultados sobre las 96 canciones / 890 segmentos **Ninguna variante pasó el umbral.** Incluso el kernel más conservador (17) produjo un desvío medio de 18.8 %, ~9× por encima del umbral aceptable (2 %). ## Validación de metodología: cálculo en una sola pasada
+
+| kernel | Spearman | Desvío medio | Desvío máx. | Segmentos con desvío > 10 % | Sesgo   |
+| ------ | -------- | ------------ | ----------- | --------------------------- | ------- |
+| 17     | 0.959    | 18.8 %       | 167.3 %     | 546/890 (61 %)              | +16.9 % |
+| 11     | 0.912    | 32.2 %       | 280.9 %     | 676/890 (76 %)              | +30.2 % |
+| 9      | 0.888    | 37.5 %       | 353.0 %     | 693/890 (78 %)              | +35.3 % |
+
+[3] [music-tagger/tagger-music-genesis.md] - Evaluar la resolución de casos ambiguos vía CLAP sobre el conjunto completo de canciones ""ambigua"" — solo se verificó que corre sin error, no su accuracy real.
+
+[4] [music-tagger/tagger-music-genesis.md] ## 9. Hallazgos adicionales, verificados contra el proyecto real (auditoría 2026-08-18) ### Curva de aprendizaje — ¿ayuda más data? (recalculado, no el número original)
+
+[5] [music-tagger/tagger-music-genesis.md] ## 3. Modelos y resultados Con Random Forest + `predict_proba`: 45.4% de las canciones caen en ""confiable"" (85.2% de acierto ahí), 26.1% en ""revisar"" (80.6% de acierto) — la confianza del modelo correlaciona bien con el acierto real, lo que valida usarla como filtro de calidad.
+
+| Enfoque                                  | Accuracy vs. etiqueta humana                                              |
+| ---------------------------------------- | ------------------------------------------------------------------------- |
+| Lineal (2 ejes, calibrado)               | 38.7% (global) / 46.2% (balanced)                                         |
+| Árbol simple (`max_depth=4`)             | 59.7%                                                                     |
+| **Random Forest**                        | **73.9%** — mejor resultado histórico, sin cambiar ninguna feature de DSP |
+| CLAP zero-shot, prompts largos (Route B) | 16.8%                                                                     |
+
+[6] [music-tagger/tagger-music-genesis.md] . Sigue sin poder responder si agregar específicamente más ejemplos de las clases minoritarias ayudaría, porque la curva mezcla clases proporcionalmente al subsamplear.
+
+[7] [music-tagger/PLAN-fewshot-mert-prototipos.md] Validación cruzada honesta por construcción: para cada una de las 96 canciones, se calculan los prototipos usando **las otras 95**, se clasifica esa canción por prototipo más cercano (distancia coseno), se acumula el resultado. Sin necesidad de folds artificiales.
+
+[8] [music-tagger/PLAN-fewshot-mert-prototipos.md] **Entregable:** `fase1_baseline.md`. --- ## 4. Fase 2 — Curva de k-shot: la spec de tu producto (medio día) Esta fase responde la pregunta de negocio directa: **¿cuántas canciones tiene que elegir el usuario?**
+
+[9] [music-tagger/music-tagger-benchmark.md] . **Medida sobre el conjunto de entrenamiento completo, no con validación cruzada:** acierta 71 de 96 canciones (74.0 %, el mismo acuerdo del router citado arriba) y su recall promedio es 77.1 %, no comparable con el 48.9 % del Random Forest con CV
+
+[10] [music-tagger/PLAN-fewshot-mert-prototipos.md] **Multi-prototipo por categoría desde el arranque, no como mejora posterior.** Dado que el dataset ya se confirmó multimodal por género, un prototipo único (promedio simple) va a fallar en categorías que abarcan estilos distintos (ej. `alta-ritmica`, que mezcla 11 subgéneros de rock";~4.27 puntos cada 10 canciones;No de forma concluyente. Recalculado el 2026-08-18 corriendo Evaluator.learning_curve() real (decision_tree, 8 puntos, 5-fold, random_state=42) sobre el CSV de features existente: la pendiente real es de ~4.27 puntos cada 10 canciones (no 0.18 como se creía), con un ruido (desvío estándar de los residuos) de ~4.2-4.5 puntos (no ±2.11). La conclusión cualitativa (pendiente del orden del ruido, no concluyente) se mantiene, pero los números originales estaban mal por más de un orden de magnitud.;
+J17;q135;¿Bajo qué licencia se publica el proyecto music-tagger (audio-intensity-lab)?;El proyecto music-tagger (audio-intensity-lab) se publica bajo la licencia MIT.;"[1] [music-tagger/tagger-music-genesis.md] --- ## source: internal-blueprint (TAGGER_MUSIC_GENESIS, depurado) fetched_at: 2026-08-18 library: music-tagger # Music Tagger — Clasificación de intensidad/ritmo de canciones
+
+[2] [music-tagger/music-tagger-benchmark.md] # audio-intensity-lab Análisis y benchmark de clasificación musical mediante técnicas de DSP y ML supervisado.
+
+[3] [music-tagger/async-music-fetch-engine-README.md] ## Licencia [MIT](LICENSE)
+
+[4] [music-tagger/tagger-music-genesis.md] Intento paralelo (fuera del pipeline de intensidad) de generar un catálogo de género musical multi-etiqueta a partir solo del nombre ""Artista - Título"", vía una API de LLM externa
+
+[5] [music-tagger/PLAN-fewshot-mert-prototipos.md] ### 0.2 Qué es el ""caché"" y por qué es obligatorio
+
+[6] [music-tagger/fewshot-resultados.md] ## Qué se ejecutó y qué no No hay ninguna accuracy de clasificación por prototipos: la única referencia de desempeño sigue siendo el Random Forest sobre features DSP (48.9 % ± 13.3 de balanced accuracy, 5-fold).
+
+| Fase del plan | Estado | Artefactos |
+| --- | --- | --- |
+| Preparación — caché de embeddings | Ejecutada | `fewshot/cache/`: 96 archivos `.npy`, uno por canción |
+| 0 — Separabilidad | Ejecutada **solo en parte** | `fewshot/separability.py`, `RESULTS/table_coefficients.csv`, `RESULTS/umap_categoria.png` |
+| 1 — Baseline leave-one-out con multi-prototipo | No ejecutada | No existen `prototypes.py`, `leave_one_out.py` ni `fase1_baseline.md` |
+| 2 — Curva k-shot | No ejecutada | No existen `kshot_curve.py` ni `fase2_kshot_curve.md` |
+| 3 — Gate híbrido para `incrementable-decreciente` | No ejecutada | No existe `hybrid_gate.py` |
+
+[7] [music-tagger/tagger-music-genesis.md] > **Este documento es histórico.** Para cualquier número de accuracy, tiempo, configuración o > estado del código VIGENTE, la única fuente es `music-tagger/music-tagger-benchmark.md`. Un número que aparece
+
+[8] [music-tagger/music-tagger-benchmark.md] Ese repositorio descarga los MP3 que analiza este proyecto: `features/extract.py` lee las canciones de `async-music-fetch-engine/music-extract/data/music-downloaded/rock_english/` y procesa solo las que figuran en el Excel de etiquetas. ## Benchmark
+
+[9] [music-tagger/music-tagger-benchmark.md] . La ruta CLAP (Route B) se eliminó del proyecto en la reestructuración de `dsp/` a `features/` + `ml/`; el pipeline actual es solo DSP + ML supervisado.
+
+[10] [music-tagger/music-tagger-benchmark.md] Sin entrenamiento propio: embeddings de audio pre-entrenados (`m-a-p/MERT-v1-95M`, `transformers`) para las 96 canciones, promediados por segmento (misma segmentación que `features/extract.py`) y por las 13 capas del modelo → un vector de 768 dimensiones por canción";;El corpus no lo indica. La licencia MIT que aparece corresponde al README de async-music-fetch-engine, que es un repositorio distinto.;
+J18;q118;¿Por qué se eliminó la ruta CLAP (Route B) en la reestructuración de dsp/ a features/ + ml/?;Se eliminó la ruta CLAP (Route B) en la reestructuración de `dsp/` a `features/` + `ml/` porque se consideró que su uso era solo como desempate en casos ambiguos y no era esencial para el funcionamiento del pipeline.;"[1] [music-tagger/music-tagger-benchmark.md] . La ruta CLAP (Route B) se eliminó del proyecto en la reestructuración de `dsp/` a `features/` + `ml/`; el pipeline actual es solo DSP + ML supervisado.
+
+[2] [music-tagger/tagger-music-genesis.md] Route A es el enfoque principal por accuracy. Route B se usa solo como desempate en casos ambiguos. Esta es la arquitectura de la época. Más tarde `dsp/` se reestructuró en `features/` + `ml/` y Route B (CLAP) se eliminó del proyecto (ver `music-tagger-benchmark.md`).
+
+[3] [music-tagger/PLAN-fewshot-mert-prototipos.md] > `tagger-music-genesis.md`, que se eliminó del proyecto. Las rutas `dsp/` corresponden a la > estructura anterior a la reestructuración en `features/` + `ml/` (por ejemplo, > `dsp/extract_features.py` hoy es `features/extract.py`).
+
+[4] [music-tagger/PLAN-fewshot-mert-prototipos.md] corresponden con lo que el modelo aprendió, lo cual es peor porque falla en silencio). **Nota de consistencia:** tu pipeline DSP ya carga en mono (`librosa.load(..., mono=True)` en `extract.py`), así que esta decisión no introduce una variable nueva — mantiene la coherencia con
+
+| Parámetro | Valor requerido | Por qué |
+|---|---|---|
+| Canales | **mono** | MERT espera un solo canal. Además, la separación estéreo aporta espacialidad (posición de instrumentos en el campo sonoro), irrelevante para energía/ritmo/timbre — que es lo que definen tus 5 categorías |
+| Sample rate | **24000 Hz** | Es la tasa con la que MERT fue entrenado. Distinto sample rate = desalineación con el modelo |
+| Formato interno | float32, normalizado | Salida estándar de `librosa.load` |
+
+[5] [music-tagger/async-music-fetch-engine-README.md] Las variables `SPOTIFY_CLIENT_ID` y `SPOTIFY_CLIENT_SECRET` definidas en el archivo `.env` corresponden a las credenciales de la aplicación registrada en Spotify Dashboard (opcionales si no se desea esta ruta de descarga)
+
+[6] [music-tagger/tagger-music-genesis.md] La mecánica descrita en la sección ""Configuración de audio"" (subir SR sin ajustar `n_fft`/`hop_length` reduce a la mitad la ventana temporal real y descalibra las constantes LO/HI) es correcta en principio DSP, y la corrección propuesta (fijar `N_FFT=4096`/`HOP_LENGTH=1024`) tiene sentido
+
+[7] [music-tagger/PLAN-fewshot-mert-prototipos.md] # PLAN — Ruta B: clasificación few-shot con embeddings MERT + prototipos
+
+[8] [music-tagger/music-tagger-benchmark.md] ## Benchmark de DSP
+
+[9] [music-tagger/tagger-music-genesis.md] ## 2. Features y fórmulas de Route A (estado de la época) ### Fórmulas de score ``` score_energia = 0.35*noise_n + 0.35*onset_strength_n + 0.20*centroide_n + 0.10*(1-dyn_spread_n) score_ritmo = 0.45*onset_density_n + 0.35*perc_ratio_n + 0.20*tempo_n ```
+
+[10] [music-tagger/tagger-music-genesis.md] - **Route B (CLAP zero-shot)**: `clasify-laion.py`, clasifica directo desde audio crudo con un modelo de lenguaje-audio (LAION CLAP), sin pasar por las features de Route A. Vive en `dsp/llm-clap/`.";;El corpus no lo explica. El benchmark, genesis y el PLAN solo registran que Route B (CLAP) se eliminó del proyecto en esa reestructuración, sin dar el motivo. Su bajo acierto histórico (16.8 %) aparece en genesis, pero ningún documento lo presenta como la causa de la eliminación.;
+J19;q089;¿Qué accuracy tuvo CLAP zero-shot con prompts largos y qué quedó sin evaluar sobre su uso para resolver los casos ambiguos?;No lo sé según el contexto proporcionado.;"[1] [music-tagger/tagger-music-genesis.md] - Evaluar la resolución de casos ambiguos vía CLAP sobre el conjunto completo de canciones ""ambigua"" — solo se verificó que corre sin error, no su accuracy real.
+
+[2] [music-tagger/fewshot-resultados.md] ## Qué se ejecutó y qué no No hay ninguna accuracy de clasificación por prototipos: la única referencia de desempeño sigue siendo el Random Forest sobre features DSP (48.9 % ± 13.3 de balanced accuracy, 5-fold).
+
+| Fase del plan | Estado | Artefactos |
+| --- | --- | --- |
+| Preparación — caché de embeddings | Ejecutada | `fewshot/cache/`: 96 archivos `.npy`, uno por canción |
+| 0 — Separabilidad | Ejecutada **solo en parte** | `fewshot/separability.py`, `RESULTS/table_coefficients.csv`, `RESULTS/umap_categoria.png` |
+| 1 — Baseline leave-one-out con multi-prototipo | No ejecutada | No existen `prototypes.py`, `leave_one_out.py` ni `fase1_baseline.md` |
+| 2 — Curva k-shot | No ejecutada | No existen `kshot_curve.py` ni `fase2_kshot_curve.md` |
+| 3 — Gate híbrido para `incrementable-decreciente` | No ejecutada | No existe `hybrid_gate.py` |
+
+[3] [music-tagger/tagger-music-genesis.md] . Este episodio, real en su cifra numérica, es lo que motivó medir siempre con validación cruzada honesta y no confiar en accuracy medido sobre el mismo set de entrenamiento.
+
+[4] [music-tagger/tagger-music-genesis.md] Un checkpoint concreto de CLAP puede estar degenerado sin errores visibles: `logit_scale ≈ 1.03` (un CLAP bien calibrado tiene ~50-100) produce similitudes casi uniformes sin importar el audio de entrada — el fallo es silencioso, no una excepción
+
+[5] [music-tagger/tagger-music-genesis.md] - Correr la comparación completa entre prompts largos y prompts cortos de Route B sobre el dataset completo — sigue siendo el camino más directo para mejorar el 16.8% de acierto actual.
+
+[6] [music-tagger/async-music-fetch-engine-README.md] . Si el score obtenido es igual o superior a 60 (techo mínimo por defecto), el track se clasifica como `successful`; en caso contrario, queda como `incorrect`, aunque la descarga del archivo haya sido exitosa.
+
+[7] [music-tagger/tagger-music-genesis.md] CLAP con prompts largos/densos en palabras clave se sesga hacia el prompt más cargado (predijo la categoría ""agresiva"" en el 75% de los casos, muy por encima de su representación real en el dataset)
+
+[8] [music-tagger/music-tagger-benchmark.md] PoC incial realizada bajo 4 técnicas implementadas: formula lineal ponderada con umbrales calibrados, árbol de decisión, Random Forest y clasificación zero-shot con CLAP
+
+[9] [music-tagger/music-tagger-benchmark.md] ``` `baja-contemplativa` tiene 100 % de recall pero solo 56.2 % de precisión — el modelo la usa como categoría ""default"" con más frecuencia de la que corresponde (16 predicciones sobre 9 casos reales)
+
+| Categoría                   | n   | Recall  | Precisión | F1     |
+| --------------------------- | --- | ------- | --------- | ------ |
+| `alta-agresiva`             | 16  | 75.0 %  | 63.2 %    | 68.6 % |
+| `alta-ritmica`              | 27  | 70.4 %  | 79.2 %    | 74.5 % |
+| `baja-contemplativa`        | 9   | 100.0 % | 56.2 %    | 72.0 % |
+| `baja-ritmica`              | 21  | 61.9 %  | 92.9 %    | 74.3 % |
+| `incrementable-decreciente` | 23  | 78.3 %  | 78.3 %    | 78.3 % |
+
+[10] [music-tagger/tagger-music-genesis.md] - Resolver el mismatch de esquema de columnas entre el summary más reciente y el clasificador — decidir si se migra el código al esquema nuevo o se revierte el esquema del summary. - Decidir accuracy global vs. balanced accuracy como métrica objetivo para el caso de uso real (ver sección 4).";| CLAP zero-shot, prompts largos (Route B) | 16.8%                                                                     | || solo se verificó que corre sin error, no su accuracy real;16.8 % con prompts largos. Sobre la resolución de casos 'ambigua' vía CLAP, solo se verificó que corre sin error, no su accuracy real sobre el conjunto completo de canciones ambiguas.;
+J20;SR22;¿Cuántas horas de audio suman las 96 canciones?;Las 96 canciones suman aproximadamente 96 * 60 * 60 = 345600 segundos de audio, lo que equivale a aproximadamente 48 horas de audio.;"[1] [music-tagger/PLAN-fewshot-mert-prototipos.md] embeddings desde el audio y cada iteración tardaría minutos; con caché, los embeddings se calculan una sola vez (las 96 canciones) y todas las repeticiones posteriores solo leen vectores de disco.
+
+[2] [music-tagger/music-tagger-benchmark.md] La evaluación se realizó sobre **28 de las 96 canciones**, estratificadas por `seg_N` (`_features_2_rock_english_segmin25.csv`)
+
+[3] [music-tagger/music-tagger-benchmark.md] Sin entrenamiento propio: embeddings de audio pre-entrenados (`m-a-p/MERT-v1-95M`, `transformers`) para las 96 canciones, promediados por segmento (misma segmentación que `features/extract.py`) y por las 13 capas del modelo → un vector de 768 dimensiones por canción
+
+[4] [music-tagger/music-tagger-benchmark.md] - `HPSS/margen prom. por canción`: tiempo de CPU acumulado de todos los segmentos de cada canción. - `Reloj de pared total`: tiempo real de las 28 canciones con esa cantidad de workers. - `Tiempo real por canción`: `reloj de pared total ÷ 28 canciones`.
+
+[5] [music-tagger/music-tagger-benchmark.md] - Antes de medir se hace un *warm-up*: se cargan las 28 canciones una vez, sin cronometrar, para que las tres configuraciones arranquen con el mismo estado de caché de disco (ver observación más abajo)
+
+[6] [music-tagger/music-tagger-benchmark.md] — no a mano, ver `evidence/phase_c_ablation/perc_ratio_bounds.csv`), la importancia en el Random Forest queda: Las tres features de timbre (`cent`, `flat`, `zcr`) suman **0.434** de la importancia total — un poco menos de la mitad.
+
+| Feature          | Importancia (96 canciones) |
+| ---------------- | -------------------------- |
+| `cent_n_mediana` | **0.154** (#1)             |
+| `perc_n_mediana` | 0.153 (#2)                 |
+| `flat_n_mediana` | 0.141 (#3)                 |
+| `zcr_n_mediana`  | 0.139 (#4)                 |
+
+[7] [music-tagger/PLAN-fewshot-mert-prototipos.md] Validación cruzada honesta por construcción: para cada una de las 96 canciones, se calculan los prototipos usando **las otras 95**, se clasifica esa canción por prototipo más cercano (distancia coseno), se acumula el resultado. Sin necesidad de folds artificiales.
+
+[8] [music-tagger/tagger-music-genesis.md] ### Configuración de audio
+
+[9] [music-tagger/async-music-fetch-engine-README.md] . En una prueba con una playlist de 54 tracks, esta optimización redujo el tiempo promedio por canción de ~38-39 segundos (flujo anterior basado en `spotdl`) a ~6.6 segundos.
+
+[10] [music-tagger/tagger-music-genesis.md] - **Route B (CLAP zero-shot)**: `clasify-laion.py`, clasifica directo desde audio crudo con un modelo de lenguaje-audio (LAION CLAP), sin pasar por las features de Route A. Vive en `dsp/llm-clap/`.";;El corpus no reporta la duración total en horas de las 96 canciones.;
+J21;q090;¿Con qué modelo y configuración se recalculó la curva de aprendizaje, y por qué no puede responder si agregar ejemplos de clases minoritarias ayudaría?;No encontré información sobre esto en los documentos. Los más cercanos son: `tagger-music-genesis.md`, `PLAN-fewshot-mert-prototipos.md`. ¿Quieres que te muestre algo de ellos?;"[1] [music-tagger/tagger-music-genesis.md] . Sigue sin poder responder si agregar específicamente más ejemplos de las clases minoritarias ayudaría, porque la curva mezcla clases proporcionalmente al subsamplear.
+
+[2] [music-tagger/tagger-music-genesis.md] > acá y difiere del benchmark está superado — se conserva por su valor de razonamiento (qué se > intentó, qué falló, por qué), no porque siga siendo el estado actual del proyecto.
+
+[3] [music-tagger/tagger-music-genesis.md] Optimizar accuracy global sobre clases desbalanceadas produce un punto ciego real: el optimizador sacrifica por completo la clase minoritaria (0% de acierto en 5/5 folds de cross-validation) para afinar mejor la clase mayoritaria
+
+[4] [music-tagger/PLAN-fewshot-mert-prototipos.md] ### 0.2 Qué es el ""caché"" y por qué es obligatorio
+
+[5] [music-tagger/music-tagger-benchmark.md] . Se prefiere sobre accuracy global porque optimizar accuracy global sobre clases desbalanceadas produce un punto ciego real: el optimizador sacrifica por completo la clase minoritaria para afinar mejor la clase mayoritaria, algo que balanced accuracy penaliza directamente.
+
+[6] [music-tagger/fewshot-resultados.md] ## Qué se ejecutó y qué no No hay ninguna accuracy de clasificación por prototipos: la única referencia de desempeño sigue siendo el Random Forest sobre features DSP (48.9 % ± 13.3 de balanced accuracy, 5-fold).
+
+| Fase del plan | Estado | Artefactos |
+| --- | --- | --- |
+| Preparación — caché de embeddings | Ejecutada | `fewshot/cache/`: 96 archivos `.npy`, uno por canción |
+| 0 — Separabilidad | Ejecutada **solo en parte** | `fewshot/separability.py`, `RESULTS/table_coefficients.csv`, `RESULTS/umap_categoria.png` |
+| 1 — Baseline leave-one-out con multi-prototipo | No ejecutada | No existen `prototypes.py`, `leave_one_out.py` ni `fase1_baseline.md` |
+| 2 — Curva k-shot | No ejecutada | No existen `kshot_curve.py` ni `fase2_kshot_curve.md` |
+| 3 — Gate híbrido para `incrementable-decreciente` | No ejecutada | No existe `hybrid_gate.py` |
+
+[7] [music-tagger/PLAN-fewshot-mert-prototipos.md] distintos conviviendo en las mismas 5 categorías). Si eso pasa, **no se sigue a la Fase 1** sin antes decidir un backbone distinto o una normalización por género previa al cálculo de prototipos.
+
+[8] [music-tagger/music-tagger-benchmark.md] Sin alcance actual del ~70-80% de balanced accuracy, evidencia que motiva la migración a redes prototípicas (few-shot) sobre embeddings de MERT, ademas de eliminar la calibración global por género y permitir que el usuario defina categorías con pocos ejemplos, reemplazando las fijadas en
+
+[9] [music-tagger/tagger-music-genesis.md] Confirmado contra `ml/runs/confidence_routing_12.csv`: existe una corrida real de **81 canciones etiquetadas**, con clases minoritarias `alta-agresiva=6` y `baja-contemplativa=7` — coincide exacto con lo documentado en su momento
+
+[10] [music-tagger/music-tagger-benchmark.md] > **Advertencia:** ambos modelos empeoran al remover `perc_ratio` y la feature quedó en el top 2 de importancia — la justificación estadística (intervalos solapados) sostiene la decisión, pero es débil; ameritaría revalidar con un dataset más grande";árbol de decisión, 8 puntos vía `np.linspace(0.3, 1.0, 8)`, 5-fold, `random_state=42` || la curva mezcla clases proporcionalmente al subsamplear;Con Evaluator.learning_curve() de ml/evaluation.py: árbol de decisión, 8 puntos (np.linspace(0.3, 1.0, 8)), 5-fold y random_state=42, corrido con python -m ml.train --learning-curve sobre el CSV de features existente, sin reprocesar audio. No puede responder lo de las clases minoritarias porque la curva mezcla clases proporcionalmente al subsamplear.;
+J22;q024;¿Por qué se usó correlación de Spearman en vez de Pearson para validar los kernels de HPSS reducidos, y qué umbral se fijó?;No lo sé según el contexto proporcionado.;"[1] [music-tagger/music-tagger-benchmark.md] **Correlación de Spearman** (validación de kernels de HPSS reducidos, tabla ""Reducción del kernel""): Spearman mide si el ORDEN relativo entre segmentos se conserva, no el valor absoluto — relevante porque tanto la calibración por percentiles como los cortes del árbol dependen del orden, no
+
+[2] [music-tagger/music-tagger-benchmark.md] Para validar la extrapolación por muestra (28→96), se restauró HPSS real temporalmente (kernel 31, sin variantes ni Spearman) y se corrió la extracción completa de las **96 canciones**, `N_WORKERS=16` (luego revertido: sin HPSS, `N_WORKERS=3`; quedan solo los CSVs de las 2 corridas en
+
+[3] [music-tagger/tagger-music-genesis.md] - Validar `kernel_size=15` para HPSS con el mismo criterio estadístico riguroso que rechazó `kernel_size=9` (Spearman + desvío relativo) antes de adoptarlo.
+
+[4] [music-tagger/PLAN-fewshot-mert-prototipos.md] ### 0.2 Qué es el ""caché"" y por qué es obligatorio
+
+[5] [music-tagger/tagger-music-genesis.md] - `kernel_size` de HPSS: default `31`. `kernel_size=9` fue **rechazado** tras validación estadística rigurosa (Spearman=0.86 sobre umbral seguro 0.98; desvío relativo medio 57.3%, máximo 189.6%)
+
+[6] [music-tagger/fewshot-resultados.md] ## Qué se ejecutó y qué no No hay ninguna accuracy de clasificación por prototipos: la única referencia de desempeño sigue siendo el Random Forest sobre features DSP (48.9 % ± 13.3 de balanced accuracy, 5-fold).
+
+| Fase del plan | Estado | Artefactos |
+| --- | --- | --- |
+| Preparación — caché de embeddings | Ejecutada | `fewshot/cache/`: 96 archivos `.npy`, uno por canción |
+| 0 — Separabilidad | Ejecutada **solo en parte** | `fewshot/separability.py`, `RESULTS/table_coefficients.csv`, `RESULTS/umap_categoria.png` |
+| 1 — Baseline leave-one-out con multi-prototipo | No ejecutada | No existen `prototypes.py`, `leave_one_out.py` ni `fase1_baseline.md` |
+| 2 — Curva k-shot | No ejecutada | No existen `kshot_curve.py` ni `fase2_kshot_curve.md` |
+| 3 — Gate híbrido para `incrementable-decreciente` | No ejecutada | No existe `hybrid_gate.py` |
+
+[7] [music-tagger/music-tagger-benchmark.md] El margen, correspondiente al tiempo no asociado a HPSS, representa un **35.02 % del tiempo de HPSS**, reflejando una mayor competencia por CPU a medida que aumentan los workers. Sin embargo, en este hardware, el overhead **no llega a superar la ganancia del paralelismo**.
+
+[8] [music-tagger/music-tagger-benchmark.md] # Optimización y eliminación de HPSS del pipeline de extracción `perc_ratio`, el **ratio de energía percusiva obtenido mediante HPSS**, se calculaba con `librosa.effects.hpss` en `dsp/extract_features.py`. Esta métrica integraba el **eje de ritmo** junto con `onset_n` y `tempo_n`:
+
+[9] [music-tagger/tagger-music-genesis.md] . ""Alien Blues"" sí aparece en ambos runs (una vez en cada uno, sin duplicarse dentro de ninguno), consistente con la idea original, pero los CSV de routing disponibles no registran a qué fold de entrenamiento perteneció cada canción, así que el mecanismo específico de la fuga no se pudo
+
+[10] [music-tagger/tagger-music-genesis.md] > acá y difiere del benchmark está superado — se conserva por su valor de razonamiento (qué se > intentó, qué falló, por qué), no porque siga siendo el estado actual del proyecto.";"Umbrales fijados en código: `SPEARMAN_SEGURO=0.98` (""seguro"") y `SPEARMAN_LIMITE=0.95` (""límite"")";"Spearman mide si el ORDEN relativo entre segmentos se conserva, no el valor absoluto. Umbrales fijados en código: SPEARMAN_SEGURO=0.98 (""seguro"") y SPEARMAN_LIMITE=0.95 (""límite""). Con los valores medidos sobre 96 canciones/890 segmentos, idénticos en dos fuentes independientes: kernel 17→0.959, 11→0.912, 9→0.888.";
+J23;q101;¿Por qué database.py fuerza journal_mode=DELETE en SQLite y por qué no conviene correr la API local y el contenedor Docker al mismo tiempo?;Fuerza `journal_mode=DELETE` en SQLite para evitar problemas de `mmap` sobre un archivo `-shm` no confiable a través de un bind mount de Windows en Docker Desktop. Correr la API local y el contenedor Docker al mismo tiempo no conviene porque ambos apuntan al mismo `db_downloads.sqlite` y al mismo puerto `8888` de callback OAuth, lo que podría causar conflictos.;"[1] [music-tagger/async-music-fetch-engine-README.md] . No corras esta sesión local al mismo tiempo que el contenedor Docker — ambos apuntan al mismo `db_downloads.sqlite` y al mismo puerto `8888` de callback OAuth, y competirían entre sí.
+
+[2] [music-tagger/async-music-fetch-engine-README.md] > **`journal_mode`.** `database.py` fuerza `PRAGMA journal_mode=DELETE` en vez del `WAL` por defecto de SQLite — WAL requiere `mmap` sobre un archivo `-shm` que no es confiable a través de un bind mount de Windows en Docker Desktop (pudo causar un `disk I/O error` irrecuperable sin reiniciar
+
+[3] [music-tagger/async-music-fetch-engine-README.md] Correr el proyecto en Docker es **una opción, no un requisito** — la alternativa es correr la API directamente en local con el intérprete del sistema (ver ""Configuración (local)"" más arriba, o `.vscode/launch.json` para levantarla con F5 desde VS Code)
+
+[4] [music-tagger/async-music-fetch-engine-README.md] . Docker resulta más cómodo para dejar la API corriendo de forma persistente o accesible desde otro dispositivo en la LAN (`0.0.0.0:8000`); en local es más directo para debuggear paso a paso.
+
+[5] [music-tagger/PLAN-fewshot-mert-prototipos.md] ### 0.2 Qué es el ""caché"" y por qué es obligatorio
+
+[6] [music-tagger/async-music-fetch-engine-README.md] La sesión expira con el tiempo; no hay renovación automática, así que hay que repetir estos pasos periódicamente. ### Arquitectura de Base de datos SQLite, con el schema administrado por SQLAlchemy y las migraciones por Alembic. Se crea y actualiza automaticamente al levantar el API.
+
+[7] [music-tagger/async-music-fetch-engine-README.md] . El token queda persistido en la base SQLite bajo `app/db/` (volumen), así que la autorización interactiva se hace una sola vez y los reinicios posteriores solo refrescan. El `.env` va en `music-extract/.env`, que es donde lo busca tanto el compose como una corrida local.
+
+[8] [music-tagger/fewshot-resultados.md] ## Qué se ejecutó y qué no No hay ninguna accuracy de clasificación por prototipos: la única referencia de desempeño sigue siendo el Random Forest sobre features DSP (48.9 % ± 13.3 de balanced accuracy, 5-fold).
+
+| Fase del plan | Estado | Artefactos |
+| --- | --- | --- |
+| Preparación — caché de embeddings | Ejecutada | `fewshot/cache/`: 96 archivos `.npy`, uno por canción |
+| 0 — Separabilidad | Ejecutada **solo en parte** | `fewshot/separability.py`, `RESULTS/table_coefficients.csv`, `RESULTS/umap_categoria.png` |
+| 1 — Baseline leave-one-out con multi-prototipo | No ejecutada | No existen `prototypes.py`, `leave_one_out.py` ni `fase1_baseline.md` |
+| 2 — Curva k-shot | No ejecutada | No existen `kshot_curve.py` ni `fase2_kshot_curve.md` |
+| 3 — Gate híbrido para `incrementable-decreciente` | No ejecutada | No existe `hybrid_gate.py` |
+
+[9] [music-tagger/async-music-fetch-engine-README.md] │ ├── core/ # logica de negocio de jobs/tracks/reintentos │ ├── infrastructure/ │ │ ├── persistence/ # modelos SQLAlchemy + migraciones de Alembic │ │ └── external/ # conecta musictools + la API de Spotify al sistema de jobs
+
+[10] [music-tagger/tagger-music-genesis.md] > acá y difiere del benchmark está superado — se conserva por su valor de razonamiento (qué se > intentó, qué falló, por qué), no porque siga siendo el estado actual del proyecto.";`database.py` fuerza `PRAGMA journal_mode=DELETE` en vez del `WAL` por defecto de SQLite || ambos apuntan al mismo `db_downloads.sqlite` y al mismo puerto `8888` de callback OAuth;Fuerza DELETE en vez de WAL porque WAL necesita mmap sobre un archivo -shm, que no es confiable a través de un bind mount de Windows en Docker Desktop (llegó a causar un disk I/O error irrecuperable sin reiniciar la máquina). El costo de concurrencia es aceptable porque las escrituras importantes ya se serializan con un lock en job_service.py. La API local y el contenedor no deben correr a la vez porque ambos apuntan al mismo db_downloads.sqlite y al mismo puerto 8888 de callback OAuth, y competirían entre sí.;
+J24;q059;¿Para qué se diseñó noise_n en el score de energía y por qué falló en el caso de 10cc frente a Marilyn Manson?;No lo sé según el contexto proporcionado.;"[1] [music-tagger/tagger-music-genesis.md] En una iteración intermedia del score de energía, un peso alto en el componente de dispersión dinámica castigaba canciones con estructura verso-quieto/coro-fuerte (dinámica alta por diseño de la canción, no por intensidad pareja) — se bajó a 0.10 para no penalizar esa estructura legítima
+
+[2] [music-tagger/music-tagger-benchmark.md] . No es un error de cálculo: `flatness`/`zcr` miden las docenas de capas vocales superpuestas de 10cc como ruido de banda ancha, indistinguible de la distorsión real de Manson
+
+[3] [music-tagger/PLAN-fewshot-mert-prototipos.md] ### 0.2 Qué es el ""caché"" y por qué es obligatorio
+
+[4] [music-tagger/tagger-music-genesis.md] . Es probable que sea una confusión con ""Marilyn Manson"", que aparece en `music-tagger-benchmark.md` pero en la sección de limitación de timbre, no en este episodio
+
+[5] [music-tagger/tagger-music-genesis.md] ## 8. Intentos descartados en el camino a las fórmulas y modelos actuales ### Score aditivo único (v1) — descartado por ceguera a la energía real
+
+[6] [music-tagger/music-tagger-benchmark.md] **Limitación conocida:** ""10cc – I'm Not in Love"" (balada suave, sin percusión marcada) obtuvo un `score_energia` más alto que ""Marilyn Manson – Sweet Dreams (Are Made of This)"" (rock industrial distorsionado) — 0.325 vs 0.257
+
+[7] [music-tagger/fewshot-resultados.md] ## Qué se ejecutó y qué no No hay ninguna accuracy de clasificación por prototipos: la única referencia de desempeño sigue siendo el Random Forest sobre features DSP (48.9 % ± 13.3 de balanced accuracy, 5-fold).
+
+| Fase del plan | Estado | Artefactos |
+| --- | --- | --- |
+| Preparación — caché de embeddings | Ejecutada | `fewshot/cache/`: 96 archivos `.npy`, uno por canción |
+| 0 — Separabilidad | Ejecutada **solo en parte** | `fewshot/separability.py`, `RESULTS/table_coefficients.csv`, `RESULTS/umap_categoria.png` |
+| 1 — Baseline leave-one-out con multi-prototipo | No ejecutada | No existen `prototypes.py`, `leave_one_out.py` ni `fase1_baseline.md` |
+| 2 — Curva k-shot | No ejecutada | No existen `kshot_curve.py` ni `fase2_kshot_curve.md` |
+| 3 — Gate híbrido para `incrementable-decreciente` | No ejecutada | No existe `hybrid_gate.py` |
+
+[8] [music-tagger/tagger-music-genesis.md] > acá y difiere del benchmark está superado — se conserva por su valor de razonamiento (qué se > intentó, qué falló, por qué), no porque siga siendo el estado actual del proyecto.
+
+[9] [music-tagger/music-tagger-benchmark.md] **Los intervalos se solapan** en ambos modelos: la diferencia no es estadísticamente distinguible del ruido de muestreo (folds de ~19 canciones sobre 96). ## Decisión
+
+[10] [music-tagger/async-music-fetch-engine-README.md] . Si el score obtenido es igual o superior a 60 (techo mínimo por defecto), el track se clasifica como `successful`; en caso contrario, queda como `incorrect`, aunque la descarga del archivo haya sido exitosa.";`noise_n`: combina `spectral_flatness` + `zero_crossing_rate` para distinguir distorsión agresiva de producción brillante tonal. || `flatness`/`zcr` miden las docenas de capas vocales superpuestas de 10cc como ruido de banda ancha;Según genesis, noise_n combina spectral_flatness y zero_crossing_rate para distinguir distorsión agresiva de producción brillante tonal. El benchmark muestra que esa combinación falla: 'I'm Not in Love' de 10cc obtuvo un score_energia más alto (0.325) que 'Sweet Dreams' de Marilyn Manson (0.257), porque flatness y zcr miden las docenas de capas vocales superpuestas de 10cc como ruido de banda ancha, indistinguible de la distorsión real.;
+J25;q044;¿Qué sesgo mostró CLAP zero-shot al usar prompts largos y densos en palabras clave?;No lo sé según el contexto proporcionado.;"[1] [music-tagger/tagger-music-genesis.md] CLAP con prompts largos/densos en palabras clave se sesga hacia el prompt más cargado (predijo la categoría ""agresiva"" en el 75% de los casos, muy por encima de su representación real en el dataset)
+
+[2] [music-tagger/tagger-music-genesis.md] ### Checkpoint CLAP
+
+[3] [music-tagger/music-tagger-benchmark.md] . Estas variaciones corresponden al ruido de ejecución y no muestran un sesgo direccional: **16 workers sigue siendo la configuración más rápida con o sin warm-up**.
+
+[4] [music-tagger/tagger-music-genesis.md] - **Route B (CLAP zero-shot)**: `clasify-laion.py`, clasifica directo desde audio crudo con un modelo de lenguaje-audio (LAION CLAP), sin pasar por las features de Route A. Vive en `dsp/llm-clap/`.
+
+[5] [music-tagger/tagger-music-genesis.md] - Correr la comparación completa entre prompts largos y prompts cortos de Route B sobre el dataset completo — sigue siendo el camino más directo para mejorar el 16.8% de acierto actual.
+
+[6] [music-tagger/tagger-music-genesis.md] Un checkpoint concreto de CLAP puede estar degenerado sin errores visibles: `logit_scale ≈ 1.03` (un CLAP bien calibrado tiene ~50-100) produce similitudes casi uniformes sin importar el audio de entrada — el fallo es silencioso, no una excepción
+
+[7] [music-tagger/music-tagger-benchmark.md] PoC incial realizada bajo 4 técnicas implementadas: formula lineal ponderada con umbrales calibrados, árbol de decisión, Random Forest y clasificación zero-shot con CLAP
+
+[8] [music-tagger/tagger-music-genesis.md] - Evaluar la resolución de casos ambiguos vía CLAP sobre el conjunto completo de canciones ""ambigua"" — solo se verificó que corre sin error, no su accuracy real.
+
+[9] [music-tagger/PLAN-fewshot-mert-prototipos.md] Es obligatorio, no un lujo, porque la Fase 2 (curva k-shot) repite el experimento cientos de veces con distintas combinaciones de canciones de soporte. Sin caché, cada repetición recalcularía los
+
+[10] [music-tagger/music-tagger-benchmark.md] . un par de minutos en la muestra, y esa carga sostenida degrada el rendimiento por canción de forma no lineal (throttling/contención) — algo que una muestra corta no captura";"predijo la categoría ""agresiva"" en el 75% de los casos";Se sesgó hacia el prompt más cargado: predijo la categoría 'agresiva' en el 75 % de los casos, muy por encima de su representación real en el dataset. Se prepararon prompts cortos (estilo LAION-Audio-630K) como alternativa, pero la comparación completa contra el dataset nunca se corrió.;
+J26;q123;¿Qué umbrales de score_energia separan las categorías de alta y baja energía?;"Según el contexto proporcionado, los umbrales de score_energia que separan las categorías de alta y baja energía son los siguientes:
+
+* `SPEARMAN_SEGURO=0.98` (seguro) y `SPEARMAN_LIMITE=0.95` (límite).";"[1] [music-tagger/music-tagger-benchmark.md] mezclados dentro de las mismas 5 categorías de energía/ritmo, con entre 5 y 11 subgéneros conviviendo en cada categoría (`alta-agresiva`=6, `alta-ritmica`=11, `baja-contemplativa`=5, `baja-ritmica`=9, `incrementable-decreciente`=11)
+
+[2] [music-tagger/tagger-music-genesis.md] ## 2. Features y fórmulas de Route A (estado de la época) ### Fórmulas de score ``` score_energia = 0.35*noise_n + 0.35*onset_strength_n + 0.20*centroide_n + 0.10*(1-dyn_spread_n) score_ritmo = 0.45*onset_density_n + 0.35*perc_ratio_n + 0.20*tempo_n ```
+
+[3] [music-tagger/fewshot-resultados.md] - La distancia intra-categoría incluye los pares de cada canción consigo misma (distancia 0). En categorías chicas eso la baja un poco: en `baja-contemplativa` (n=9), 9 de los 81 pares valen cero.
+
+[4] [music-tagger/tagger-music-genesis.md] ## 8. Intentos descartados en el camino a las fórmulas y modelos actuales ### Score aditivo único (v1) — descartado por ceguera a la energía real
+
+[5] [music-tagger/music-tagger-benchmark.md] . Umbrales fijados en código: `SPEARMAN_SEGURO=0.98` (""seguro"") y `SPEARMAN_LIMITE=0.95` (""límite""). Sobre las 96 canciones/890 segmentos, idéntico en dos fuentes independientes: kernel 17→0.959, 11→0.912, 9→0.888
+
+[6] [music-tagger/tagger-music-genesis.md] En una iteración intermedia del score de energía, un peso alto en el componente de dispersión dinámica castigaba canciones con estructura verso-quieto/coro-fuerte (dinámica alta por diseño de la canción, no por intensidad pareja) — se bajó a 0.10 para no penalizar esa estructura legítima
+
+[7] [music-tagger/music-tagger-benchmark.md] defina categorías con pocos ejemplos, reemplazando las fijadas en código
+
+[8] [music-tagger/tagger-music-genesis.md] ## 1. Arquitectura Sistema de clasificación de intensidad/ritmo con dos rutas independientes, comparadas contra la misma etiqueta humana:
+
+[9] [music-tagger/music-tagger-benchmark.md] PoC incial realizada bajo 4 técnicas implementadas: formula lineal ponderada con umbrales calibrados, árbol de decisión, Random Forest y clasificación zero-shot con CLAP
+
+[10] [music-tagger/music-tagger-benchmark.md] # Optimización y eliminación de HPSS del pipeline de extracción `perc_ratio`, el **ratio de energía percusiva obtenido mediante HPSS**, se calculaba con `librosa.effects.hpss` en `dsp/extract_features.py`. Esta métrica integraba el **eje de ritmo** junto con `onset_n` y `tempo_n`:";;El corpus no los da. Genesis documenta la fórmula de score_energia y menciona que el enfoque lineal calibraba 12 pesos/umbrales, pero no publica los valores de esos umbrales.;
+J27;q065;¿Con qué métrica de distancia se calcula el silhouette global de 0.0085 y con cuál la tabla de distancias por categoría que usa el benchmark? ¿Se pueden leer como equivalentes?;El silhouette global se calcula con la distancia euclidiana, mientras que la tabla de distancias por categoría utiliza la distancia coseno. No se pueden leer como equivalentes debido a la diferencia en las métricas de distancia utilizadas.;"[1] [music-tagger/fewshot-resultados.md] ## Resultados de la Fase 0 (solo por categoría) Silhouette global (`silhouette_score` de scikit-learn, métrica por defecto: distancia euclidiana, sobre las 768 dimensiones): **0.0085**.
+
+[2] [music-tagger/fewshot-resultados.md] - El silhouette usa distancia euclidiana y la tabla usa distancia coseno, así que las dos lecturas no son exactamente intercambiables.
+
+[3] [music-tagger/fewshot-resultados.md] Tabla por categoría (`RESULTS/table_coefficients.csv`). Silhouette promedio de las canciones de cada categoría (`silhouette_samples`) y distancia coseno promedio entre las canciones de la categoría de la fila y las de cada columna: En negrita, la distancia intra-categoría
+
+| Categoría (fila) | n | Silhouette | → alta-agresiva | → alta-ritmica | → baja-contemplativa | → baja-ritmica | → incrementable-decreciente |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `alta-agresiva` | 16 | 0.0797 | **0.0685** | 0.0948 | 0.1236 | 0.0961 | 0.0882 |
+| `alta-ritmica` | 27 | -0.0397 | 0.0948 | **0.0881** | 0.1206 | 0.0916 | 0.0860 |
+| `baja-contemplativa` | 9 | 0.0221 | 0.1236 | 0.1206 | **0.0753** | 0.1116 | 0.0930 |
+| `baja-ritmica` | 21 | -0.0532 | 0.0961 | 0.0916 | 0.1116 | **0.0874** | 0.0837 |
+| `incrementable-decreciente` | 23 | 0.0667 | 0.0882 | 0.0860 | 0.0930 | 0.0837 | **0.0670** |
+
+[4] [music-tagger/music-tagger-benchmark.md] El desglose por categoría (distancia coseno promedio intra/inter-categoría, `fewshot/RESULTS/table_coefficients.csv`) reparte ese 0.0085 global en dos grupos:
+
+[5] [music-tagger/music-tagger-benchmark.md] **Silhouette score** (sección de embeddings MERT): calculado sobre las 768 dimensiones crudas del embedding, no sobre la proyección 2D, comparando distancia intra-categoría contra distancia a la categoría más cercana
+
+[6] [music-tagger/music-tagger-benchmark.md] - `alta-ritmica` (-0.040) y `baja-ritmica` (-0.053) dan silhouette negativo: en ambas, la distancia promedio hacia `incrementable-decreciente` (0.086 y 0.084) es menor que su propia distancia intra-categoría (0.088 y 0.087) — MERT las confunde con `incrementable-decreciente`, no entre sí.
+
+[7] [music-tagger/fewshot-resultados.md] La Fase 0 quedó incompleta respecto a lo planificado. El plan pedía dos proyecciones UMAP y dos silhouette (por categoría y por familia de género) para aplicar el criterio de corte: frenar si el silhouette por categoría queda notablemente por debajo del silhouette por género
+
+[8] [music-tagger/fewshot-resultados.md] . `separability.py` calcula solo la versión por categoría. Sin el silhouette por género, el criterio de corte no se aplicó y no hay una decisión registrada de seguir, no seguir o seguir con ajuste. Tampoco existe el entregable `fase0_separabilidad.md`.
+
+[9] [music-tagger/music-tagger-benchmark.md] . Proyección a 2D con `umap-learn` y separación medida con `silhouette_score`/`silhouette_samples` (`scikit-learn`) sobre las 768 dimensiones, no sobre la proyección. El valor ronda cero: en el espacio crudo de MERT no hay un cluster limpio por categoría.
+
+| Coloreado por      | Clases | Silhouette |
+| ------------------ | ------ | ---------- |
+| `categoria_humano` | 5      | 0.0085     |
+
+[10] [music-tagger/music-tagger-benchmark.md] . El valor global (0.0085) es el promedio ponderado por la cantidad real de canciones de cada categoría (16, 27, 9, 21, 23) — el promedio simple no ponderado da 0.0151, un número distinto que no corresponde a la cifra citada en la tabla de resultados.";métrica por defecto: distancia euclidiana || El silhouette usa distancia euclidiana y la tabla usa distancia coseno, así que las dos lecturas no son exactamente intercambiables. || El desglose por categoría (distancia coseno promedio intra/inter-categoría, `fewshot/RESULTS/table_coefficients.csv`) reparte ese 0.0085 global en dos grupos;"El silhouette (silhouette_score de scikit-learn con la métrica por defecto) usa distancia euclidiana sobre las 768 dimensiones; la tabla de distancias intra/inter-categoría (table_coefficients.csv) usa distancia coseno. fewshot-resultados.md advierte que las dos lecturas no son exactamente intercambiables. El benchmark presenta la tabla coseno como el desglose de ese 0.0085, sin hacer esa distinción.";
+J28;q031;¿Qué transformación matemática se aplicó a dyn_spread antes de normalizar, y en qué principio de percepción se basa?;"La transformación matemática aplicada a `dyn_spread` antes de normalizar es la raíz cuadrada, según la función `normalize(v, lo, hi, kind=""sqrt"")`. Esta transformación se basa en el principio de percepción de Stevens, que establece que la percepción humana de la intensidad de un sonido se puede modelar mediante la ley de potencia de Stevens.";"[1] [music-tagger/tagger-music-genesis.md] La mecánica descrita en la sección ""Configuración de audio"" (subir SR sin ajustar `n_fft`/`hop_length` reduce a la mitad la ventana temporal real y descalibra las constantes LO/HI) es correcta en principio DSP, y la corrección propuesta (fijar `N_FFT=4096`/`HOP_LENGTH=1024`) tiene sentido
+
+[2] [music-tagger/PLAN-fewshot-mert-prototipos.md] distintos conviviendo en las mismas 5 categorías). Si eso pasa, **no se sigue a la Fase 1** sin antes decidir un backbone distinto o una normalización por género previa al cálculo de prototipos.
+
+[3] [music-tagger/music-tagger-benchmark.md] **sqrt / ley de potencia de Stevens** (normalización de `dyn_spread`, junto a la calibración por percentiles de arriba): raíz cuadrada aplicada al valor crudo antes de la normalización lineal a [0,1] — `normalize(v, lo, hi, kind=""sqrt"")` calcula `(√v - √lo) / (√hi - √lo)`
+
+[4] [music-tagger/tagger-music-genesis.md] . Confirmado independientemente en `definitions/PLAN-fewshot-mert-prototipos.md`: *""DSP usa 22050 Hz""*. No se pudo determinar si el cambio a 44100 nunca llegó a aplicarse de forma permanente en el pipeline real, o si se aplicó y después se revirtió sin dejar registro.
+
+[5] [music-tagger/tagger-music-genesis.md] . el 60 documentado como vigente) es un cambio intencional — una comparación reciente entre ambos valores dio resultados idénticos en las 4 métricas evaluadas, lo cual sugiere que la extracción no se volvió a correr entre ambas mediciones (o hay duplicación de datos), no que el cambio no
+
+[6] [music-tagger/fewshot-resultados.md] ## Qué se ejecutó y qué no No hay ninguna accuracy de clasificación por prototipos: la única referencia de desempeño sigue siendo el Random Forest sobre features DSP (48.9 % ± 13.3 de balanced accuracy, 5-fold).
+
+| Fase del plan | Estado | Artefactos |
+| --- | --- | --- |
+| Preparación — caché de embeddings | Ejecutada | `fewshot/cache/`: 96 archivos `.npy`, uno por canción |
+| 0 — Separabilidad | Ejecutada **solo en parte** | `fewshot/separability.py`, `RESULTS/table_coefficients.csv`, `RESULTS/umap_categoria.png` |
+| 1 — Baseline leave-one-out con multi-prototipo | No ejecutada | No existen `prototypes.py`, `leave_one_out.py` ni `fase1_baseline.md` |
+| 2 — Curva k-shot | No ejecutada | No existen `kshot_curve.py` ni `fase2_kshot_curve.md` |
+| 3 — Gate híbrido para `incrementable-decreciente` | No ejecutada | No existe `hybrid_gate.py` |
+
+[7] [music-tagger/tagger-music-genesis.md] entre ambas mediciones (o hay duplicación de datos), no que el cambio no tenga efecto real.
+
+[8] [music-tagger/PLAN-fewshot-mert-prototipos.md] **Este gate se evalúa junto con la Fase 1 y la Fase 2**, no como una fase separada en el cronograma — es una modificación de `classify()`, no un nuevo experimento de principio a fin. --- ## 6. Fase 4 — Flujo de producto (después de validar Fases 0-3)
+
+[9] [music-tagger/tagger-music-genesis.md] . No está confirmado si la caída viene del cambio de esquema de columnas, del cambio de dataset, o de otra deriva en la extracción de features. **No asumir 73.9% reproducible sin re-verificar contra el dataset actual.**
+
+[10] [music-tagger/async-music-fetch-engine-README.md] . Esto se debe a que `yt-dlp` reescribe el archivo de cookies al cerrar cada sesión, y compartir el mismo archivo entre threads producía corrupción intermitente antes de aislarlo por descarga.";"normalize(v, lo, hi, kind=""sqrt"")` calcula `(√v - √lo) / (√hi - √lo)`";Raíz cuadrada (sqrt) aplicada al valor crudo antes de la normalización lineal a [0,1] -- normalize(v, lo, hi, kind='sqrt') calcula (√v - √lo) / (√hi - √lo). Se basa en la ley de potencia de Stevens.;
+J29;q100;¿Cuándo se calcula y guarda jobs.elapsed_time_s, cómo se muestra mientras el job está en curso y qué pasa con ese valor al reintentar?;Se calcula y se guarda jobs.elapsed_time_s en el momento en que el job pasa a completed o completed_with_errors. Mientras el job está en curso, el valor se calcula al vuelo y se muestra como ahora - creado. Una vez guardado, ese valor se reutiliza hasta que un reintento/retomado vuelva a poner el job en curso, lo que lo resetea a null y lo vuelve a calcularse en vivo.;"[1] [music-tagger/async-music-fetch-engine-README.md] `jobs.elapsed_time_s` se calcula y se graba una única vez, en el momento en que el job pasa a `completed`/`completed_with_errors` — no en cada consulta
+
+[2] [music-tagger/async-music-fetch-engine-README.md] . Mientras el job sigue `in_progress`, `view-download-status` lo calcula al vuelo (`ahora - creado`); una vez guardado, ese valor se reutiliza tal cual hasta que un reintento/retomado vuelva a poner el job en curso (lo que lo resetea a `null` para que vuelva a calcularse en vivo).
+
+[3] [music-tagger/tagger-music-genesis.md] . **Sin HPSS** (pipeline actual, tarea liviana) el paralelismo deja de pagar: 16 workers es el más lento por overhead de gestión de procesos sobre tareas cortas, y la conclusión original de que 3 es el óptimo tampoco se sostiene con claridad (ver `music-tagger-benchmark.md` para el orden
+
+[4] [music-tagger/tagger-music-genesis.md] > acá y difiere del benchmark está superado — se conserva por su valor de razonamiento (qué se > intentó, qué falló, por qué), no porque siga siendo el estado actual del proyecto.
+
+[5] [music-tagger/tagger-music-genesis.md] - Paralelismo: una medición preliminar temprana (12.04s promedio por tarea de HPSS con 3 workers vs. 45.66s con 16, midiendo tiempo de CPU por tarea individual) sugería que 3 workers era el punto óptimo
+
+[6] [music-tagger/music-tagger-benchmark.md] bien el costo real en producción, mientras que sin HPSS la extrapolación por muestra sí es estable.
+
+[7] [music-tagger/async-music-fetch-engine-README.md] - `MAX_RETRIES_PER_TRACK` *(Default: 3)* — cuántas rondas de reintento se permiten por track. - `ETA_WINDOW` *(Default: 20)* — cuántos tracks recientes se promedian para estimar el tiempo restante.
+
+[8] [music-tagger/music-tagger-benchmark.md] `perc_ratio` ya no se calcula en el pipeline actual
+
+[9] [music-tagger/tagger-music-genesis.md] . Un benchmark posterior, más riguroso y sobre el dataset actual (ver `music-tagger-benchmark.md`), midió tiempo real por canción en vez de tiempo por tarea y encontró lo contrario **con HPSS presente**: 16 workers es el más rápido (3.70s/canción) pese a que cada tarea individual sea más
+
+[10] [music-tagger/fewshot-resultados.md] ## Cómo se calculan los embeddings (`fewshot/embed_mert.py`)";`jobs.elapsed_time_s` se calcula y se graba una única vez || lo que lo resetea a `null` para que vuelva a calcularse en vivo;Se calcula y graba una sola vez, cuando el job pasa a completed/completed_with_errors. Mientras está in_progress, view-download-status lo calcula al vuelo (ahora − creado). Un reintento o retomado que vuelve a poner el job en curso lo resetea a null para que se calcule en vivo de nuevo.;
+J30;q135;¿Bajo qué licencia se publica el proyecto music-tagger (audio-intensity-lab)?;El proyecto music-tagger (audio-intensity-lab) se publica bajo la licencia MIT.;"[1] [music-tagger/tagger-music-genesis.md] --- ## source: internal-blueprint (TAGGER_MUSIC_GENESIS, depurado) fetched_at: 2026-08-18 library: music-tagger # Music Tagger — Clasificación de intensidad/ritmo de canciones
+
+[2] [music-tagger/music-tagger-benchmark.md] # audio-intensity-lab Análisis y benchmark de clasificación musical mediante técnicas de DSP y ML supervisado.
+
+[3] [music-tagger/async-music-fetch-engine-README.md] ## Licencia [MIT](LICENSE)
+
+[4] [music-tagger/tagger-music-genesis.md] Intento paralelo (fuera del pipeline de intensidad) de generar un catálogo de género musical multi-etiqueta a partir solo del nombre ""Artista - Título"", vía una API de LLM externa
+
+[5] [music-tagger/PLAN-fewshot-mert-prototipos.md] ### 0.2 Qué es el ""caché"" y por qué es obligatorio
+
+[6] [music-tagger/fewshot-resultados.md] ## Qué se ejecutó y qué no No hay ninguna accuracy de clasificación por prototipos: la única referencia de desempeño sigue siendo el Random Forest sobre features DSP (48.9 % ± 13.3 de balanced accuracy, 5-fold).
+
+| Fase del plan | Estado | Artefactos |
+| --- | --- | --- |
+| Preparación — caché de embeddings | Ejecutada | `fewshot/cache/`: 96 archivos `.npy`, uno por canción |
+| 0 — Separabilidad | Ejecutada **solo en parte** | `fewshot/separability.py`, `RESULTS/table_coefficients.csv`, `RESULTS/umap_categoria.png` |
+| 1 — Baseline leave-one-out con multi-prototipo | No ejecutada | No existen `prototypes.py`, `leave_one_out.py` ni `fase1_baseline.md` |
+| 2 — Curva k-shot | No ejecutada | No existen `kshot_curve.py` ni `fase2_kshot_curve.md` |
+| 3 — Gate híbrido para `incrementable-decreciente` | No ejecutada | No existe `hybrid_gate.py` |
+
+[7] [music-tagger/tagger-music-genesis.md] > **Este documento es histórico.** Para cualquier número de accuracy, tiempo, configuración o > estado del código VIGENTE, la única fuente es `music-tagger/music-tagger-benchmark.md`. Un número que aparece
+
+[8] [music-tagger/music-tagger-benchmark.md] Ese repositorio descarga los MP3 que analiza este proyecto: `features/extract.py` lee las canciones de `async-music-fetch-engine/music-extract/data/music-downloaded/rock_english/` y procesa solo las que figuran en el Excel de etiquetas. ## Benchmark
+
+[9] [music-tagger/music-tagger-benchmark.md] . La ruta CLAP (Route B) se eliminó del proyecto en la reestructuración de `dsp/` a `features/` + `ml/`; el pipeline actual es solo DSP + ML supervisado.
+
+[10] [music-tagger/music-tagger-benchmark.md] Sin entrenamiento propio: embeddings de audio pre-entrenados (`m-a-p/MERT-v1-95M`, `transformers`) para las 96 canciones, promediados por segmento (misma segmentación que `features/extract.py`) y por las 13 capas del modelo → un vector de 768 dimensiones por canción";;El corpus no lo indica. La licencia MIT que aparece corresponde al README de async-music-fetch-engine, que es un repositorio distinto.;

@@ -1,0 +1,2 @@
+id,pregunta,motivo,origen,fecha
+NV-01,¿Cómo se comporta HPSS en todos los documentos?,"Síntesis entre documentos con un término vago: llama3.2:3b se abstiene aunque 9 de los 10 fragmentos recuperados hablan de HPSS",registro de producción,2026-11-06

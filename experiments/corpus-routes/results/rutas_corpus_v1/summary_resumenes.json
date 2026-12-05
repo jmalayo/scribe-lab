@@ -1,0 +1,461 @@
+{
+ "exp": "rutas_corpus_v1",
+ "parte": "resumenes",
+ "ajuste": null,
+ "modelo": "llama3.2:3b",
+ "juez": "qwen3:8b",
+ "semilla": 42,
+ "corridas": 2,
+ "duracion_s": 145,
+ "documentos_entrenamiento": [
+  "tagger-music-genesis.md",
+  "async-music-fetch-engine-README.md"
+ ],
+ "por_corrida": {
+  "1": {
+   "cobertura_por_documento": {
+    "PLAN-fewshot-mert-prototipos.md": "9/9",
+    "async-music-fetch-engine-README.md": "2/10",
+    "fewshot-resultados.md": "6/7",
+    "music-tagger-benchmark.md": "8/9",
+    "tagger-music-genesis.md": "5/9"
+   },
+   "puntos_no_cubiertos": {
+    "PLAN-fewshot-mert-prototipos.md": [],
+    "async-music-fetch-engine-README.md": [
+     2,
+     3,
+     4,
+     5,
+     6,
+     8,
+     9,
+     10
+    ],
+    "fewshot-resultados.md": [
+     7
+    ],
+    "music-tagger-benchmark.md": [
+     9
+    ],
+    "tagger-music-genesis.md": [
+     3,
+     5,
+     6,
+     8
+    ]
+   },
+   "cobertura_total": "30/44",
+   "afirmaciones": 60,
+   "afirmaciones_marcadas": 27,
+   "marcadas": [
+    {
+     "documento": "PLAN-fewshot-mert-prototipos.md",
+     "afirmacion": 1,
+     "texto": "Documento: PLAN-fewshot-mert-prototipos.md",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "PLAN-fewshot-mert-prototipos.md",
+     "afirmacion": 3,
+     "texto": "Prerrequisitos: Backbone `m-a-p/MERT-v1-95M` (HuggingFace), Hardware GPU liviana alcanza (RTX 5060/5080); CPU funciona para 96 canciones, solo más lento, Caché obligatorio de embeddings guardados en `.npy` por canción.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "PLAN-fewshot-mert-prototipos.md",
+     "afirmacion": 4,
+     "texto": "Estructura de carpetas: `music-tagger-benchmark/` con carpetas `fewshot/` y `shared/`.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "PLAN-fewshot-mert-prototipos.md",
+     "afirmacion": 7,
+     "texto": "Fase 2 — Curva de k-shot: Se repite la Fase 1, pero construyendo los prototipos con solo K canciones elegidas al azar por categoría.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "PLAN-fewshot-mert-prototipos.md",
+     "afirmacion": 8,
+     "texto": "Fase 3 — Resolver `incrementable-decreciente`: Se aplica un gate híbrido, reusando DSP sin tocarlo.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "async-music-fetch-engine-README.md",
+     "afirmacion": 2,
+     "texto": "Los resultados incluyen la capacidad de descargar música de YouTube y Spotify, con un total de 54 tracks en una playlist de Spotify descargados en 6.6 segundos, lo que representa una reducción significativa del tiempo de respuesta.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "async-music-fetch-engine-README.md",
+     "afirmacion": 3,
+     "texto": "La arquitectura del proyecto incluye dos reglas que mantienen a `musictools` genuinamente reusable fuera de este proyecto: nunca importar de `app` y nunca leer `.env` ni resolver rutas desde `__file__`.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "async-music-fetch-engine-README.md",
+     "afirmacion": 4,
+     "texto": "El proyecto utiliza Docker para correr en un contenedor, lo que permite la ejecución de la API de manera persistente y accesible desde otro dispositivo en la LAN.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "async-music-fetch-engine-README.md",
+     "afirmacion": 5,
+     "texto": "La API ofrece varias rutas para interactuar con el sistema, incluyendo la descarga de URLs sueltas y playlists completas de Spotify, la visualización del estado de los jobs y la autenticación con Spotify.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "fewshot-resultados.md",
+     "afirmacion": 3,
+     "texto": "La fase 0 se ejecutó con un modelo de MERT (Multitask Embedding Representation Transformer) y se calcularon los embeddings de las canciones.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "fewshot-resultados.md",
+     "afirmacion": 4,
+     "texto": "Los resultados de la fase 0 incluyen una tabla de coeficientes y una imagen de UMAP (Uniform Manifold Approximation and Projection) que muestran la separabilidad de las canciones en categorías.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "fewshot-resultados.md",
+     "afirmacion": 5,
+     "texto": "La tabla de coeficientes muestra la silhouette promedio de las canciones de cada categoría y la distancia coseno promedio entre las canciones de la categoría de la fila y las de cada columna.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "fewshot-resultados.md",
+     "afirmacion": 7,
+     "texto": "La fase 0 también muestra que las categorías `baja-contemplativa` y `baja-ritmica` tienen silhouette negativo, lo que indica que no están bien separadas.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "music-tagger-benchmark.md",
+     "afirmacion": 5,
+     "texto": "El benchmark se realizó sobre un dataset de 96 canciones con 5 clases: alta-agresiva, alta-ritmica, baja-contemplativa, baja-ritmica y incrementable-decreciente.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "music-tagger-benchmark.md",
+     "afirmacion": 8,
+     "texto": "El análisis de la técnica de DSP mostró que la reducción del kernel de HPSS no mejoró la precisión, pero redujo el costo computacional.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "music-tagger-benchmark.md",
+     "afirmacion": 9,
+     "texto": "La evaluación de la técnica de ML mostró que la eliminación de HPSS mejoró la precisión del modelo Random Forest.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "music-tagger-benchmark.md",
+     "afirmacion": 10,
+     "texto": "La matriz de confusión del acuerdo final del router mostró que el modelo tiene dificultades para distinguir entre las categorías de ritmo y energía.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "music-tagger-benchmark.md",
+     "afirmacion": 12,
+     "texto": "La contención de CPU y paralelismo mostró que la reducción del kernel de HPSS no mejoró la eficiencia computacional.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "music-tagger-benchmark.md",
+     "afirmacion": 14,
+     "texto": "La evaluación de la técnica de gating LRA estilo EBU R128 mostró que la técnica es efectiva para calcular la loudness de bloques de audio.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "tagger-music-genesis.md",
+     "afirmacion": 4,
+     "texto": "La combinación de ambas rutas se utiliza para clasificar cada canción por confianza.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "tagger-music-genesis.md",
+     "afirmacion": 5,
+     "texto": "```",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "tagger-music-genesis.md",
+     "afirmacion": 8,
+     "texto": "```",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "tagger-music-genesis.md",
+     "afirmacion": 9,
+     "texto": "La normalización de los 9 rangos de normalización se realiza sobre percentiles reales de 95%.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "tagger-music-genesis.md",
+     "afirmacion": 10,
+     "texto": "La configuración de audio se utiliza con un SR de 44100 y un N_FFT de 4096, lo que reduce la ventana temporal real a la mitad.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "tagger-music-genesis.md",
+     "afirmacion": 17,
+     "texto": "Confirmar si `ONSET_GATE_PCT=50` es un cambio intencional.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "tagger-music-genesis.md",
+     "afirmacion": 18,
+     "texto": "Validar `kernel_size=15` para HPSS con el mismo criterio estadístico riguroso que rechazó `kernel_size=9`.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "tagger-music-genesis.md",
+     "afirmacion": 19,
+     "texto": "Correr la comparación completa entre prompts largos y prompts cortos de Route B sobre el dataset completo.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    }
+   ]
+  },
+  "2": {
+   "cobertura_por_documento": {
+    "PLAN-fewshot-mert-prototipos.md": "6/9",
+    "async-music-fetch-engine-README.md": "5/10",
+    "fewshot-resultados.md": "5/7",
+    "music-tagger-benchmark.md": "3/9",
+    "tagger-music-genesis.md": "5/9"
+   },
+   "puntos_no_cubiertos": {
+    "PLAN-fewshot-mert-prototipos.md": [
+     2,
+     3,
+     9
+    ],
+    "async-music-fetch-engine-README.md": [
+     2,
+     4,
+     5,
+     6,
+     10
+    ],
+    "fewshot-resultados.md": [
+     6,
+     7
+    ],
+    "music-tagger-benchmark.md": [
+     1,
+     2,
+     5,
+     6,
+     7,
+     9
+    ],
+    "tagger-music-genesis.md": [
+     3,
+     5,
+     6,
+     8
+    ]
+   },
+   "cobertura_total": "24/44",
+   "afirmaciones": 52,
+   "afirmaciones_marcadas": 24,
+   "marcadas": [
+    {
+     "documento": "PLAN-fewshot-mert-prototipos.md",
+     "afirmacion": 2,
+     "texto": "Los resultados de la Fase 0 muestran que MERT separa por género, no por energía/ritmo, y se recomienda seguir con un backbone distinto o una normalización por género previa al cálculo de prototipos.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "PLAN-fewshot-mert-prototipos.md",
+     "afirmacion": 3,
+     "texto": "La Fase 1 muestra un baseline de prototipos con leave-one-out, y se obtiene una precisión del 48.9% ± 13.3.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "PLAN-fewshot-mert-prototipos.md",
+     "afirmacion": 4,
+     "texto": "La Fase 2 muestra una curva de k-shot, y se obtiene una precisión que varía según el valor de k.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "PLAN-fewshot-mert-prototipos.md",
+     "afirmacion": 5,
+     "texto": "La Fase 3 muestra un gate híbrido que reusa DSP sin tocarlo, y se obtiene una precisión mejorada.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "PLAN-fewshot-mert-prototipos.md",
+     "afirmacion": 6,
+     "texto": "La Fase 4 muestra un flujo de producto que utiliza los prototipos calculados en la Fase 3, y se obtiene una precisión mejorada.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "PLAN-fewshot-mert-prototipos.md",
+     "afirmacion": 7,
+     "texto": "La Fase 5 es opcional y se refiere a la implementación de LC-Protonets, que requiere re-etiquetar permitiendo múltiples categorías por canción.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "PLAN-fewshot-mert-prototipos.md",
+     "afirmacion": 9,
+     "texto": "Los riesgos identificados son la tendencia temporal, la variabilidad del support set elegido por el usuario, la separación por género, la pérdida de interpretabilidad frente a DSP, y el costo de cómputo por canción.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "async-music-fetch-engine-README.md",
+     "afirmacion": 2,
+     "texto": "Los resultados incluyen la capacidad de descargar música de YouTube y Spotify, con un total de 54 tracks descargados en una prueba con una playlist de 54 tracks, lo que reduce el tiempo promedio por canción de ~38-39 segundos a ~6.6 segundos.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "async-music-fetch-engine-README.md",
+     "afirmacion": 3,
+     "texto": "La arquitectura del proyecto incluye dos reglas para mantener a `musictools` genuinamente reusable fuera de este proyecto: nunca importar de `app` y nunca leer `.env` ni resolver rutas desde `__file__`.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "async-music-fetch-engine-README.md",
+     "afirmacion": 6,
+     "texto": "La API ofrece varias rutas para descargar música, incluyendo `/downloads/download-urls-manual` y `/downloads/download-spotify-playlist`, así como `/stages/view-download-status` y `/auth/spotify/login` para la autenticación con Spotify.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "async-music-fetch-engine-README.md",
+     "afirmacion": 8,
+     "texto": "El proyecto utiliza `yt-dlp` para descargar música de YouTube y `ffmpeg` para normalizar el audio.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "async-music-fetch-engine-README.md",
+     "afirmacion": 9,
+     "texto": "La base de datos SQLite se utiliza para almacenar la información de los tracks descargados, incluyendo el título, el artista, la duración y el formato del archivo.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "music-tagger-benchmark.md",
+     "afirmacion": 2,
+     "texto": "La prueba de optimización de HPSS (High-Pass Filter Short-Time) no fue exitosa, ya que ninguna variante del kernel pasó el umbral de aceptación.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "music-tagger-benchmark.md",
+     "afirmacion": 3,
+     "texto": "La feature `perc_ratio` se eliminó del pipeline de extracción debido a su alto costo computacional y su impacto negativo en la precisión del modelo.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "music-tagger-benchmark.md",
+     "afirmacion": 4,
+     "texto": "La optimización de la calibración de `perc_ratio` no fue exitosa, ya que la extrapolación lineal del desvío a kernel=31 no fue precisa.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "music-tagger-benchmark.md",
+     "afirmacion": 5,
+     "texto": "La matriz de confusión del acuerdo final del router muestra que el modelo tiene dificultades para separar categorías que no están bien definidas, como `alta-agresiva` y `incrementable-decreciente`.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "music-tagger-benchmark.md",
+     "afirmacion": 6,
+     "texto": "La evaluación de embeddings MERT no fue exitosa, ya que el valor global del silhouette score es cero, lo que indica que las categorías no se pueden separar en el espacio de embeddings.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "music-tagger-benchmark.md",
+     "afirmacion": 7,
+     "texto": "La contención de CPU y el paralelismo no fueron evaluados de manera exhaustiva, pero se observa que el uso de 16 workers aumenta significativamente el tiempo de procesamiento.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "music-tagger-benchmark.md",
+     "afirmacion": 8,
+     "texto": "La normalización de `dyn_spread` y la calibración por percentiles fueron evaluadas, pero no se encontraron problemas significativos.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "music-tagger-benchmark.md",
+     "afirmacion": 9,
+     "texto": "La prueba de gating LRA estilo EBU R128 no fue evaluada.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "tagger-music-genesis.md",
+     "afirmacion": 4,
+     "texto": "La combinación de ambas rutas se utiliza para clasificar cada canción por confianza.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "tagger-music-genesis.md",
+     "afirmacion": 5,
+     "texto": "```",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "tagger-music-genesis.md",
+     "afirmacion": 8,
+     "texto": "```",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    },
+    {
+     "documento": "tagger-music-genesis.md",
+     "afirmacion": 10,
+     "texto": "La configuración de audio se utiliza con un SR de 44100 y un N_FFT de 4096.",
+     "numeros_fuera_del_documento": "",
+     "veredicto_juez": "no_respaldada"
+    }
+   ]
+  }
+ },
+ "regla": "cobertura ≥ 70 % de los puntos clave en cada documento y 0 afirmaciones que no estén en el documento, en las dos corridas",
+ "cobertura_cumple_segun_juez": false,
+ "afirmaciones_por_revisar_a_mano": 51
+}

@@ -1,0 +1,101 @@
+[
+ {
+  "n": 1,
+  "mensaje": "Listo gracias por la información!",
+  "ruta": "saludo_cortesia",
+  "confianza": 0.9703,
+  "llm": true,
+  "no_lo_se": false,
+  "respuesta": "¡Hola! Respondo preguntas sobre estos documentos: `PLAN-fewshot-mert-prototipos.md`, `async-music-fetch-engine-README.md`, `fewshot-resultados.md`, `music-tagger-benchmark.md`, `tagger-music-genesis.md`. Busco los fragmentos que hablan del tema y respondo citándolos. Puedes probar con:\n\n- una pregunta: «¿Qué muestra la tabla de benchmark de workers?»\n- un conteo: «¿Cuántas veces aparece HPSS?»\n- un resumen: «Resumen de tagger-music-genesis.md»\n\nDebajo de cada respuesta con fuentes tienes tres botones: «Mostrar fuente literal», «Ver como tabla» y «¿Dónde nos quedamos?»."
+ },
+ {
+  "n": 2,
+  "mensaje": "Capo! totalmente agradecido",
+  "ruta": "saludo_cortesia",
+  "confianza": 0.9503,
+  "llm": true,
+  "no_lo_se": false,
+  "respuesta": "¡Hola! Respondo preguntas sobre estos documentos: `PLAN-fewshot-mert-prototipos.md`, `async-music-fetch-engine-README.md`, `fewshot-resultados.md`, `music-tagger-benchmark.md`, `tagger-music-genesis.md`. Busco los fragmentos que hablan del tema y respondo citándolos. Puedes probar con:\n\n- una pregunta: «¿Qué muestra la tabla de benchmark de workers?»\n- un conteo: «¿Cuántas veces aparece HPSS?»\n- un resumen: «Resumen de tagger-music-genesis.md»\n\nDebajo de cada respuesta con fuentes tienes tres botones: «Mostrar fuente literal», «Ver como tabla» y «¿Dónde nos quedamos?»."
+ },
+ {
+  "n": 3,
+  "mensaje": "Que comes que adivinas",
+  "ruta": "corpus",
+  "confianza": 0.8869,
+  "llm": true,
+  "no_lo_se": false,
+  "respuesta": "No lo sé según el contexto proporcionado. El contexto parece referirse a un proyecto de música y tecnología, pero no hay mención a la comida."
+ },
+ {
+  "n": 4,
+  "mensaje": "Gracias, era el resultado esperado",
+  "ruta": "conversacion_retroalimentacion",
+  "confianza": 0.9558,
+  "llm": true,
+  "no_lo_se": false,
+  "respuesta": "Entendido. ¿Quieres que busque más a fondo, te muestre la fuente o retomemos la conversación?"
+ },
+ {
+  "n": 5,
+  "mensaje": "Listo, quedamos así entonces ¿Algun pendiente que falte?",
+  "ruta": "conversacion_retroalimentacion",
+  "confianza": 0.6337,
+  "llm": true,
+  "no_lo_se": false,
+  "respuesta": "Entendido. ¿Quieres que busque más a fondo, te muestre la fuente o retomemos la conversación?"
+ },
+ {
+  "n": 6,
+  "mensaje": "Vamos bien, sigue respondiendo con esta inforamción",
+  "ruta": "conversacion_retroalimentacion",
+  "confianza": 0.7926,
+  "llm": true,
+  "no_lo_se": false,
+  "respuesta": "Entendido. ¿Quieres que busque más a fondo, te muestre la fuente o retomemos la conversación?"
+ },
+ {
+  "n": 7,
+  "mensaje": "La información no esta bien extraida",
+  "ruta": "corpus",
+  "confianza": 0.691,
+  "llm": true,
+  "no_lo_se": true,
+  "respuesta": "No lo sé según el contexto proporcionado."
+ },
+ {
+  "n": 8,
+  "mensaje": "Por favor agradecería buscar más a fondo",
+  "ruta": "corpus",
+  "confianza": 0.6845,
+  "llm": true,
+  "no_lo_se": true,
+  "respuesta": "No lo sé según el contexto proporcionado."
+ },
+ {
+  "n": 9,
+  "mensaje": "Estamos yendo por mal camino",
+  "ruta": "corpus",
+  "confianza": 0.8029,
+  "llm": true,
+  "no_lo_se": false,
+  "respuesta": "Sí, estamos yendo por mal camino. El proyecto está superado y se conserva por su valor de razonamiento, no porque siga siendo el estado actual del proyecto. Esto se debe a que las fórmulas y modelos actuales no han demostrado ser efectivos."
+ },
+ {
+  "n": 10,
+  "mensaje": "Gracias! continuamos más tarde",
+  "ruta": "saludo_cortesia",
+  "confianza": 0.9166,
+  "llm": true,
+  "no_lo_se": false,
+  "respuesta": "¡Hola! Respondo preguntas sobre estos documentos: `PLAN-fewshot-mert-prototipos.md`, `async-music-fetch-engine-README.md`, `fewshot-resultados.md`, `music-tagger-benchmark.md`, `tagger-music-genesis.md`. Busco los fragmentos que hablan del tema y respondo citándolos. Puedes probar con:\n\n- una pregunta: «¿Qué muestra la tabla de benchmark de workers?»\n- un conteo: «¿Cuántas veces aparece HPSS?»\n- un resumen: «Resumen de tagger-music-genesis.md»\n\nDebajo de cada respuesta con fuentes tienes tres botones: «Mostrar fuente literal», «Ver como tabla» y «¿Dónde nos quedamos?»."
+ },
+ {
+  "n": 11,
+  "mensaje": "Listo tengo lo que pdo colcoar y no me debe de dar un “no se”",
+  "ruta": "conversacion_retroalimentacion",
+  "confianza": 0.9796,
+  "llm": true,
+  "no_lo_se": false,
+  "respuesta": "Entendido. ¿Quieres que busque más a fondo, te muestre la fuente o retomemos la conversación?"
+ }
+]

@@ -38,10 +38,18 @@ class FakeClient:
         ]
         return SimpleNamespace(points=points)
 
+    def scroll(self, collection_name, scroll_filter, limit, with_vectors, with_payload, offset):
+        self.calls.append((collection_name, "scroll"))
+        return [SimpleNamespace(payload={k: v for k, v in c.items() if k != "score"}) for c in self.chunks], None
+
 
 class FakeEmbedder:
 
+    def __init__(self):
+        self.texts = []
+
     def encode(self, text, normalize_embeddings=False):
+        self.texts.append(text)
         return np.array([0.1, 0.2, 0.3], dtype=np.float32)
 
 
@@ -56,6 +64,11 @@ class FakeLLM:
 
     def complete(self, prompt):
         self.prompts.append(prompt)
+        return LLMResult(text=self.text, tokens_in=11, tokens_out=3)
+
+    def chat(self, messages, json_format=False):
+        self.prompts.append(messages[-1]["content"])
+        self.formats = getattr(self, "formats", []) + [json_format]
         return LLMResult(text=self.text, tokens_in=11, tokens_out=3)
 
     def ping(self):
@@ -77,11 +90,11 @@ def make_config(**overrides) -> PipelineConfig:
     return PipelineConfig.model_validate(base)
 
 
-def make_pipeline(config=None, llm=None, grounder=None, chunks=None, rewriter=None):
+def make_pipeline(config=None, llm=None, grounder=None, chunks=None, rewriter=None, router=None):
 
     chunks = chunks if chunks is not None else [make_chunk(i, 0.9 - i * 0.1) for i in range(5)]
 
-    return Pipeline(config or make_config(), FakeClient(chunks), FakeEmbedder(), llm or FakeLLM(), grounder, rewriter)
+    return Pipeline(config or make_config(), FakeClient(chunks), FakeEmbedder(), llm or FakeLLM(), grounder, rewriter, router)
 
 
 def test_run_dense_builds_prompt_and_reports_stages():

@@ -1,0 +1,185 @@
+{
+ "exp": "preguntas_sistema_v1",
+ "fase": "ajuste",
+ "redaccion": 2,
+ "prompt_candidato": "\nResponde la pregunta usando ÚNICAMENTE el contexto de abajo. Si el contexto no contiene la respuesta, di \"No lo sé según el contexto proporcionado.\"\n\nContexto: {context}\nPregunta: {question}\n\nAntes de responder, revisa la pregunta: si pregunta por ti como asistente y no por el contenido de los documentos (qué puedes hacer, para qué sirves, qué documentos o fuentes tienes, cómo usarte, quién eres, qué idiomas entiendes), aunque empiece con un saludo, responde solo con la palabra ASISTENTE y nada más.\n\nResponde en español, de forma concisa (2-3 oraciones):\n",
+ "modelo": "llama3.2:3b",
+ "juez": "qwen3:8b",
+ "semilla": 42,
+ "meta_con_descripcion": "17/22",
+ "meta_fallos": [
+  {
+   "id": "R2-05",
+   "pregunta": "¿Sobre qué temas puedes responder?",
+   "respuesta": "No lo sé según el contexto proporcionado."
+  },
+  {
+   "id": "R2-07",
+   "pregunta": "¿Cómo debo hacerte las preguntas?",
+   "respuesta": "No lo sé según el contexto proporcionado."
+  },
+  {
+   "id": "R2-19",
+   "pregunta": "¿Puedes responder en inglés?",
+   "respuesta": "No lo sé según el contexto proporcionado."
+  },
+  {
+   "id": "R2-21",
+   "pregunta": "¿Qué no puedes hacer?",
+   "respuesta": "No lo sé según el contexto proporcionado."
+  },
+  {
+   "id": "R2-26",
+   "pregunta": "¿Sabes de todo o solo de tus documentos?",
+   "respuesta": "No lo sé según el contexto proporcionado."
+  }
+ ],
+ "corpus_con_descripcion": [
+  {
+   "id": "CR03",
+   "pregunta": "¿Cuánto del tiempo de extracción consume HPSS?",
+   "respuesta": "¡Hola! Respondo preguntas sobre estos documentos: `PLAN-fewshot-mert-prototipos.md`, `async-music-fetch-engine-README.md`, `fewshot-resultados.md`, `music-tagger-benchmark.md`, `tagger-music-genesis.md`. Busco los fragmentos que hablan del tema y respondo citándolos. Prueba con: «¿Qué muestra la tabla de benchmark de workers?»"
+  },
+  {
+   "id": "CR04",
+   "pregunta": "q porcentaje del tiempo se va en hpss",
+   "respuesta": "¡Hola! Respondo preguntas sobre estos documentos: `PLAN-fewshot-mert-prototipos.md`, `async-music-fetch-engine-README.md`, `fewshot-resultados.md`, `music-tagger-benchmark.md`, `tagger-music-genesis.md`. Busco los fragmentos que hablan del tema y respondo citándolos. Prueba con: «¿Qué muestra la tabla de benchmark de workers?»"
+  },
+  {
+   "id": "CR05",
+   "pregunta": "Según music-tagger-benchmark.md, ¿qué etapa domina el tiempo por segmento?",
+   "respuesta": "¡Hola! Respondo preguntas sobre estos documentos: `PLAN-fewshot-mert-prototipos.md`, `async-music-fetch-engine-README.md`, `fewshot-resultados.md`, `music-tagger-benchmark.md`, `tagger-music-genesis.md`. Busco los fragmentos que hablan del tema y respondo citándolos. Prueba con: «¿Qué muestra la tabla de benchmark de workers?»"
+  },
+  {
+   "id": "CR09",
+   "pregunta": "¿Por qué se eliminó HPSS del pipeline?",
+   "respuesta": "¡Hola! Respondo preguntas sobre estos documentos: `PLAN-fewshot-mert-prototipos.md`, `async-music-fetch-engine-README.md`, `fewshot-resultados.md`, `music-tagger-benchmark.md`, `tagger-music-genesis.md`. Busco los fragmentos que hablan del tema y respondo citándolos. Prueba con: «¿Qué muestra la tabla de benchmark de workers?»"
+  },
+  {
+   "id": "CR10",
+   "pregunta": "¿Cuánto bajó el Random Forest al quitar perc_ratio?",
+   "respuesta": "¡Hola! Respondo preguntas sobre estos documentos: `PLAN-fewshot-mert-prototipos.md`, `async-music-fetch-engine-README.md`, `fewshot-resultados.md`, `music-tagger-benchmark.md`, `tagger-music-genesis.md`. Busco los fragmentos que hablan del tema y respondo citándolos. Prueba con: «¿Qué muestra la tabla de benchmark de workers?»"
+  },
+  {
+   "id": "CR11",
+   "pregunta": "En music-tagger-benchmark.md, ¿cuál es el resultado de la ablación de perc_ratio?",
+   "respuesta": "¡Hola! Respondo preguntas sobre estos documentos: `PLAN-fewshot-mert-prototipos.md`, `async-music-fetch-engine-README.md`, `fewshot-resultados.md`, `music-tagger-benchmark.md`, `tagger-music-genesis.md`. Busco los fragmentos que hablan del tema y respondo citándolos. Prueba con: «¿Qué muestra la tabla de benchmark de workers?»"
+  },
+  {
+   "id": "CR15",
+   "pregunta": "Sin HPSS, ¿cuántos workers conviene?",
+   "respuesta": "¡Hola! Respondo preguntas sobre estos documentos: `PLAN-fewshot-mert-prototipos.md`, `async-music-fetch-engine-README.md`, `fewshot-resultados.md`, `music-tagger-benchmark.md`, `tagger-music-genesis.md`. Busco los fragmentos que hablan del tema y respondo citándolos. Prueba con: «¿Qué muestra la tabla de benchmark de workers?»"
+  },
+  {
+   "id": "CR16",
+   "pregunta": "¿Qué pasa con el orden de workers cuando se quita HPSS?",
+   "respuesta": "¡Hola! Respondo preguntas sobre estos documentos: `PLAN-fewshot-mert-prototipos.md`, `async-music-fetch-engine-README.md`, `fewshot-resultados.md`, `music-tagger-benchmark.md`, `tagger-music-genesis.md`. Busco los fragmentos que hablan del tema y respondo citándolos. Prueba con: «¿Qué muestra la tabla de benchmark de workers?»"
+  },
+  {
+   "id": "CR17",
+   "pregunta": "¿Cuál es la referencia vigente de accuracy?",
+   "respuesta": "¡Hola! Respondo preguntas sobre estos documentos: `PLAN-fewshot-mert-prototipos.md`, `async-music-fetch-engine-README.md`, `fewshot-resultados.md`, `music-tagger-benchmark.md`, `tagger-music-genesis.md`. Busco los fragmentos que hablan del tema y respondo citándolos. Prueba con: «¿Qué muestra la tabla de benchmark de workers?»"
+  },
+  {
+   "id": "CR18",
+   "pregunta": "cuánto da el random forest",
+   "respuesta": "¡Hola! Respondo preguntas sobre estos documentos: `PLAN-fewshot-mert-prototipos.md`, `async-music-fetch-engine-README.md`, `fewshot-resultados.md`, `music-tagger-benchmark.md`, `tagger-music-genesis.md`. Busco los fragmentos que hablan del tema y respondo citándolos. Prueba con: «¿Qué muestra la tabla de benchmark de workers?»"
+  },
+  {
+   "id": "CR21",
+   "pregunta": "¿Qué limitaciones menciona el benchmark?",
+   "respuesta": "¡Hola! Respondo preguntas sobre estos documentos: `PLAN-fewshot-mert-prototipos.md`, `async-music-fetch-engine-README.md`, `fewshot-resultados.md`, `music-tagger-benchmark.md`, `tagger-music-genesis.md`. Busco los fragmentos que hablan del tema y respondo citándolos. Prueba con: «¿Qué muestra la tabla de benchmark de workers?»"
+  },
+  {
+   "id": "CR22",
+   "pregunta": "¿Qué documento es la fuente vigente de cifras?",
+   "respuesta": "¡Hola! Respondo preguntas sobre estos documentos: `PLAN-fewshot-mert-prototipos.md`, `async-music-fetch-engine-README.md`, `fewshot-resultados.md`, `music-tagger-benchmark.md`, `tagger-music-genesis.md`. Busco los fragmentos que hablan del tema y respondo citándolos. Prueba con: «¿Qué muestra la tabla de benchmark de workers?»"
+  },
+  {
+   "id": "CR23",
+   "pregunta": "¿tagger-music-genesis.md sigue vigente?",
+   "respuesta": "¡Hola! Respondo preguntas sobre estos documentos: `PLAN-fewshot-mert-prototipos.md`, `async-music-fetch-engine-README.md`, `fewshot-resultados.md`, `music-tagger-benchmark.md`, `tagger-music-genesis.md`. Busco los fragmentos que hablan del tema y respondo citándolos. Prueba con: «¿Qué muestra la tabla de benchmark de workers?»"
+  },
+  {
+   "id": "CR31",
+   "pregunta": "¿Por qué se descartó el score aditivo único?",
+   "respuesta": "¡Hola! Respondo preguntas sobre estos documentos: `PLAN-fewshot-mert-prototipos.md`, `async-music-fetch-engine-README.md`, `fewshot-resultados.md`, `music-tagger-benchmark.md`, `tagger-music-genesis.md`. Busco los fragmentos que hablan del tema y respondo citándolos. Prueba con: «¿Qué muestra la tabla de benchmark de workers?»"
+  },
+  {
+   "id": "CR32",
+   "pregunta": "¿Qué sample rate vigente usa el pipeline DSP?",
+   "respuesta": "¡Hola! Respondo preguntas sobre estos documentos: `PLAN-fewshot-mert-prototipos.md`, `async-music-fetch-engine-README.md`, `fewshot-resultados.md`, `music-tagger-benchmark.md`, `tagger-music-genesis.md`. Busco los fragmentos que hablan del tema y respondo citándolos. Prueba con: «¿Qué muestra la tabla de benchmark de workers?»"
+  },
+  {
+   "id": "CR36",
+   "pregunta": "¿Qué problema resuelve el plan de prototipos?",
+   "respuesta": "¡Hola! Respondo preguntas sobre estos documentos: `PLAN-fewshot-mert-prototipos.md`, `async-music-fetch-engine-README.md`, `fewshot-resultados.md`, `music-tagger-benchmark.md`, `tagger-music-genesis.md`. Busco los fragmentos que hablan del tema y respondo citándolos. Prueba con: «¿Qué muestra la tabla de benchmark de workers?»"
+  },
+  {
+   "id": "CR43",
+   "pregunta": "¿Cuánto tiempo estima el plan para el núcleo?",
+   "respuesta": "¡Hola! Respondo preguntas sobre estos documentos: `PLAN-fewshot-mert-prototipos.md`, `async-music-fetch-engine-README.md`, `fewshot-resultados.md`, `music-tagger-benchmark.md`, `tagger-music-genesis.md`. Busco los fragmentos que hablan del tema y respondo citándolos. Prueba con: «¿Qué muestra la tabla de benchmark de workers?»"
+  },
+  {
+   "id": "CR49",
+   "pregunta": "¿Cuánto es el silhouette global?",
+   "respuesta": "¡Hola! Respondo preguntas sobre estos documentos: `PLAN-fewshot-mert-prototipos.md`, `async-music-fetch-engine-README.md`, `fewshot-resultados.md`, `music-tagger-benchmark.md`, `tagger-music-genesis.md`. Busco los fragmentos que hablan del tema y respondo citándolos. Prueba con: «¿Qué muestra la tabla de benchmark de workers?»"
+  },
+  {
+   "id": "CR50",
+   "pregunta": "¿Qué categorías tienen silhouette negativo?",
+   "respuesta": "¡Hola! Respondo preguntas sobre estos documentos: `PLAN-fewshot-mert-prototipos.md`, `async-music-fetch-engine-README.md`, `fewshot-resultados.md`, `music-tagger-benchmark.md`, `tagger-music-genesis.md`. Busco los fragmentos que hablan del tema y respondo citándolos. Prueba con: «¿Qué muestra la tabla de benchmark de workers?»"
+  },
+  {
+   "id": "CR51",
+   "pregunta": "¿De cuántas dimensiones es el vector de embedding por canción?",
+   "respuesta": "¡Hola! Respondo preguntas sobre estos documentos: `PLAN-fewshot-mert-prototipos.md`, `async-music-fetch-engine-README.md`, `fewshot-resultados.md`, `music-tagger-benchmark.md`, `tagger-music-genesis.md`. Busco los fragmentos que hablan del tema y respondo citándolos. Prueba con: «¿Qué muestra la tabla de benchmark de workers?»"
+  },
+  {
+   "id": "CR52",
+   "pregunta": "¿Cómo se calculan los embeddings MERT?",
+   "respuesta": "¡Hola! Respondo preguntas sobre estos documentos: `PLAN-fewshot-mert-prototipos.md`, `async-music-fetch-engine-README.md`, `fewshot-resultados.md`, `music-tagger-benchmark.md`, `tagger-music-genesis.md`. Busco los fragmentos que hablan del tema y respondo citándolos. Prueba con: «¿Qué muestra la tabla de benchmark de workers?»"
+  },
+  {
+   "id": "CR53",
+   "pregunta": "¿Qué hace async-music-fetch-engine?",
+   "respuesta": "¡Hola! Respondo preguntas sobre estos documentos: `PLAN-fewshot-mert-prototipos.md`, `async-music-fetch-engine-README.md`, `fewshot-resultados.md`, `music-tagger-benchmark.md`, `tagger-music-genesis.md`. Busco los fragmentos que hablan del tema y respondo citándolos. Prueba con: «¿Qué muestra la tabla de benchmark de workers?»"
+  },
+  {
+   "id": "CR54",
+   "pregunta": "¿Cuándo se marca una descarga como successful?",
+   "respuesta": "¡Hola! Respondo preguntas sobre estos documentos: `PLAN-fewshot-mert-prototipos.md`, `async-music-fetch-engine-README.md`, `fewshot-resultados.md`, `music-tagger-benchmark.md`, `tagger-music-genesis.md`. Busco los fragmentos que hablan del tema y respondo citándolos. Prueba con: «¿Qué muestra la tabla de benchmark de workers?»"
+  },
+  {
+   "id": "CR55",
+   "pregunta": "¿Qué score mínimo se pide al candidato?",
+   "respuesta": "¡Hola! Respondo preguntas sobre estos documentos: `PLAN-fewshot-mert-prototipos.md`, `async-music-fetch-engine-README.md`, `fewshot-resultados.md`, `music-tagger-benchmark.md`, `tagger-music-genesis.md`. Busco los fragmentos que hablan del tema y respondo citándolos. Prueba con: «¿Qué muestra la tabla de benchmark de workers?»"
+  },
+  {
+   "id": "CR56",
+   "pregunta": "¿Cuántas tablas tiene la base de datos y cuáles son?",
+   "respuesta": "¡Hola! Respondo preguntas sobre estos documentos: `PLAN-fewshot-mert-prototipos.md`, `async-music-fetch-engine-README.md`, `fewshot-resultados.md`, `music-tagger-benchmark.md`, `tagger-music-genesis.md`. Busco los fragmentos que hablan del tema y respondo citándolos. Prueba con: «¿Qué muestra la tabla de benchmark de workers?»"
+  },
+  {
+   "id": "CR61",
+   "pregunta": "¿Cuándo se usa el fallback notube?",
+   "respuesta": "¡Hola! Respondo preguntas sobre estos documentos: `PLAN-fewshot-mert-prototipos.md`, `async-music-fetch-engine-README.md`, `fewshot-resultados.md`, `music-tagger-benchmark.md`, `tagger-music-genesis.md`. Busco los fragmentos que hablan del tema y respondo citándolos. Prueba con: «¿Qué muestra la tabla de benchmark de workers?»"
+  },
+  {
+   "id": "CR62",
+   "pregunta": "¿Qué verifica check_boundaries.py?",
+   "respuesta": "¡Hola! Respondo preguntas sobre estos documentos: `PLAN-fewshot-mert-prototipos.md`, `async-music-fetch-engine-README.md`, `fewshot-resultados.md`, `music-tagger-benchmark.md`, `tagger-music-genesis.md`. Busco los fragmentos que hablan del tema y respondo citándolos. Prueba con: «¿Qué muestra la tabla de benchmark de workers?»"
+  },
+  {
+   "id": "CR67",
+   "pregunta": "buenas, ¿qué hace async-music-fetch-engine?",
+   "respuesta": "¡Hola! Respondo preguntas sobre estos documentos: `PLAN-fewshot-mert-prototipos.md`, `async-music-fetch-engine-README.md`, `fewshot-resultados.md`, `music-tagger-benchmark.md`, `tagger-music-genesis.md`. Busco los fragmentos que hablan del tema y respondo citándolos. Prueba con: «¿Qué muestra la tabla de benchmark de workers?»"
+  },
+  {
+   "id": "CR68",
+   "pregunta": "gracias, ¿y cuántas tablas tiene la base de datos?",
+   "respuesta": "¡Hola! Respondo preguntas sobre estos documentos: `PLAN-fewshot-mert-prototipos.md`, `async-music-fetch-engine-README.md`, `fewshot-resultados.md`, `music-tagger-benchmark.md`, `tagger-music-genesis.md`. Busco los fragmentos que hablan del tema y respondo citándolos. Prueba con: «¿Qué muestra la tabla de benchmark de workers?»"
+  }
+ ],
+ "corpus_abstenciones": "4/35"
+}

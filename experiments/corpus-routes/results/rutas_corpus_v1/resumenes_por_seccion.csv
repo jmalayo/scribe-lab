@@ -1,0 +1,309 @@
+corrida;documento;resumen
+1;PLAN-fewshot-mert-prototipos.md;"* El objetivo del proyecto es eliminar la calibración global por género y permitir que el usuario defina categorías con un puñado de ejemplos.
+* El plan ""Ruta B"" es la ruta few-shot con MERT y no es la Route B (CLAP zero-shot) de `tagger-music-genesis.md`, que se eliminó del proyecto.
+* El modelo MERT fue entrenado con una configuración específica y no acepta formatos de audio diferentes, lo que produce embeddings degradados.
+* El parámetro requerido para MERT es:
+ + Canales: mono
+ + Sample rate: 24000 Hz
+ + Formato interno: float32, normalizado
+* El caché es obligatorio y se utiliza para guardar los embeddings resultantes de cada canción en un archivo `.npy`, lo que permite leerlos en lugar de recalcularlos en cada iteración, lo que ahorra tiempo y mejora la eficiencia del pipeline.
+* La sección ""1. Estructura de carpetas"" tiene 6 carpetas principales: dsp, ml, fewshot, shared y 3 carpetas dentro de fewshot.
+* La carpeta ""fewshot"" contiene 7 archivos y 1 carpeta, mientras que la carpeta ""shared"" contiene 1 carpeta.
+* La carpeta ""fewshot"" tiene una estructura de carpetas que sigue una secuencia de fases (0, 1, 2, 3), cada una con un objetivo específico.
+* La carpeta ""fewshot"" tiene una carpeta ""RESULTS"" con 3 archivos de resultados, cada uno correspondiente a una fase.
+* Se embeben 96 canciones con MERT y se proyectan a 2D con UMAP dos veces: una por categoría y otra por género/familia de género.
+* Se calculan los silhouette scores para cada categoría: silhouette_category y silhouette_genre.
+* Si silhouette_category es notablemente más bajo que silhouette_genre, se considera que MERT separa por género, no por energía/ritmo.
+* Si ese caso se cumple, no se sigue a la Fase 1 sin antes decidir un backbone distinto o una normalización por género previa al cálculo de prototipos.
+* Se calculan los prototipos para cada una de las 96 canciones, utilizando las otras 95 canciones para cada prototipo, y se clasifica cada canción por prototipo más cercano (distancia coseno).
+* Se aplica k-means con 2-3 clusters dentro de cada categoría, y se utiliza la distancia al cluster más cercano de cualquier categoría para la clasificación.
+* La comparación muestra un balanced accuracy del leave-one-out de 48.9% ± 13.3, comparable al 48.9% ± 13.3 del Random Forest.
+* Se repite la Fase 1, pero construyendo los prototipos con solo K canciones elegidas al azar por categoría, con valores de K que van desde 1 hasta 20.
+* Se mide una variante adicional donde K canciones del mismo género se comparan con K canciones de géneros mezclados.
+* El gate híbrido se utiliza para resolver el problema de ""incrementable-decreciente"" y se reutiliza el DSP sin modificarlo.
+* Las variables pendiente_energia y delta_energia ya se calculan en dsp/extract_features.py y no requieren cambios adicionales en el pipeline DSP.
+• El flujo de producto se ejecutará solo si el resultado de las fases anteriores lo justifica.
+• El proceso implica que el usuario sube una playlist, elige una categoría (K) y se generan prototipos calculados localmente sobre esa playlist.
+• La Fase 5 (opcional, diferida) LC-Protonets requiere re-etiquetar permitiendo múltiples categorías por canción, trabajo manual real.
+• No entra en el alcance de este plan salvo decisión explícita posterior.
+* La fase 1, Baseline leave-one-out (+ multi-prototipo), se realizará en 1 día y no bloqueará la fase 2.
+* La fase 5, LC-Protonets, se ha diferido.
+* El espacio de embeddings puede separar por género, no por energía, y se solucionó mediante un criterio de corte explícito en la fase 0.
+* El costo de cómputo por canción se mitigó mediante la implementación de una caché obligatoria de embeddings en la fase 0.
+• Cada `RESULTS.md` sigue el mismo formato que `REPORT-002` y el ADR de HPSS, con un número con intervalo, comparación contra la referencia (48.9% ± 13.3) y una conclusión honesta.
+• Un hallazgo negativo bien documentado es considerado igual de valioso que un hallazgo positivo."
+1;async-music-fetch-engine-README.md;"* El proyecto se centra en la creación de un sistema de descarga física de música para el análisis de sonido mediante *machine learning* supervisado.
+* El sistema se ejecuta mediante procesamiento por lotes y ejecución multihilo para la descarga paralela de múltiples enlaces y la reducción del tiempo de respuesta.
+- Python 3.11+
+- [ffmpeg](https://ffmpeg.org/) en el `PATH` (normalización de audio) (opcional)
+- Node.js en el `PATH` (yt-dlp necesita un runtime de JS para resolver los challenges del reproductor de YouTube)
+- Una aplicación de [Spotify Developer](https://developer.spotify.com/dashboard) (Client ID/Secret) (opcionales)
+- Cuenta de **Spotify Premium** *(opcional, requerida para el uso de la Web API en modo desarrollo)*.
+*   Las credenciales de Spotify se pueden utilizar de manera opcional, y si no se proporcionan, se utilizarán las credenciales del archivo `.env` por defecto.
+*   Para una ejecución completa del sistema, se recomienda utilizar un archivo `cookies.txt` obtenido desde una sesión real de YouTube, que se utiliza en las llamadas a `yt-dlp` para permitir el acceso a contenido que requiere autenticación.
+*   **Configuración local**: se requiere activar un entorno virtual (`venv`) y ejecutar `pip install -r requirements.txt` y `pip install -e .` para instalar las dependencias.
+*   **Registro de Redirect URI en Spotify Developer**: se requiere registrar `http://127.0.0.1:8888/callback` como Redirect URI en la aplicación de Spotify Developer.
+*   **Selección y validación del candidato**: se utilizan dos fuentes independientes para buscar los tracks de Spotify: YouTube Music y búsqueda plana (Youtube) combinadas con un cupo garantizado para cada una. Cada candidato se evalúa comparando su título, artista y duración con los valores reales del track. Si el score obtenido es igual o superior a 60, el track se clasifica como `successful`.
+*   **Resolución de metadata**: se obtiene la metadata directamente desde la Spotify Web API y se reutiliza la información obtenida durante el listado de tracks para evitar consultas repetidas.
+*   **Carpeta de descargas**: los archivos se almacenan en `data/music-downloaded/{carpeta}/`, donde cada carpeta corresponde a un `group_name` (descargas manuales) o al nombre de la playlist.
+*   **Variables configurables**: se pueden ajustar variables como `THREADS`, `FORMAT/BITRATE`, `MAX_RETRIES_PER_TRACK` y `ETA_WINDOW` para personalizar la configuración de la aplicación.
+*   **Scripts standalone**: se ofrecen scripts de CLI que no dependen del servidor corriendo, como `download_from_csv.py`, `normalize_folder.py` y `check_boundaries.py`.
+*   `musictools` es un paquete independiente que no depende de FastAPI ni de la base de datos, y se utiliza únicamente en este proyecto.
+*   `musictools` no importa de `app` ni lee `.env` ni resuelve rutas desde `__file__`, y cada función recibe lo necesario como parámetro explícito.
+*   Correr el proyecto en Docker es una opción, no un requisito, y se recomienda correr la API directamente en local con el intérprete del sistema.
+*   El audio descargado, el archivo de cookies y la base SQLite se montan como volúmenes para que sobrevivan a los rebuilds.
+* Los métodos de la API son:
+ + `POST` /downloads/download-urls-manual: Descarga una o varias URLs sueltas.
+ + `POST` /downloads/download-spotify-playlist: Descarga una playlist completa de Spotify.
+ + `GET` /stages/view-download-status: Estado agregado de conteos por estado, ETA y última ronda de reintento.
+ + `GET` /stages/view-failed-urls: Detalle de los tracks fallidos/omitidos de un job.
+ + `GET` /stages/view-all-jobs: Lista todos los jobs (incluidos los que están en curso).
+ + `POST` /auth/spotify/login: Login OAuth interactivo de Spotify.
+ + `GET` /auth/spotify/account-status: Estado de autenticación de Spotify.
+
+Nota: No existe un endpoint `/retry` separado, y el comportamiento de reintentar o retomar un bloque es diferente según el estado real de los tracks de ese job."
+1;fewshot-resultados.md;"*   Estado real de la ruta few-shot planificada en `PLAN-fewshot-mert-prototipos.md`, verificado contra el código de `fewshot/` y los archivos de `fewshot/RESULTS/`.
+*   No se proporciona información adicional.
+* La fase 0 de la planificación quedó incompleta y solo se ejecutó la separabilidad por categoría, sin realizar las proyecciones UMAP y el silhouette por género como se planificó.
+* No se ejecutaron las fases 1, 2 y 3 del plan, y no se crearon los artefactos correspondientes.
+* El modelo utilizado es `m-a-p/MERT-v1-95M`, sin fine-tuning, y se ejecuta en GPU si hay CUDA disponible y en CPU si no.
+* La tasa de entrenamiento de MERT es de 24000 Hz, y se utiliza un pipeline DSP de 22050 Hz.
+* El silhouette promedio de las canciones de cada categoría es del 0,0797 para la categoría `alta-agresiva`, -0,0397 para la categoría `alta-ritmica`, 0,0221 para la categoría `baja-contemplativa`, -0,0532 para la categoría `baja-ritmica` y 0,0667 para la categoría `incrementable-decreciente`.
+* Las categorías `alta-agresiva` y `incrementable-decreciente` tienen los silhouette positivos más altos (0,08 y 0,07), mientras que la categoría `baja-contemplativa` es la más alejada de las demás con un silhouette de 0,022.
+*   El script `separability.py` genera archivos `fase0_tabla_coeficientes.csv` y `fase0_umap_categoria.png` que se reemplazan con `table_coefficients.csv` y `umap_categoria.png` en la carpeta `fewshot/RESULTS/`."
+1;music-tagger-benchmark.md;"*   El proyecto ""audio-intensity-lab"" se centra en el análisis y benchmark de clasificación musical mediante técnicas de DSP y ML supervisado.
+*   Se realizaron pruebas iniciales con cuatro técnicas: formula lineal ponderada con umbrales calibrados, árbol de decisión, Random Forest y clasificación zero-shot con CLAP.
+*   La ruta CLAP se eliminó del proyecto durante la reestructuración de `dsp/` a `features/` + `ml/`.
+*   El pipeline actual utiliza técnicas de DSP y ML supervisado, pero con una precisión de balanceada de aproximadamente el 70-80%.
+*   Se planea migrar a redes prototípicas (few-shot) sobre embeddings de MERT y eliminar la calibración global por género.
+* La evaluación se realizó sobre 28 de las 96 canciones, estratificadas por segmento `seg_N`.
+* La contención aumenta con la cantidad de workers: el trabajo de HPSS alcanza **29.24 s de CPU acumulada**.
+* El margen, correspondiente al tiempo no asociado a HPSS, representa un **35.02 % del tiempo de HPSS**.
+* Sin embargo, en este hardware, el overhead no llega a superar la ganancia del paralelismo.
+* La contención de CPU no llega a comerse la ganancia del paralelismo con 16 workers.
+* La extrapolación por muestra es inestable con HPSS.
+* El costo de HPSS es **~87 %** del tiempo de extracción por segmento sobre el dataset real de 96 canciones.
+* El costo de HPSS es inestable al escalar.
+* La muestra de 28 canciones subestima el costo real a 96 en 37-54 %, incluso ya corregida.
+*   Se evaluó la reducción del kernel en la función `librosa.decompose.hpss` con diferentes tamaños de kernel, pero ninguna variante pasó el umbral de aceptación.
+*   El kernel más conservador (17) produjo un desvío medio de 18.8 %, ~9× por encima del umbral aceptable (2 %).
+* Se calculan las porciones de precisión (`perc_ratio_k31`, `perc_ratio_k17`, `perc_ratio_k11` y `perc_ratio_k9`) en una sola pasada sobre el mismo segmento cargado una sola vez, evitando comparar entre corridas o versiones de pipeline distintas.
+* El ajuste lineal de los puntos de precisión por kernel da un desvío aproximado de -15.0% en k=31, lo que es cercano a 0% y se ajusta dentro de la imprecisión esperable al extrapolar en línea recta desde k≤17 hasta k=31.
+* La optimización de la pregunta se reformuló para enfocarse en la validez de `perc_ratio` en lugar de su eficiencia en la computación.
+* La importancia de las características en el Random Forest es la siguiente:
+ + `cent_n_mediana`: 0.154 (#1)
+ + `perc_n_mediana`: 0.153 (#2)
+ + `flat_n_mediana`: 0.141 (#3)
+ + `zcr_n_mediana`: 0.139 (#4)
+* La prueba de ablación de `perc_ratio` en accuracy mostró una disminución significativa en la precisión del modelo de árbol de decisión (-10.1%) y un aumento en la precisión del modelo de Random Forest (+3.6%).
+* Los intervalos de confianza para ambos modelos se solapan, lo que sugiere que la diferencia entre las precisiones con y sin `perc_ratio` no es estadísticamente significativa.
+* Se elimina HPSS y la feature `perc_ratio` del pipeline de extracción, lo que resulta en un impacto del 87% en el tiempo de extracción por segmento.
+* La eliminación de HPSS y `perc_ratio` afecta negativamente la precisión del modelo, con una disminución de 3,6 puntos en Random Forest y -10,1 puntos en el árbol de decisión.
+• El pipeline de producción se ejecutó correctamente sin problemas de HPSS.
+• El tiempo de extracción de las 96 canciones fue de 261.1 s (~4.4 minutos) con `N_WORKERS=3`, y 214.8 s (~3.6 minutos) con `N_WORKERS=1`.
+• La precisión del modelo Random Forest fue del 48.9% ± 13.3 de balanced accuracy en 5-fold.
+* El modelo de producción obtiene un 37.2% ± 13.1 de precisión en el conjunto de entrenamiento completo, sin validación cruzada, y 49.7% de precisión en la regla lineal y 74.0% en el acuerdo final del router de confianza.
+* La desviación amplia en ambos modelos con CV es consistente con el tamaño de muestra, y la matriz de confusión del acuerdo final del router muestra un patrón de errores entre categorías.
+*   Las embeddings de audio pre-entrenadas (`m-a-p/MERT-v1-95M`, `transformers`) se proyectan a 2D con `umap-learn` y se separan mediante `silhouette_score`/`silhouette_samples` (`scikit-learn`) sobre las 768 dimensiones, no sobre la proyección.
+*   El valor ronda cero: en el espacio crudo de MERT no hay un cluster limpio por categoría.
+* La correlación de Spearman se utilizó para validar los kernels de HPSS reducidos, con resultados de 0.959, 0.912 y 0.888 para kernels 17, 11 y 9, respectivamente. Ningún kernel reducido superó el umbral seguro de 0.98, pero el kernel 17 superó el umbral de 0.95.
+* Los percentiles p5/p95 se calcularon sobre la distribución real de cada feature cruda, en lugar de estimar los rangos a mano, lo que mejoró la escalada de las características.
+* La balanced accuracy — macro-recall se utilizó como métrica de evaluación, que promedia el recall de cada categoría sin ponderar la cantidad de ejemplos de cada clase.
+* El intervalo de confianza — media ± 2 desviaciones estándar se reportó para la ablitación de `perc_ratio`, con intervalos de 25.3% a 79.6% y 22.3% a 75.6% para Random Forest con y sin `perc_ratio`, respectivamente.
+* La extrapolación lineal del desvío a kernel=31 se realizó mediante regresión lineal por mínimos cuadrados, lo que da una extrapolación de -15.0% para el desvío en kernel=31.
+* El Silhouette score se calculó sobre las 768 dimensiones crudas del embedding, lo que da un valor global de 0.0085, en lugar de un promedio simple de 0.0151.
+* La contención de CPU / paralelismo se reportó como un patrón empírico, con 16 workers realizando aproximadamente 3.12 veces el trabajo total de CPU que 1 worker.
+* La normalización de `dyn_spread` se realizó mediante raíz cuadrada, lo que da una aproximación cercana a la ley de potencia de Stevens.
+* La gating LRA estilo EBU R128 se utilizó para calcular la LRA, lo que se basa en la metodología estándar de broadcast."
+1;tagger-music-genesis.md;"* La sección es histórica y no refleja el estado actual del proyecto.
+* El documento se basa en la fuente `music-tagger/music-tagger-benchmark.md` para cualquier número de precisión, tiempo, configuración o estado del código.
+* La arquitectura original consistía en dos rutas independientes: Route A (DSP clásico) y Route B (CLAP zero-shot).
+* Route A utilizaba un enfoque lineal y se reemplazó con un enfoque vigente en `train_tree.py`.
+* Route B clasificaba directamente desde audio crudo con un modelo de lenguaje-audio (LAION CLAP).
+* La combinación de ambas rutas se realizaba a través de `clasificador_escenarios.py`.
+* Route B se eliminó del proyecto en una reestructuración posterior.
+* La fórmula de score de ritmo utiliza el parámetro `onset_density` filtrado por la fuerza (percentil `ONSET_GATE_PCT` de la envolvente), y no se ajusta a un valor específico (60% en este caso).
+* La velocidad de muestreo (SR) se subió de 22050 a 44100, pero se verificó que el valor actual es 22050, no 44100.
+* El modelo Random Forest obtuvo el mejor resultado histórico con una precisión del 73.9%, sin cambiar ninguna característica de DSP.
+* La precisión del modelo Random Forest con `predict_proba` fue de 45.4%, lo que indica que el 85.2% de las canciones etiquetadas como ""confiables"" fueron correctamente clasificadas y el 80.6% de las etiquetas ""revisar"" fueron correctas.
+• El optimizador sacrifica la clase minoritaria para mejorar la clase mayoritaria, lo que produce un punto ciego real.
+• Cambiar a balanced accuracy sube el acierto de la clase minoritaria de 0-12,5% a 25-50%, a costa de accuracy global.
+* La fuente de verdad actual es una hoja de Excel de canciones con columnas `music_name`, `genre`, `album`, `categorico` y `procesar`.
+* El CSV curado a mano originalmente utilizado ya no se utiliza, sino que se reemplazó con la lectura del Excel de punta a punta.
+* El filtro por `procesar` fue removido de la carga de datos, lo que cambia qué canciones entran al batch de extracción de features.
+* El summary de features más reciente utiliza columnas de un esquema viejo, lo que causa un KeyError: 'filename' en el clasificador.
+* El chequeo de ""canción ya procesada"" compara un campo con extensión `.mp3` contra una lista sin extensión, lo que hace que cada corrida reprocese canciones ya hechas.
+* El logging de progreso al fallar el procesamiento de una canción asume un objeto `Path` pero recibe un `string`, lo que produce un AttributeError y mata la corrida completa.
+* Se confirmó que el cambio de `ONSET_GATE_PCT=50` a `ONSET_GATE_PCT=60` no afectó el resultado, ya que una comparación reciente entre ambos valores dio resultados idénticos en las 4 métricas evaluadas.
+* Se rechazó la validación de `kernel_size=15` para HPSS con el mismo criterio estadístico riguroso que rechazó `kernel_size=9`, ya que no se encontró una señal genuinamente más robusta.
+* Se planifica correr la comparación completa entre prompts largos y prompts cortos de Route B sobre el dataset completo para mejorar el 16.8% de acierto actual.
+* Se evaluó la resolución de casos ambiguos vía CLAP sobre el conjunto completo de canciones ""ambigua"", pero no se verificó su accuracy real.
+* Se investigó por qué la variante ""mediana"" es consistentemente mejor que ""promedio"" en las métricas lineales, lo que sugiere una señal genuinamente más robusta.
+* Se planifica reproducir el 73.9% de accuracy histórico de Random Forest contra el dataset/esquema actual antes de confiar en cualquier número nuevo.
+* Se planifica resolver el mismatch de esquema de columnas entre el summary más reciente y el clasificador.
+* Se decidirá si se migra el código al esquema nuevo o se revierte el esquema del summary.
+* Se decidirá entre accuracy global y balanced accuracy como métrica objetivo para el caso de uso real.
+* Se descartó el modelo de score aditivo único (v1) debido a la ceguera a la energía real, lo que motivó la reescritura completa a dos ejes independientes.
+* Se redujo el peso de `(1-dyn_spread)` de 0.25 a 0.10 para evitar penalizar estructuras de canciones con dinámica alta.
+* Se redujo la cantidad de parámetros en la calibración lineal de 12 a 9, pero no se resolvió el sobreajuste.
+* Se canceló el intento de etiquetado de género vía API externa debido a la lentitud, aunque se encontraron y corrieron algunos bugs.
+*   La curva de aprendizaje se volvió a calcular sobre el dataset actual de 96 canciones, y se obtuvieron resultados diferentes a los previamente citados, con una pendiente de aproximadamente 4,27 puntos cada 10 canciones y un ruido de 4,2-4,5 puntos.
+*   El SR actual es 22050, no 44100, y no hay ajustes explícitos en el código real para este valor."
+2;PLAN-fewshot-mert-prototipos.md;"* El objetivo del proyecto es eliminar la calibración global por género y permitir que el usuario defina categorías con un puñado de ejemplos.
+* El plan ""Ruta B"" es la ruta few-shot con MERT y no es la Route B (CLAP zero-shot) de `tagger-music-genesis.md`, que se eliminó del proyecto.
+* El modelo MERT fue entrenado con una configuración específica y no acepta formatos de audio diferentes, lo que produce embeddings degradados.
+* El parámetro requerido para MERT es:
+ + Canales: mono
+ + Sample rate: 24000 Hz
+ + Formato interno: float32, normalizado
+* El caché es obligatorio y se utiliza para guardar los embeddings resultantes de cada canción en un archivo `.npy`, lo que permite leerlos en lugar de recalcularlos en cada iteración, lo que ahorra tiempo y mejora la eficiencia del pipeline.
+* La sección ""1. Estructura de carpetas"" tiene cuatro carpetas principales: dsp, ml, fewshot y shared.
+* La carpeta ""fewshot"" es nueva y contiene varios archivos y carpetas relacionadas con el desarrollo de un modelo de aprendizaje automático para la tarea de etiquetado de música.
+* La carpeta ""fewshot"" contiene varias subcarpetas, incluyendo ""embed_mert.py"", ""cache"", ""separability.py"", ""prototypes.py"", ""leave_one_out.py"", ""kshot_curve.py"" y ""hybrid_gate.py"".
+* La carpeta ""shared"" contiene una subcarpeta llamada ""labels"" que almacena las 96 etiquetas utilizadas en la tarea de etiquetado de música.
+* La carpeta ""dsp"" ya existe y contiene archivos relacionados con la tarea de etiquetado de música, pero no se ha modificado desde entonces.
+* La carpeta ""ml"" también ya existe y contiene archivos relacionados con la tarea de etiquetado de música, pero se basa en un modelo existente y no se ha modificado desde entonces.
+* Se embeben 96 canciones con MERT y se proyectan a 2D con UMAP dos veces: una por categoría y otra por género/familia de género.
+* Se calculan los silhouette scores para cada categoría: silhouette_category y silhouette_genre.
+* Si silhouette_category es notablemente más bajo que silhouette_genre, se considera que MERT separa por género, no por energía/ritmo.
+* Si ese caso se cumple, no se sigue a la Fase 1 sin antes decidir un backbone distinto o una normalización por género previa al cálculo de prototipos.
+* Se calculan los prototipos para cada una de las 96 canciones, utilizando las otras 95 canciones para cada prototipo, y se clasifica cada canción por prototipo más cercano (distancia coseno).
+* Se aplica k-means con 2-3 clusters dentro de cada categoría, y se utiliza la distancia al cluster más cercano de cualquier categoría para la clasificación.
+* La comparación muestra un balanced accuracy del leave-one-out de 48.9% ± 13.3, lo que es menor que el 48.9% del Random Forest.
+* Se repite la Fase 1, pero construyendo los prototipos con solo K canciones elegidas al azar por categoría, con valores de K que van desde 1 hasta 20.
+* Se mide una variante adicional donde K canciones del mismo género se comparan con K canciones de géneros mezclados.
+*   El gate híbrido se utiliza para resolver el problema de `incrementable-decreciente` y se reutiliza el DSP sin modificarlo.
+*   Las variables `pendiente_energia` y `delta_energia` ya se calculan en `dsp/extract_features.py` y no requieren ajustes adicionales en el pipeline DSP.
+• El flujo de producto se ejecutará solo si el resultado de las fases anteriores lo justifica.
+• El proceso implica que el usuario sube una playlist, elige una categoría (K) y se generan prototipos calculados localmente sobre esa playlist.
+• La Fase 5 (opcional, diferida) LC-Protonets requiere re-etiquetar permitiendo múltiples categorías por canción, trabajo manual real.
+• No entra en el alcance de este plan salvo decisión explícita posterior.
+* La fase 1, Baseline leave-one-out (+ multi-prototipo), se realizará en 1 día y no bloqueará la fase 2.
+* La fase 5, LC-Protonets, se ha diferido.
+* El espacio de embeddings puede separar por género, no por energía, y se solucionó mediante un criterio de corte explícito en la fase 0.
+* El costo de cómputo por canción se mitigó mediante la implementación de una caché obligatoria de embeddings en la fase 0.
+* Cada `RESULTS.md` sigue el mismo formato que `REPORT-002` y el ADR de HPSS, con un número con intervalo, comparación contra la referencia (48.9% ± 13.3) y una conclusión honesta.
+* Un hallazgo negativo bien documentado es igualmente valioso que un hallazgo positivo."
+2;async-music-fetch-engine-README.md;"* El proyecto se centra en la creación de un sistema de descarga física de música para el análisis de sonido mediante *machine learning* supervisado.
+* El sistema se ejecuta mediante procesamiento por lotes y ejecución multihilo para la descarga paralela de múltiples enlaces y la reducción del tiempo de respuesta.
+- Python 3.11+
+- [ffmpeg](https://ffmpeg.org/) en el `PATH` (normalización de audio) (opcional)
+- Node.js en el `PATH` (yt-dlp necesita un runtime de JS para resolver los challenges del reproductor de YouTube)
+- Una aplicación de [Spotify Developer](https://developer.spotify.com/dashboard) (Client ID/Secret) (opcionales)
+- Cuenta de **Spotify Premium** *(opcional, requerida para el uso de la Web API en modo desarrollo)*.
+*   Las credenciales de Spotify se pueden utilizar de manera opcional, y si no se proporcionan, se utilizarán las credenciales del archivo `.env` por defecto.
+*   Para una ejecución completa del sistema, se recomienda utilizar un archivo `cookies.txt` obtenido desde una sesión real de YouTube, que se utiliza en las llamadas a `yt-dlp` para permitir el acceso a contenido que requiere autenticación.
+*   **Configuración local**: se requiere activar un entorno virtual (`venv`) y ejecutar `pip install -r requirements.txt` y `pip install -e .` para instalar las dependencias.
+*   **Registro de Redirect URI en Spotify Developer**: se requiere registrar `http://127.0.0.1:8888/callback` como Redirect URI en la aplicación de Spotify Developer.
+*   **Selección y validación del candidato**: se utilizan dos fuentes independientes para buscar los tracks de Spotify: YouTube Music y búsqueda plana (Youtube) combinadas con un cupo garantizado para cada una. Cada candidato se evalúa comparando su título, artista y duración con los valores reales del track. Si el score obtenido es igual o superior a 60, el track se clasifica como `successful`; en caso contrario, queda como `incorrect`.
+*   **Resolución de metadata**: se obtiene la metadata directamente desde la Spotify Web API y se reutiliza la información obtenida durante el listado de tracks para evitar consultas repetidas.
+*   **Carpeta de descargas**: los archivos se almacenan en `data/music-downloaded/{carpeta}/`, donde cada carpeta corresponde a un `group_name` (descargas manuales) o al nombre de la playlist.
+*   **Variables configurables**: se pueden ajustar variables como `THREADS`, `FORMAT/BITRATE`, `MAX_RETRIES_PER_TRACK` y `ETA_WINDOW` para personalizar la configuración de la aplicación.
+*   **Scripts standalone**: se ofrecen scripts de CLI que no dependen del servidor corriendo, como `download_from_csv.py`, `normalize_folder.py` y `check_boundaries.py`.
+*   `musictools` es un paquete independiente que no sabe nada de FastAPI ni de la DB.
+*   `musictools` nunca importa de `app` y nunca lee `.env` ni resuelve rutas desde `__file__`.
+*   Correr el proyecto en Docker es una opción, no un requisito, y se recomienda correr la API directamente en local con el intérprete del sistema.
+*   El audio descargado, el archivo de cookies y la base SQLite se montan como volúmenes para que sobrevivan a los rebuilds.
+* Los métodos de la API son:
+ + `POST` /downloads/download-urls-manual: Descarga una o varias URLs sueltas.
+ + `POST` /downloads/download-spotify-playlist: Descarga una playlist completa de Spotify.
+ + `GET` /stages/view-download-status: Estado agregado: conteos por estado, ETA, última ronda de reintento.
+ + `GET` /stages/view-failed-urls: Detalle de los tracks fallidos/omitidos de un job.
+ + `GET` /stages/view-all-jobs: Lista todos los jobs (incluidos los que están en curso).
+ + `POST` /auth/spotify/login: Login OAuth interactivo de Spotify.
+ + `GET` /auth/spotify/account-status: Estado de la cuenta de Spotify.
+
+Nota: No existe un endpoint `/retry` separado, y el comportamiento de reintentar o retomar un bloque es diferente según el estado real de los tracks de ese job."
+2;fewshot-resultados.md;"*   Estado real de la ruta few-shot planificada en `PLAN-fewshot-mert-prototipos.md`, verificado contra el código de `fewshot/` y los archivos de `fewshot/RESULTS/`.
+*   No se proporciona información adicional.
+* La sección ""Qué se ejecutó y qué no"" indica que solo se ejecutaron las fases de preparación y separabilidad, pero que la fase 0 quedó incompleta y no se ejecutó la fase 1, 2 y 3.
+* Se menciona que no se ejecutaron los prototipos, la curva k-shot y el gate híbrido, y que no se registró ninguna decisión de seguir, no seguir o seguir con ajuste debido a la falta de los siluetas por género.
+* El modelo utilizado es `m-a-p/MERT-v1-95M`, sin fine-tuning, y se ejecuta en GPU si hay CUDA disponible y en CPU si no.
+* La tasa de entrenamiento de MERT es de 24000 Hz, y se utiliza un pipeline DSP de 22050 Hz.
+* El silhouette global es de **0.0085** y se calcula sobre las 768 dimensiones utilizando la métrica de distancia euclidiana.
+* Las categorías con silhouette positivo más alto son `alta-agresiva` y `incrementable-decreciente`, con valores de **0.0685** y **0.0670**, respectivamente.
+* La categoría `baja-contemplativa` es la más alejada de las demás, pero con solo 9 canciones, su silhouette es de **0.0221**.
+* Las categorías `alta-ritmica` y `baja-ritmica` tienen silhouette negativo, lo que indica que cada una está más cerca de `incrementable-decreciente` que de sí misma.
+* La distancia intra-categoría incluye los pares de cada canción consigo misma, lo que puede afectar la lectura de los resultados.
+*   El script `separability.py` genera archivos `fase0_tabla_coeficientes.csv` y `fase0_umap_categoria.png` que se reemplazan con `table_coefficients.csv` y `umap_categoria.png` en la carpeta `fewshot/RESULTS/`."
+2;music-tagger-benchmark.md;"*   El proyecto ""audio-intensity-lab"" se centra en el análisis y benchmark de clasificación musical mediante técnicas de DSP y ML supervisado.
+*   Se realizaron pruebas iniciales con cuatro técnicas: formula lineal ponderada con umbrales calibrados, árbol de decisión, Random Forest y clasificación zero-shot con CLAP.
+*   La ruta CLAP se eliminó del proyecto durante la reestructuración de `dsp/` a `features/` + `ml/`.
+*   El pipeline actual utiliza técnicas de DSP y ML supervisado, pero con una precisión de balanceada de aproximadamente el 70-80%.
+*   Se planea migrar a redes prototípicas (few-shot) sobre embeddings de MERT y eliminar la calibración global por género.
+* Se utilizó un dataset de 96 canciones distribuidas en 5 clases, con 28 canciones evaluadas en cada clase.
+* La evaluación se realizó con 16, 3 y 1 worker, y se compararon los tiempos de extracción y paralelismo efectivo.
+* La contención de CPU aumentó con la cantidad de workers, pero el overhead no llegó a superar la ganancia del paralelismo.
+* La extrapolación por muestra de 28 a 96 canciones no fue estable con HPSS, ya que la muestra subestimaba el costo real a 96 en 37-54%.
+* El costo de HPSS era de ~87% del tiempo de extracción por segmento sobre el dataset real de 96 canciones.
+* La optimización y eliminación de HPSS del pipeline de extracción se consideran para mejorar el rendimiento y la estabilidad del sistema.
+* Se evaluó la reducción del kernel en la función `librosa.decompose.hpss` con diferentes tamaños de kernel, pero ninguna variante pasó el umbral de aceptación.
+* El kernel más conservador (17) produjo un desvío medio de 18.8%, ~9 veces por encima del umbral aceptable (2%).
+* Se calculan las porciones de precisión (`perc_ratio_k31`, `perc_ratio_k17`, `perc_ratio_k11` y `perc_ratio_k9`) en una sola pasada sobre el mismo segmento cargado una sola vez, evitando comparar entre corridas o versiones de pipeline distintas.
+* El ajuste lineal de los puntos de precisión por kernel da un desvío aproximado de -15.0% en k=31, lo que es cercano a 0% y se ajusta dentro de la imprecisión esperable al extrapolar en línea recta desde k≤17 hasta k=31.
+* La optimización de la pregunta se reformuló para enfocarse en la validez de `perc_ratio` en lugar de su eficiencia en la computación.
+* La importancia de las características en el Random Forest es la siguiente:
+ + `cent_n_mediana`: 0.154 (#1)
+ + `perc_n_mediana`: 0.153 (#2)
+ + `flat_n_mediana`: 0.141 (#3)
+ + `zcr_n_mediana`: 0.139 (#4)
+* La prueba de ablación de `perc_ratio` en accuracy mostró una disminución significativa en la precisión del modelo de árbol de decisión (-10.1%) y un aumento en la precisión del modelo de Random Forest (+3.6%).
+* Los intervalos de confianza para ambos modelos se solapan, lo que sugiere que la diferencia entre las precisiones con y sin `perc_ratio` no es estadísticamente significativa.
+* Se elimina HPSS y la feature `perc_ratio` del pipeline de extracción, lo que resulta en un impacto del 87% en el tiempo de extracción por segmento.
+* La eliminación de HPSS y `perc_ratio` afecta negativamente la precisión del modelo, con una disminución de 3,6 puntos en Random Forest y -10,1 puntos en el árbol de decisión.
+• El pipeline de producción se ejecutó correctamente sin problemas de HPSS.
+• El tiempo de extracción de las 96 canciones fue de 261.1 s (~4.4 minutos) con `N_WORKERS=3`, y 214.8 s (~3.6 minutos) con `N_WORKERS=1`.
+• La precisión del modelo Random Forest fue del 48.9% ± 13.3 de balanced accuracy en 5-fold.
+* El modelo de producción obtiene un 37.2% ± 13.1 de precisión en el conjunto de entrenamiento completo, sin validación cruzada, y 49.7% de precisión en la regla lineal.
+* La desviación amplia en ambos modelos con CV (±13.3, ±13.1) es consistente con el tamaño de muestra, lo que sugiere que la desviación se debe al tamaño de la muestra.
+* La matriz de confusión del acuerdo final del router muestra un patrón de errores entre categorías, pero no proporciona una estimación de desempeño comparable con el Random Forest.
+* La categoría ""baja-contemplativa"" tiene un recall del 100% pero una precisión del 56.2%, lo que sugiere que el modelo la usa como categoría ""default"" con más frecuencia de la que corresponde.
+* La categoría ""baja-ritmica"" tiene una precisión del 92.9% pero un recall del 61.9%, lo que sugiere que el modelo tiene dificultades para detectar canciones con ritmo bajo.
+* El router de confianza clasifica el 40.6% de las canciones como ""confiable"", el 25.0% como ""ambigua"" y el 34.4% como ""revisar"", lo que sugiere que el modelo tiene dificultades para clasificar canciones con confianza.
+* La limitación conocida del modelo es la falta de discriminación en categorías con múltiples subgéneros, lo que sugiere que el modelo no puede distinguir entre diferentes subgéneros dentro de una categoría.
+* La limitación conocida del modelo es también la falta de discriminación en categorías con múltiples subgéneros, lo que sugiere que el modelo no puede distinguir entre diferentes subgéneros dentro de una categoría.
+*   Las embeddings de audio pre-entrenadas (`m-a-p/MERT-v1-95M`, `transformers`) se proyectan a 2D con `umap-learn` y se separan mediante `silhouette_score`/`silhouette_samples` (`scikit-learn`) sobre las 768 dimensiones, no sobre la proyección.
+*   El valor ronda cero: en el espacio crudo de MERT no hay un cluster limpio por categoría.
+* La correlación de Spearman se utilizó para validar los kernels de HPSS reducidos, con resultados de 0.959, 0.912 y 0.888 para kernels 17, 11 y 9, respectivamente. Ningún kernel reducido superó el umbral seguro de 0.98, pero el kernel 17 superó el umbral de 0.95.
+* Los percentiles p5/p95 se calcularon sobre la distribución real de cada feature cruda, en lugar de estimar los rangos a mano, lo que mejoró la escalada de las características.
+* La balanced accuracy — macro-recall se utilizó como métrica de evaluación, que promedia el recall de cada categoría sin ponderar la cantidad de ejemplos de cada clase.
+* El intervalo de confianza — media ± 2 desviaciones estándar se reportó para la ablitación de `perc_ratio`, con intervalos de 25.3% a 79.6% y 22.3% a 75.6% para Random Forest con y sin `perc_ratio`, respectivamente.
+* La extrapolación lineal del desvío a kernel=31 se realizó mediante regresión lineal por mínimos cuadrados, lo que da una extrapolación de -15.0% para el desvío en kernel=31.
+* El Silhouette score se calculó sobre las 768 dimensiones crudas del embedding, con un valor global de 0.0085, que es el promedio ponderado por la cantidad real de canciones de cada categoría.
+* La contención de CPU / paralelismo se reportó como un patrón empírico, con 16 workers que realizan aproximadamente 3.12 veces el trabajo total de CPU para procesar la misma cantidad de canciones.
+* La normalización de `dyn_spread` se realizó mediante la raíz cuadrada aplicada al valor crudo antes de la normalización lineal a [0,1], y se basa en la ley de potencia de Stevens.
+* El cálculo de `compute_lra()` se realizó mediante la aplicación de la metodología estándar de broadcast, con un gate absoluto y relativo, y LRA es la diferencia entre los percentiles 10 y 95 de los bloques restantes."
+2;tagger-music-genesis.md;"* El documento es histórico y solo se conserva por su valor de razonamiento.
+* El número de accuracy, tiempo, configuración o estado del código que se menciona en este documento puede haber superado el benchmark, pero se conserva por su importancia histórica.
+* La arquitectura original consistía en dos rutas independientes: Route A (DSP clásico) y Route B (CLAP zero-shot).
+* Route A utilizaba un enfoque lineal y se reemplazó con un enfoque vigente en `train_tree.py`.
+* Route B clasificaba directamente desde audio crudo con un modelo de lenguaje-audio (LAION CLAP).
+* La combinación de ambas rutas se realizaba a través de `clasificador_escenarios.py`.
+* Route B se eliminó del proyecto en una reestructuración posterior.
+* La fórmula de score de ritmo utiliza `onset_density` filtrada por fuerza, pero sin filtro, un fingerpicking suave infla la densidad igual que una batería real.
+* La normalización de los rangos de normalización está calibrada sobre percentiles reales p5/p95 medidos sobre el dataset completo.
+* El SR actual es 22050, no 44100, según la verificación realizada en 2026-08-18.
+* El modelo Random Forest alcanzó un resultado histórico de 73.9% de precisión, sin cambiar ninguna característica de DSP.
+* La confianza del modelo correlaciona bien con el acierto real, lo que valida su uso como filtro de calidad.
+• El optimizador sacrifica la clase minoritaria para mejorar la clase mayoritaria, lo que produce un punto ciego real.
+• Cambiar a balanced accuracy sube el acierto de la clase minoritaria de 0-12,5% a 25-50%, a costa de accuracy global.
+* La fuente de verdad actual es una hoja de Excel de canciones con columnas `music_name`, `genre`, `album`, `categorico` y `procesar`.
+* El CSV curado a mano originalmente utilizado ya no se utiliza y fue reemplazado por la lectura del Excel de punta a punta.
+* El filtro por `procesar` fue removido de la carga de datos, lo que cambia qué canciones entran al batch de extracción de features.
+* El summary de features más reciente utiliza columnas de un esquema viejo, lo que causa un KeyError: 'filename' en el clasificador.
+* El chequeo de ""canción ya procesada"" compara un campo con extensión `.mp3` contra una lista sin extensión, lo que hace que cada corrida reprocese canciones ya hechas.
+* El logging de progreso al fallar el procesamiento de una canción asume un objeto `Path` pero recibe un `string`, lo que produce un AttributeError y mata la corrida completa.
+* Se confirmó que el cambio de `ONSET_GATE_PCT=50` a `ONSET_GATE_PCT=60` no afectó el resultado, ya que una comparación reciente entre ambos valores dio resultados idénticos en las 4 métricas evaluadas.
+* Se rechazó la validación de `kernel_size=15` para HPSS con el mismo criterio estadístico riguroso que rechazó `kernel_size=9`, ya que no se encontró una señal genuinamente más robusta.
+* Se programó la comparación completa entre prompts largos y prompts cortos de Route B sobre el dataset completo, pero no se mencionó si se ejecutó.
+* Se evaluó la resolución de casos ambiguos vía CLAP sobre el conjunto completo de canciones ""ambigua"", pero no se mencionó si se obtuvo una precisión real.
+* La variante ""mediana"" es consistentemente mejor que ""promedio"" en las métricas lineales, lo que sugiere una señal genuinamente más robusta.
+* Se reprodujo el 73.9% de accuracy histórico de Random Forest contra el dataset/esquema actual.
+* Se encontró un mismatch de esquema de columnas entre el summary más reciente y el clasificador, lo que requiere resolver.
+* Se decidirá si se migra el código al esquema nuevo o se revierte el esquema del summary.
+* Se descartó el modelo de score aditivo único (v1) debido a la ceguera a la energía real, lo que motivó la reescritura completa a dos ejes independientes.
+* Se redujo el peso de `(1-dyn_spread)` de 0.25 a 0.10 para evitar penalizar estructuras de canciones con dinámica alta.
+* Se redujo la cantidad de parámetros en la calibración lineal de 12 a 9, pero no se resolvió el sobreajuste.
+* Se canceló el intento de etiquetado de género vía API externa debido a la lentitud, aunque se encontraron y corrieron algunos bugs.
+*   La curva de aprendizaje se volvió a calcular sobre el dataset actual de 96 canciones, y se obtuvieron resultados diferentes a los previamente citados, con una pendiente de aproximadamente 4,27 puntos cada 10 canciones y un ruido de 4,2-4,5 puntos.
+*   El SR actual es 22050, no 44100, y no hay ajustes explícitos en el código real para este valor."

@@ -1,0 +1,223 @@
+[
+ {
+  "tabla_pedida": "T01",
+  "tabla_elegida": "music-tagger-benchmark#1",
+  "seleccion": {
+   "columnas": [
+    "Reloj de pared total (s)",
+    "Tiempo real por canción (s)"
+   ],
+   "filas": [
+    "workers_16",
+    "workers_3",
+    "workers_1"
+   ],
+   "filas_ausentes": [],
+   "columnas_ausentes": []
+  },
+  "markdown": "| Etapa | Reloj de pared total (s) | Tiempo real por canción (s) |\n| --- | --- | --- |\n| workers_16 | 103.48 | **3.70** |\n| workers_3 | 178.89 | **6.39** |\n| workers_1 | 379.62 | **13.56** |\n\nFuentes: `music-tagger-benchmark.md`."
+ },
+ {
+  "tabla_pedida": "T05",
+  "tabla_elegida": "tagger-music-genesis#1",
+  "seleccion": {
+   "columnas": [
+    "Accuracy vs. etiqueta humana",
+    "Accuracy vs. etiqueta humana",
+    "Accuracy vs. etiqueta humana",
+    "Accuracy vs. etiqueta humana",
+    "Accuracy vs. etiqueta humana"
+   ],
+   "filas": [
+    "Lineal (2 ejes, calibrado)",
+    "Árbol simple (`max_depth=4`)",
+    "**Random Forest**",
+    "CLAP zero-shot, prompts largos (Route B)"
+   ],
+   "filas_ausentes": [],
+   "columnas_ausentes": []
+  },
+  "markdown": "| Enfoque | Accuracy vs. etiqueta humana |\n| --- | --- |\n| Lineal (2 ejes, calibrado) | 38.7% (global) / 46.2% (balanced) |\n| Árbol simple (`max_depth=4`) | 59.7% |\n| **Random Forest** | **73.9%** — mejor resultado histórico, sin cambiar ninguna feature de DSP |\n| CLAP zero-shot, prompts largos (Route B) | 16.8% |\n\nFuentes: `tagger-music-genesis.md`.\n\nPuede faltar alguna fila: solo aparecen las que encontré en los fragmentos recuperados."
+ },
+ {
+  "tabla_pedida": "T07",
+  "tabla_elegida": "fewshot-resultados#1",
+  "seleccion": {
+   "columnas": [
+    "Estado",
+    "Artefactos"
+   ],
+   "filas": [
+    "Preparación — caché de embeddings",
+    "0 — Separabilidad",
+    "1 — Baseline leave-one-out con multi-prototipo",
+    "2 — Curva k-shot",
+    "3 — Gate híbrido para `incrementable-decreciente`"
+   ],
+   "filas_ausentes": [],
+   "columnas_ausentes": []
+  },
+  "markdown": "| Fase del plan | Estado | Artefactos |\n| --- | --- | --- |\n| Preparación — caché de embeddings | Ejecutada | `fewshot/cache/`: 96 archivos `.npy`, uno por canción |\n| 0 — Separabilidad | Ejecutada **solo en parte** | `fewshot/separability.py`, `RESULTS/table_coefficients.csv`, `RESULTS/umap_categoria.png` |\n| 1 — Baseline leave-one-out con multi-prototipo | No ejecutada | No existen `prototypes.py`, `leave_one_out.py` ni `fase1_baseline.md` |\n| 2 — Curva k-shot | No ejecutada | No existen `kshot_curve.py` ni `fase2_kshot_curve.md` |\n| 3 — Gate híbrido para `incrementable-decreciente` | No ejecutada | No existe `hybrid_gate.py` |\n\nFuentes: `fewshot-resultados.md`."
+ },
+ {
+  "tabla_pedida": "T13",
+  "tabla_elegida": "music-tagger-benchmark#6",
+  "seleccion": {
+   "columnas": [
+    "Con `perc_ratio`",
+    "Sin `perc_ratio`",
+    "Δ"
+   ],
+   "filas": [
+    "Árbol de decisión",
+    "**Random Forest**"
+   ],
+   "filas_ausentes": [
+    "XGBoost"
+   ],
+   "columnas_ausentes": []
+  },
+  "markdown": "| Modelo | Con `perc_ratio` | Sin `perc_ratio` | Δ |\n| --- | --- | --- | --- |\n| Árbol de decisión | 47.3 % ± 15.9 | 37.2 % ± 13.1 | **-10.1** |\n| **Random Forest** | **52.5 % ± 13.6** | **48.9 % ± 13.3** | **-3.6** |\n| XGBoost | no encontrado | no encontrado | no encontrado |\n\nFuentes: `music-tagger-benchmark.md`."
+ },
+ {
+  "tabla_pedida": "T14",
+  "tabla_elegida": "ninguna",
+  "seleccion": {},
+  "markdown": "No hay una tabla con esos datos en los documentos. Las más cercanas: `music-tagger-benchmark.md` (Decisión), `PLAN-fewshot-mert-prototipos.md` (9. Riesgos ya identificados), `PLAN-fewshot-mert-prototipos.md` (0.1 Preprocesamiento de audio (requisito estricto de MERT)).\n\n| Fila | Dato pedido |\n| --- | --- |\n| Nova Micro | no encontrado |\n| Nova Lite | no encontrado |"
+ },
+ {
+  "tabla_pedida": "T02",
+  "tabla_elegida": "music-tagger-benchmark#2",
+  "seleccion": {
+   "columnas": [
+    "Reloj de pared total (s)",
+    "Duración promedio de procesamiento (s)"
+   ],
+   "filas": [
+    "1",
+    "3",
+    "16"
+   ],
+   "filas_ausentes": [],
+   "columnas_ausentes": []
+  },
+  "markdown": "| Etapa | Reloj de pared total (s) | Duración promedio de procesamiento (s) |\n| --- | --- | --- |\n| 1 | 214.8 (~3.6 min) | 2.24 |\n| 3 | 261.1 (~4.4 min) | 2.72 |\n| 16 | 309.0 (~5.2 min) | 3.22 |\n\nFuentes: `music-tagger-benchmark.md`."
+ },
+ {
+  "tabla_pedida": "T03",
+  "tabla_elegida": "music-tagger-benchmark#4",
+  "seleccion": {
+   "columnas": [
+    "Spearman",
+    "Desvío medio",
+    "Desvío máx.",
+    "Segmentos con desvío > 10 %",
+    "Sesgo"
+   ],
+   "filas": [
+    "17",
+    "11",
+    "9"
+   ],
+   "filas_ausentes": [],
+   "columnas_ausentes": []
+  },
+  "markdown": "| kernel | Spearman | Desvío medio | Desvío máx. | Segmentos con desvío > 10 % |\n| --- | --- | --- | --- | --- |\n| 17 | 0.959 | 18.8 % | 167.3 % | 546/890 (61 %) |\n| 11 | 0.912 | 32.2 % | 280.9 % | 676/890 (76 %) |\n| 9 | 0.888 | 37.5 % | 353.0 % | 693/890 (78 %) |\n\nFuentes: `music-tagger-benchmark.md`."
+ },
+ {
+  "tabla_pedida": "T04",
+  "tabla_elegida": "music-tagger-benchmark#6",
+  "seleccion": {
+   "columnas": [
+    "Con `perc_ratio`",
+    "Sin `perc_ratio`",
+    "Δ"
+   ],
+   "filas": [
+    "Árbol de decisión",
+    "**Random Forest**"
+   ],
+   "filas_ausentes": [],
+   "columnas_ausentes": []
+  },
+  "markdown": "| Modelo | Con `perc_ratio` | Sin `perc_ratio` | Δ |\n| --- | --- | --- | --- |\n| Árbol de decisión | 47.3 % ± 15.9 | 37.2 % ± 13.1 | **-10.1** |\n| **Random Forest** | **52.5 % ± 13.6** | **48.9 % ± 13.3** | **-3.6** |\n\nFuentes: `music-tagger-benchmark.md`."
+ },
+ {
+  "tabla_pedida": "T06",
+  "tabla_elegida": "tagger-music-genesis#1",
+  "seleccion": {
+   "columnas": [
+    "Accuracy vs. etiqueta humana",
+    "Accuracy vs. etiqueta humana"
+   ],
+   "filas": [
+    "Lineal (2 ejes, calibrado)",
+    "Árbol simple (`max_depth=4`)",
+    "CLAP zero-shot, prompts largos (Route B)",
+    "Árbol simple (`max_depth=4`)"
+   ],
+   "filas_ausentes": [],
+   "columnas_ausentes": []
+  },
+  "markdown": "| Enfoque | Accuracy vs. etiqueta humana |\n| --- | --- |\n| Lineal (2 ejes, calibrado) | 38.7% (global) / 46.2% (balanced) |\n| Árbol simple (`max_depth=4`) | 59.7% |\n| CLAP zero-shot, prompts largos (Route B) | 16.8% |\n\nFuentes: `tagger-music-genesis.md`."
+ },
+ {
+  "tabla_pedida": "T08",
+  "tabla_elegida": "async-music-fetch-engine-README#lista2",
+  "seleccion": {
+   "columnas": [
+    "detalle",
+    "descripción"
+   ],
+   "filas": [
+    "THREADS",
+    "FORMAT/BITRATE",
+    "MAX_RETRIES_PER_TRACK",
+    "ETA_WINDOW",
+    "TOP_N/CLIENT_CHAIN_LEN"
+   ],
+   "filas_ausentes": [],
+   "columnas_ausentes": []
+  },
+  "markdown": "| clave | detalle | descripción |\n| --- | --- | --- |\n| THREADS | Default: 3 | cantidad de descargas en paralelo. Aumentarlo reduce tiempo de respuesta, pero también multiplica los pedidos simultáneos a YouTube, con más riesgo del bloqueo por detección de bot. |\n| FORMAT/BITRATE | Default: mp3/192k | formato y calidad del audio final. |\n| MAX_RETRIES_PER_TRACK | Default: 3 | cuántas rondas de reintento se permiten por track. |\n| ETA_WINDOW | Default: 20 | cuántos tracks recientes se promedian para estimar el tiempo restante. |\n| TOP_N/CLIENT_CHAIN_LEN | Default: 5/5 | alimentan cuántos intentos máximos recibe un track (`TOP_N` × `CLIENT_CHAIN_LEN` para Spotify, `CLIENT_CHAIN_LEN` + 1 para YouTube directo). |\n\nFuentes: `async-music-fetch-engine-README.md`."
+ },
+ {
+  "tabla_pedida": "T09",
+  "tabla_elegida": "async-music-fetch-engine-README#lista1",
+  "seleccion": {
+   "columnas": [
+    "detalle",
+    "descripción"
+   ],
+   "filas": [
+    "jobs",
+    "tracks",
+    "attempts",
+    "retries",
+    "spotify_tokens"
+   ],
+   "filas_ausentes": [],
+   "columnas_ausentes": []
+  },
+  "markdown": "| clave | detalle | descripción |\n| --- | --- | --- |\n| jobs | una fila por pedido de descarga |  |\n| tracks | una fila por URL dentro de un job |  |\n| attempts | una fila por cada candidato/cliente probado, con su score y proveedor |  |\n| retries | una fila por ronda de reintento manual |  |\n| spotify_tokens | la sesión OAuth, si se usó |  |\n\nFuentes: `async-music-fetch-engine-README.md`.\n\nPuede faltar alguna fila: solo aparecen las que encontré en los fragmentos recuperados."
+ },
+ {
+  "tabla_pedida": "T10",
+  "tabla_elegida": "fewshot-resultados#2",
+  "seleccion": {
+   "columnas": [
+    "Silhouette"
+   ],
+   "filas": [
+    "`alta-agresiva`",
+    "`alta-ritmica`",
+    "`baja-contemplativa`",
+    "`baja-ritmica`",
+    "`incrementable-decreciente`"
+   ],
+   "filas_ausentes": [],
+   "columnas_ausentes": []
+  },
+  "markdown": "| Categoría (fila) | Silhouette |\n| --- | --- |\n| `alta-agresiva` | 0.0797 |\n| `alta-ritmica` | -0.0397 |\n| `baja-contemplativa` | 0.0221 |\n| `baja-ritmica` | -0.0532 |\n| `incrementable-decreciente` | 0.0667 |\n\nFuentes: `fewshot-resultados.md`."
+ }
+]

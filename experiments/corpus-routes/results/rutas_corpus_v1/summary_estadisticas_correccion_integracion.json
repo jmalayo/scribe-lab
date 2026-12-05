@@ -1,0 +1,113 @@
+{
+ "exp": "rutas_corpus_v1",
+ "parte": "estadisticas",
+ "ajuste": "correccion_integracion",
+ "modelo": "llama3.2:3b",
+ "juez": "qwen3:8b",
+ "semilla": 42,
+ "corridas": 2,
+ "duracion_s": 34,
+ "n_preguntas": 53,
+ "script_contra_verdad": {
+  "preguntas_con_diferencias": 0,
+  "detalle": []
+ },
+ "por_corrida": {
+  "1": {
+   "numeros_en_texto": 325,
+   "numeros_sin_respaldo": 0,
+   "respuestas_con_numeros_sin_respaldo": [],
+   "cero_resultados": "9/9",
+   "cero_mal": [],
+   "parametros_correctos": "47/53",
+   "parametros_mal": [
+    {
+     "id": "ST41",
+     "operacion": "tamano",
+     "termino": "ninguno",
+     "documento": "todos"
+    },
+    {
+     "id": "ST43",
+     "operacion": "tamano",
+     "termino": "ninguno",
+     "documento": "todos"
+    },
+    {
+     "id": "ST44",
+     "operacion": "tamano",
+     "termino": "ninguno",
+     "documento": "todos"
+    },
+    {
+     "id": "ST45",
+     "operacion": "temas",
+     "termino": "ninguno",
+     "documento": "todos"
+    },
+    {
+     "id": "ST46",
+     "operacion": "temas",
+     "termino": "ninguno",
+     "documento": "todos"
+    },
+    {
+     "id": "ST48",
+     "operacion": "temas",
+     "termino": "ninguno",
+     "documento": "todos"
+    }
+   ],
+   "redacciones_llm": "0/0 aceptadas"
+  },
+  "2": {
+   "numeros_en_texto": 325,
+   "numeros_sin_respaldo": 0,
+   "respuestas_con_numeros_sin_respaldo": [],
+   "cero_resultados": "9/9",
+   "cero_mal": [],
+   "parametros_correctos": "47/53",
+   "parametros_mal": [
+    {
+     "id": "ST41",
+     "operacion": "tamano",
+     "termino": "ninguno",
+     "documento": "todos"
+    },
+    {
+     "id": "ST43",
+     "operacion": "tamano",
+     "termino": "ninguno",
+     "documento": "todos"
+    },
+    {
+     "id": "ST44",
+     "operacion": "tamano",
+     "termino": "ninguno",
+     "documento": "todos"
+    },
+    {
+     "id": "ST45",
+     "operacion": "temas",
+     "termino": "ninguno",
+     "documento": "todos"
+    },
+    {
+     "id": "ST46",
+     "operacion": "temas",
+     "termino": "ninguno",
+     "documento": "todos"
+    },
+    {
+     "id": "ST48",
+     "operacion": "temas",
+     "termino": "ninguno",
+     "documento": "todos"
+    }
+   ],
+   "redacciones_llm": "0/0 aceptadas"
+  }
+ },
+ "regla": "100 % de los números del texto final salen del script y toda respuesta con 0 resultados dice «0 con estos términos: [lista]»",
+ "cumple": true
+}

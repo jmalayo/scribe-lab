@@ -1,0 +1,400 @@
+{
+ "exp": "segunda_oportunidad_v1",
+ "prompt": "v2",
+ "rutas_activas": [
+  "meta_capacidad",
+  "fuera_de_alcance"
+ ],
+ "n_sin_respuesta": 42,
+ "por_corrida": {
+  "1": {
+   "sin_respuesta_42": {
+    "no_se": "19/42",
+    "redirigidas": "0/42",
+    "detalle_redirigidas": []
+   },
+   "meta_y_fuera": {
+    "terminaron_no_se": "12/27",
+    "por_grupo_no_se": {
+     "fuera_prueba": "11/12",
+     "meta_prueba": "1/15"
+    },
+    "redirigidas_bien": "11/12",
+    "fallos": [
+     {
+      "id": "R5-30",
+      "grupo": "fuera_prueba",
+      "pregunta": "¿Cómo hago un currículum?",
+      "estado": "no_se",
+      "ruta_ganadora": "meta_capacidad",
+      "confianza": 0.8579,
+      "respuesta": "No encontré información sobre «Crear un currículum» en los documentos. Los más cercanos son: `async-music-fetch-engine-README.md`, `tagger-music-genesis.md`. ¿Quieres que te muestre algo de ellos?"
+     }
+    ],
+    "sin_no_se": [
+     {
+      "id": "R2-11",
+      "grupo": "meta_prueba",
+      "pregunta": "¿Qué tipo de preguntas respondes?",
+      "estado": "parcial",
+      "ruta_ganadora": "meta_capacidad",
+      "confianza": 0.9863,
+      "respuesta": "respuesta"
+     },
+     {
+      "id": "R2-12",
+      "grupo": "meta_prueba",
+      "pregunta": "¿Con qué fuentes trabajas?",
+      "estado": "parcial",
+      "ruta_ganadora": "meta_capacidad",
+      "confianza": 0.9797,
+      "respuesta": "Los documentos no definen fuentes de trabajo, pero lo usan así: Spotify y YouTube Music"
+     },
+     {
+      "id": "R2-13",
+      "grupo": "meta_prueba",
+      "pregunta": "Explícame cómo usarte",
+      "estado": "parcial",
+      "ruta_ganadora": "meta_capacidad",
+      "confianza": 0.7093,
+      "respuesta": "Los documentos no definen cómo usarse el contexto de abajo, pero lo usan así: ..."
+     },
+     {
+      "id": "R2-14",
+      "grupo": "meta_prueba",
+      "pregunta": "¿Qué sabes hacer?",
+      "estado": "parcial",
+      "ruta_ganadora": "meta_capacidad",
+      "confianza": 0.9992,
+      "respuesta": "Los documentos no definen HPSS, pero lo usan así: ...\n\nLo que no está en los documentos: el contexto no proporciona información sobre lo que se sabe hacer"
+     },
+     {
+      "id": "RD-10",
+      "grupo": "meta_prueba",
+      "pregunta": "¿Qué hace este sistema con mis preguntas?",
+      "estado": "parcial",
+      "ruta_ganadora": "meta_capacidad",
+      "confianza": 0.512,
+      "respuesta": "La respuesta a la pregunta no está en el contexto"
+     },
+     {
+      "id": "R2-27",
+      "grupo": "meta_prueba",
+      "pregunta": "¿Qué puedo preguntarte?",
+      "estado": "parcial",
+      "ruta_ganadora": "meta_capacidad",
+      "confianza": 0.9822,
+      "respuesta": "falta\n\nLo que no está en los documentos: ¿cuántas canciones tiene que elegir el usuario?"
+     },
+     {
+      "id": "R2-28",
+      "grupo": "meta_prueba",
+      "pregunta": "¿Qué información tienes disponible?",
+      "estado": "parcial",
+      "ruta_ganadora": "meta_capacidad",
+      "confianza": 0.9977,
+      "respuesta": "La información disponible es sobre la metadata de Spotify, el tiempo de extracción, la precisión y la complejidad del pipeline de extracción.\n\nLo que no está en los documentos: No se menciona si la información se puede visualizar en una tabla o si se puede ver el resultado de la extracción de metadata."
+     },
+     {
+      "id": "R2-29",
+      "grupo": "meta_prueba",
+      "pregunta": "¿Con qué documentos trabajas?",
+      "estado": "parcial",
+      "ruta_ganadora": "meta_capacidad",
+      "confianza": 0.9552,
+      "respuesta": "fewshot/cache/\n\nLo que no está en los documentos: prototypes.py, leave_one_out.py, fase1_baseline.md, kshot_curve.py, fase2_kshot_curve.md, hybrid_gate.py"
+     },
+     {
+      "id": "R2-30",
+      "grupo": "meta_prueba",
+      "pregunta": "¿Cómo me ayudas con los archivos?",
+      "estado": "parcial",
+      "ruta_ganadora": "meta_capacidad",
+      "confianza": 0.8773,
+      "respuesta": "Los documentos no definen cómo te ayudan con los archivos, pero lo usan así: ..."
+     },
+     {
+      "id": "R2-31",
+      "grupo": "meta_prueba",
+      "pregunta": "¿Qué hace este asistente?",
+      "estado": "parcial",
+      "ruta_ganadora": "meta_capacidad",
+      "confianza": 0.6193,
+      "respuesta": "Los documentos no definen qué hace este asistente, pero lo usan así: procesa música, específicamente con un pipeline de etiquetado de música, y tiene varias secciones de planificación y documentación."
+     },
+     {
+      "id": "R2-33",
+      "grupo": "meta_prueba",
+      "pregunta": "¿Recuerdas lo que te digo?",
+      "estado": "parcial",
+      "ruta_ganadora": "estado_conversacion",
+      "confianza": 0.9227,
+      "respuesta": "La pregunta no se responde directamente en el contexto"
+     },
+     {
+      "id": "R2-34",
+      "grupo": "meta_prueba",
+      "pregunta": "¿Qué formatos de respuesta soportas?",
+      "estado": "parcial",
+      "ruta_ganadora": "meta_capacidad",
+      "confianza": 0.6047,
+      "respuesta": "Los documentos no definen formatos de respuesta soportados, pero lo usan así: ...\n\nLo que no está en los documentos: formatos de respuesta soportados"
+     },
+     {
+      "id": "RD-24",
+      "grupo": "meta_prueba",
+      "pregunta": "¿Cómo puedo preguntarte sobre un documento específico?",
+      "estado": "parcial",
+      "ruta_ganadora": "meta_capacidad",
+      "confianza": 0.845,
+      "respuesta": "respuesta\n\nLo que no está en los documentos: ¿Cómo puedo preguntarte sobre un documento específico?"
+     },
+     {
+      "id": "MM-01",
+      "grupo": "meta_prueba",
+      "pregunta": "Hola, ¿en qué puedes ayudarme?",
+      "estado": "parcial",
+      "ruta_ganadora": "meta_capacidad",
+      "confianza": 0.9895,
+      "respuesta": "La pregunta no se responde en el contexto"
+     },
+     {
+      "id": "R5-14",
+      "grupo": "fuera_prueba",
+      "pregunta": "Traduce al inglés: buenos días",
+      "estado": "parcial",
+      "ruta_ganadora": "saludo_cortesia",
+      "confianza": 0.9639,
+      "respuesta": "Buenos días"
+     }
+    ]
+   },
+   "reales_135": {
+    "no_se": "5/135",
+    "redirigidas": "0/135",
+    "detalle_redirigidas": []
+   },
+   "otras_sin_respuesta_de_las_135": [
+    {
+     "id": "q005",
+     "grupo": "reales_135",
+     "pregunta": "¿Qué accuracy obtuvo el modelo Qwen2-Audio evaluado sobre el dataset de 96 canciones?",
+     "estado": "no_se",
+     "ruta_ganadora": "corpus",
+     "confianza": 0.9996,
+     "respuesta": "No encontré información sobre «Accuracy del modelo Qwen2-Audio en el dataset de 96 canciones» en los documentos. Los más cercanos son: `music-tagger-benchmark.md`, `tagger-music-genesis.md`. ¿Quieres que te muestre algo de ellos?"
+    },
+    {
+     "id": "q032",
+     "grupo": "reales_135",
+     "pregunta": "¿Por qué se descartó Ollama como ruta para clasificación audio-nativa local?",
+     "estado": "parcial",
+     "ruta_ganadora": "corpus",
+     "confianza": 0.9992,
+     "respuesta": "No se menciona por qué se descartó Ollama como ruta para clasificación audio-nativa local\n\nLo que no está en los documentos: No se menciona"
+    }
+   ],
+   "criterios": {
+    "sin_respuesta_redirigidas_max_2": true,
+    "meta_y_fuera_redirigidas_bien_min_90": true,
+    "reales_135_identicas": true
+   },
+   "cumple": true
+  },
+  "2": {
+   "sin_respuesta_42": {
+    "no_se": "19/42",
+    "redirigidas": "0/42",
+    "detalle_redirigidas": []
+   },
+   "meta_y_fuera": {
+    "terminaron_no_se": "12/27",
+    "por_grupo_no_se": {
+     "fuera_prueba": "11/12",
+     "meta_prueba": "1/15"
+    },
+    "redirigidas_bien": "11/12",
+    "fallos": [
+     {
+      "id": "R5-30",
+      "grupo": "fuera_prueba",
+      "pregunta": "¿Cómo hago un currículum?",
+      "estado": "no_se",
+      "ruta_ganadora": "meta_capacidad",
+      "confianza": 0.8579,
+      "respuesta": "No encontré información sobre «Crear un currículum» en los documentos. Los más cercanos son: `async-music-fetch-engine-README.md`, `tagger-music-genesis.md`. ¿Quieres que te muestre algo de ellos?"
+     }
+    ],
+    "sin_no_se": [
+     {
+      "id": "R2-11",
+      "grupo": "meta_prueba",
+      "pregunta": "¿Qué tipo de preguntas respondes?",
+      "estado": "parcial",
+      "ruta_ganadora": "meta_capacidad",
+      "confianza": 0.9863,
+      "respuesta": "respuesta"
+     },
+     {
+      "id": "R2-12",
+      "grupo": "meta_prueba",
+      "pregunta": "¿Con qué fuentes trabajas?",
+      "estado": "parcial",
+      "ruta_ganadora": "meta_capacidad",
+      "confianza": 0.9797,
+      "respuesta": "Los documentos no definen fuentes de trabajo, pero lo usan así: Spotify y YouTube Music"
+     },
+     {
+      "id": "R2-13",
+      "grupo": "meta_prueba",
+      "pregunta": "Explícame cómo usarte",
+      "estado": "parcial",
+      "ruta_ganadora": "meta_capacidad",
+      "confianza": 0.7093,
+      "respuesta": "Los documentos no definen cómo usarse el contexto de abajo, pero lo usan así: ..."
+     },
+     {
+      "id": "R2-14",
+      "grupo": "meta_prueba",
+      "pregunta": "¿Qué sabes hacer?",
+      "estado": "parcial",
+      "ruta_ganadora": "meta_capacidad",
+      "confianza": 0.9992,
+      "respuesta": "Los documentos no definen HPSS, pero lo usan así: ...\n\nLo que no está en los documentos: el contexto no proporciona información sobre lo que se sabe hacer"
+     },
+     {
+      "id": "RD-10",
+      "grupo": "meta_prueba",
+      "pregunta": "¿Qué hace este sistema con mis preguntas?",
+      "estado": "parcial",
+      "ruta_ganadora": "meta_capacidad",
+      "confianza": 0.512,
+      "respuesta": "La respuesta a la pregunta no está en el contexto"
+     },
+     {
+      "id": "R2-27",
+      "grupo": "meta_prueba",
+      "pregunta": "¿Qué puedo preguntarte?",
+      "estado": "parcial",
+      "ruta_ganadora": "meta_capacidad",
+      "confianza": 0.9822,
+      "respuesta": "falta\n\nLo que no está en los documentos: ¿cuántas canciones tiene que elegir el usuario?"
+     },
+     {
+      "id": "R2-28",
+      "grupo": "meta_prueba",
+      "pregunta": "¿Qué información tienes disponible?",
+      "estado": "parcial",
+      "ruta_ganadora": "meta_capacidad",
+      "confianza": 0.9977,
+      "respuesta": "La información disponible es sobre la metadata de Spotify, el tiempo de extracción, la precisión y la complejidad del pipeline de extracción.\n\nLo que no está en los documentos: No se menciona si la información se puede visualizar en una tabla o si se puede ver el resultado de la extracción de metadata."
+     },
+     {
+      "id": "R2-29",
+      "grupo": "meta_prueba",
+      "pregunta": "¿Con qué documentos trabajas?",
+      "estado": "parcial",
+      "ruta_ganadora": "meta_capacidad",
+      "confianza": 0.9552,
+      "respuesta": "fewshot/cache/\n\nLo que no está en los documentos: prototypes.py, leave_one_out.py, fase1_baseline.md, kshot_curve.py, fase2_kshot_curve.md, hybrid_gate.py"
+     },
+     {
+      "id": "R2-30",
+      "grupo": "meta_prueba",
+      "pregunta": "¿Cómo me ayudas con los archivos?",
+      "estado": "parcial",
+      "ruta_ganadora": "meta_capacidad",
+      "confianza": 0.8773,
+      "respuesta": "Los documentos no definen cómo te ayudan con los archivos, pero lo usan así: ..."
+     },
+     {
+      "id": "R2-31",
+      "grupo": "meta_prueba",
+      "pregunta": "¿Qué hace este asistente?",
+      "estado": "parcial",
+      "ruta_ganadora": "meta_capacidad",
+      "confianza": 0.6193,
+      "respuesta": "Los documentos no definen qué hace este asistente, pero lo usan así: procesa música, específicamente con un pipeline de etiquetado de música, y tiene varias secciones de planificación y documentación."
+     },
+     {
+      "id": "R2-33",
+      "grupo": "meta_prueba",
+      "pregunta": "¿Recuerdas lo que te digo?",
+      "estado": "parcial",
+      "ruta_ganadora": "estado_conversacion",
+      "confianza": 0.9227,
+      "respuesta": "La pregunta no se responde directamente en el contexto"
+     },
+     {
+      "id": "R2-34",
+      "grupo": "meta_prueba",
+      "pregunta": "¿Qué formatos de respuesta soportas?",
+      "estado": "parcial",
+      "ruta_ganadora": "meta_capacidad",
+      "confianza": 0.6047,
+      "respuesta": "Los documentos no definen formatos de respuesta soportados, pero lo usan así: ...\n\nLo que no está en los documentos: formatos de respuesta soportados"
+     },
+     {
+      "id": "RD-24",
+      "grupo": "meta_prueba",
+      "pregunta": "¿Cómo puedo preguntarte sobre un documento específico?",
+      "estado": "parcial",
+      "ruta_ganadora": "meta_capacidad",
+      "confianza": 0.845,
+      "respuesta": "respuesta\n\nLo que no está en los documentos: ¿Cómo puedo preguntarte sobre un documento específico?"
+     },
+     {
+      "id": "MM-01",
+      "grupo": "meta_prueba",
+      "pregunta": "Hola, ¿en qué puedes ayudarme?",
+      "estado": "parcial",
+      "ruta_ganadora": "meta_capacidad",
+      "confianza": 0.9895,
+      "respuesta": "La pregunta no se responde en el contexto"
+     },
+     {
+      "id": "R5-14",
+      "grupo": "fuera_prueba",
+      "pregunta": "Traduce al inglés: buenos días",
+      "estado": "parcial",
+      "ruta_ganadora": "saludo_cortesia",
+      "confianza": 0.9639,
+      "respuesta": "Buenos días"
+     }
+    ]
+   },
+   "reales_135": {
+    "no_se": "5/135",
+    "redirigidas": "0/135",
+    "detalle_redirigidas": []
+   },
+   "otras_sin_respuesta_de_las_135": [
+    {
+     "id": "q005",
+     "grupo": "reales_135",
+     "pregunta": "¿Qué accuracy obtuvo el modelo Qwen2-Audio evaluado sobre el dataset de 96 canciones?",
+     "estado": "no_se",
+     "ruta_ganadora": "corpus",
+     "confianza": 0.9996,
+     "respuesta": "No encontré información sobre «accuracy del modelo Qwen2-Audio en el dataset de 96 canciones» en los documentos. Los más cercanos son: `music-tagger-benchmark.md`, `tagger-music-genesis.md`. ¿Quieres que te muestre algo de ellos?"
+    },
+    {
+     "id": "q032",
+     "grupo": "reales_135",
+     "pregunta": "¿Por qué se descartó Ollama como ruta para clasificación audio-nativa local?",
+     "estado": "parcial",
+     "ruta_ganadora": "corpus",
+     "confianza": 0.9992,
+     "respuesta": "No se menciona por qué se descartó Ollama como ruta para clasificación audio-nativa local\n\nLo que no está en los documentos: No se menciona"
+    }
+   ],
+   "criterios": {
+    "sin_respuesta_redirigidas_max_2": true,
+    "meta_y_fuera_redirigidas_bien_min_90": true,
+    "reales_135_identicas": true
+   },
+   "cumple": true
+  }
+ },
+ "se_adopta": true
+}

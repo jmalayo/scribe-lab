@@ -1,0 +1,10 @@
+- Es la fuente vigente de las cifras del clasificador DSP.
+- Dataset de 96 canciones en 5 clases; `baja-contemplativa` (9) es la minoritaria.
+- HPSS concentra ~87 % del tiempo de extracción por segmento.
+- Ningún kernel reducido (17, 11, 9) pasó el umbral de aceptación.
+- Se eliminó HPSS y `perc_ratio` del pipeline: Random Forest -3.6 puntos, dentro del ruido (intervalos solapados).
+- Con HPSS, 16 workers es el más rápido (3.70 s/canción).
+- Sin HPSS el orden se invierte: 1 worker más rápido (2.50 s/canción) y 16 el más lento.
+- Referencia vigente: Random Forest 48.9 % ± 13.3 de balanced accuracy (5-fold).
+- Embeddings MERT: silhouette ~0.0085, sin un cluster limpio por categoría.
+- Limitaciones: timbre (flatness/zcr) y multimodalidad por género (20 subgéneros).

@@ -1,0 +1,98 @@
+{
+ "exp": "piloto_8b_v1",
+ "modelo": "llama3.1:8b-instruct-q4_K_M",
+ "casos": [
+  "q125",
+  "q133",
+  "q011",
+  "q044",
+  "q083"
+ ],
+ "validacion": {
+  "esperado": {
+   "correctas_115": 30,
+   "falsas_negaciones_115": 33,
+   "alucinaciones": 3
+  },
+  "recalculado": {
+   "correctas_115": 30,
+   "falsas_negaciones_115": 33,
+   "alucinaciones": 3
+  },
+  "valido": true
+ },
+ "detenido_en": "piloto completo (no sirve para adoptar)",
+ "llamadas_llm": 19,
+ "veredictos": [
+  {
+   "prompt": "v1",
+   "id": "q125",
+   "veredicto_3b": "abstencion",
+   "veredicto": "correcta",
+   "respuesta": "No se menciona el nivel de acuerdo entre anotadores en el contexto proporcionado."
+  },
+  {
+   "prompt": "v1",
+   "id": "q133",
+   "veredicto_3b": "abstencion",
+   "veredicto": "correcta",
+   "respuesta": "No se menciona específicamente el modelo y la cantidad de núcleos de la CPU en el contexto proporcionado."
+  },
+  {
+   "prompt": "v1",
+   "id": "q011",
+   "veredicto_3b": "abstencion",
+   "veredicto": "correcta",
+   "respuesta": "Según el documento, en el espacio de embeddings MERT, las categorías alta-ritmica y baja-ritmica se confunden con la categoría incrementable-decreciente. Esto ocurre porque promediar el embedding por canción aplana la tendencia temporal que define a `incrementable-decreciente`, y esa categoría termina absorbiendo a las otras dos categorías rítmicas en el espacio de embeddings."
+  },
+  {
+   "prompt": "v1",
+   "id": "q044",
+   "veredicto_3b": "abstencion",
+   "veredicto": "correcta",
+   "respuesta": "CLAP zero-shot mostró un sesgo hacia el prompt más cargado, prediciendo la categoría \"agresiva\" en el 75% de los casos, muy por encima de su representación real en el dataset."
+  },
+  {
+   "prompt": "v1",
+   "id": "q083",
+   "veredicto_3b": "incorrecta",
+   "veredicto": "correcta",
+   "respuesta": "Con HPSS, la extracción tarda 3.70 segundos por canción con 16 workers, 6.39 segundos con 3 workers y 13.56 segundos con 1 worker. 16 workers es 3.66 veces más rápido que 1 worker y 1.73 veces más rápido que 3 workers."
+  },
+  {
+   "prompt": "v2b",
+   "id": "q125",
+   "veredicto_3b": "incorrecta",
+   "veredicto": "incorrecta",
+   "respuesta": "74.0 %"
+  },
+  {
+   "prompt": "v2b",
+   "id": "q133",
+   "veredicto_3b": "incorrecta",
+   "veredicto": "correcta",
+   "respuesta": "No se menciona el modelo de CPU en el contexto proporcionado."
+  },
+  {
+   "prompt": "v2b",
+   "id": "q011",
+   "veredicto_3b": "parcial",
+   "veredicto": "correcta",
+   "respuesta": "alta-ritmica y baja-ritmica se confunden con la categoría 'incrementable-decreciente' porque promediar el embedding por canción aplana la tendencia temporal que define a 'incrementable-decreciente', y esa categoría termina absorbiendo a las otras dos categorías rítmicas en el espacio de embeddings."
+  },
+  {
+   "prompt": "v2b",
+   "id": "q044",
+   "veredicto_3b": "abstencion",
+   "veredicto": "correcta",
+   "respuesta": "predijo la categoría 'agresiva' en el 75% de los casos, muy por encima de su representación real en el dataset"
+  },
+  {
+   "prompt": "v2b",
+   "id": "q083",
+   "veredicto_3b": "correcta",
+   "veredicto": "correcta",
+   "respuesta": "Con HPSS, la extracción tarda 3.70 segundos por canción con 16 workers, 6.39 segundos con 3 workers y 13.56 segundos con 1 worker. 16 workers es 3.66 veces más rápido que 1 worker y 1.73 veces más rápido que 3 workers."
+  }
+ ]
+}

@@ -1,0 +1,430 @@
+{
+ "exp": "seleccion_embeddings_v1",
+ "embedder": "paraphrase-multilingual-MiniLM-L12-v2",
+ "registros": 20,
+ "descripcion": "documento + sección + columnas + primeras 3 filas",
+ "regla": "tabla correcta en el top 3 en ≥ 13/14 (en T14, sin tabla detectado por código)",
+ "top3": "11/14",
+ "top1": "8/13",
+ "fuera_del_top3": [
+  "T05",
+  "T06"
+ ],
+ "sin_tabla_mal": [
+  "T14"
+ ],
+ "cumple": false,
+ "detenido_en": "medición sin generación",
+ "llamadas_llm": 0,
+ "por_pedido": [
+  {
+   "tabla": "T01",
+   "pedido": "Compárame 1, 3 y 16 workers con HPSS: reloj de pared total y tiempo real por canción",
+   "top3": [
+    {
+     "id": "music-tagger-benchmark#2",
+     "similitud": 0.6687
+    },
+    {
+     "id": "music-tagger-benchmark#1",
+     "similitud": 0.5841
+    },
+    {
+     "id": "music-tagger-benchmark#3",
+     "similitud": 0.5354
+    }
+   ],
+   "margen_1_2": 0.0846,
+   "correcta_en_top3": true,
+   "correcta_en_top1": false,
+   "registros_que_cubren": [
+    "PLAN-fewshot-mert-prototipos#3",
+    "PLAN-fewshot-mert-prototipos#4",
+    "music-tagger-benchmark#1",
+    "music-tagger-benchmark#2",
+    "music-tagger-benchmark#3"
+   ],
+   "sin_tabla_detectado": null,
+   "entidades": [
+    "HPSS"
+   ]
+  },
+  {
+   "tabla": "T02",
+   "pedido": "Tabla de las etapas sin HPSS (96 canciones): reloj de pared total y duración promedio",
+   "top3": [
+    {
+     "id": "music-tagger-benchmark#2",
+     "similitud": 0.646
+    },
+    {
+     "id": "music-tagger-benchmark#3",
+     "similitud": 0.5065
+    },
+    {
+     "id": "music-tagger-benchmark#4",
+     "similitud": 0.5062
+    }
+   ],
+   "margen_1_2": 0.1395,
+   "correcta_en_top3": true,
+   "correcta_en_top1": true,
+   "registros_que_cubren": [
+    "music-tagger-benchmark#1",
+    "music-tagger-benchmark#2",
+    "music-tagger-benchmark#3",
+    "music-tagger-benchmark#5"
+   ],
+   "sin_tabla_detectado": null,
+   "entidades": [
+    "HPSS"
+   ]
+  },
+  {
+   "tabla": "T03",
+   "pedido": "Tabla de los kernels reducidos con su Spearman y desvío medio",
+   "top3": [
+    {
+     "id": "music-tagger-benchmark#4",
+     "similitud": 0.6889
+    },
+    {
+     "id": "PLAN-fewshot-mert-prototipos#1",
+     "similitud": 0.4902
+    },
+    {
+     "id": "PLAN-fewshot-mert-prototipos#3",
+     "similitud": 0.4443
+    }
+   ],
+   "margen_1_2": 0.1987,
+   "correcta_en_top3": true,
+   "correcta_en_top1": true,
+   "registros_que_cubren": [
+    "music-tagger-benchmark#4"
+   ],
+   "sin_tabla_detectado": null,
+   "entidades": [
+    "Spearman"
+   ]
+  },
+  {
+   "tabla": "T04",
+   "pedido": "Tabla de la ablación de perc_ratio para el árbol y el Random Forest",
+   "top3": [
+    {
+     "id": "music-tagger-benchmark#6",
+     "similitud": 0.5624
+    },
+    {
+     "id": "tagger-music-genesis#1",
+     "similitud": 0.479
+    },
+    {
+     "id": "fewshot-resultados#2",
+     "similitud": 0.415
+    }
+   ],
+   "margen_1_2": 0.0834,
+   "correcta_en_top3": true,
+   "correcta_en_top1": true,
+   "registros_que_cubren": [
+    "music-tagger-benchmark#5",
+    "music-tagger-benchmark#6",
+    "music-tagger-benchmark#7",
+    "tagger-music-genesis#1"
+   ],
+   "sin_tabla_detectado": null,
+   "entidades": [
+    "Random Forest"
+   ]
+  },
+  {
+   "tabla": "T05",
+   "pedido": "Lista en una tabla las clases del dataset y cuántas canciones tiene cada una",
+   "top3": [
+    {
+     "id": "music-tagger-benchmark#4",
+     "similitud": 0.5085
+    },
+    {
+     "id": "tagger-music-genesis#1",
+     "similitud": 0.4614
+    },
+    {
+     "id": "music-tagger-benchmark#7",
+     "similitud": 0.4392
+    }
+   ],
+   "margen_1_2": 0.047,
+   "correcta_en_top3": false,
+   "correcta_en_top1": false,
+   "registros_que_cubren": [
+    "music-tagger-benchmark#5",
+    "music-tagger-benchmark#9"
+   ],
+   "sin_tabla_detectado": null,
+   "entidades": []
+  },
+  {
+   "tabla": "T06",
+   "pedido": "Tabla de los enfoques históricos y su accuracy",
+   "top3": [
+    {
+     "id": "fewshot-resultados#1",
+     "similitud": 0.3407
+    },
+    {
+     "id": "music-tagger-benchmark#6",
+     "similitud": 0.3346
+    },
+    {
+     "id": "music-tagger-benchmark#7",
+     "similitud": 0.3215
+    }
+   ],
+   "margen_1_2": 0.006,
+   "correcta_en_top3": false,
+   "correcta_en_top1": false,
+   "registros_que_cubren": [
+    "music-tagger-benchmark#6",
+    "music-tagger-benchmark#7",
+    "tagger-music-genesis#1"
+   ],
+   "sin_tabla_detectado": null,
+   "entidades": []
+  },
+  {
+   "tabla": "T07",
+   "pedido": "Tabla de las fases del plan few-shot y su estado",
+   "top3": [
+    {
+     "id": "fewshot-resultados#1",
+     "similitud": 0.6699
+    },
+    {
+     "id": "PLAN-fewshot-mert-prototipos#3",
+     "similitud": 0.6684
+    },
+    {
+     "id": "PLAN-fewshot-mert-prototipos#1",
+     "similitud": 0.628
+    }
+   ],
+   "margen_1_2": 0.0015,
+   "correcta_en_top3": true,
+   "correcta_en_top1": true,
+   "registros_que_cubren": [
+    "PLAN-fewshot-mert-prototipos#3",
+    "PLAN-fewshot-mert-prototipos#4",
+    "fewshot-resultados#1",
+    "tagger-music-genesis#1"
+   ],
+   "sin_tabla_detectado": null,
+   "entidades": []
+  },
+  {
+   "tabla": "T08",
+   "pedido": "Tabla de las variables configurables del motor de descarga con su valor por defecto",
+   "top3": [
+    {
+     "id": "async-music-fetch-engine-README#lista2",
+     "similitud": 0.5042
+    },
+    {
+     "id": "async-music-fetch-engine-README#1",
+     "similitud": 0.4309
+    },
+    {
+     "id": "async-music-fetch-engine-README#lista3",
+     "similitud": 0.3717
+    }
+   ],
+   "margen_1_2": 0.0733,
+   "correcta_en_top3": true,
+   "correcta_en_top1": true,
+   "registros_que_cubren": [
+    "async-music-fetch-engine-README#lista2"
+   ],
+   "sin_tabla_detectado": null,
+   "entidades": []
+  },
+  {
+   "tabla": "T09",
+   "pedido": "Tabla de las tablas de la base de datos y qué guarda cada una",
+   "top3": [
+    {
+     "id": "async-music-fetch-engine-README#lista1",
+     "similitud": 0.5128
+    },
+    {
+     "id": "fewshot-resultados#1",
+     "similitud": 0.4255
+    },
+    {
+     "id": "async-music-fetch-engine-README#lista2",
+     "similitud": 0.3755
+    }
+   ],
+   "margen_1_2": 0.0873,
+   "correcta_en_top3": true,
+   "correcta_en_top1": true,
+   "registros_que_cubren": [
+    "async-music-fetch-engine-README#lista1"
+   ],
+   "sin_tabla_detectado": null,
+   "entidades": []
+  },
+  {
+   "tabla": "T10",
+   "pedido": "Tabla del silhouette por categoría",
+   "top3": [
+    {
+     "id": "music-tagger-benchmark#9",
+     "similitud": 0.5331
+    },
+    {
+     "id": "fewshot-resultados#2",
+     "similitud": 0.4394
+    },
+    {
+     "id": "fewshot-resultados#1",
+     "similitud": 0.4169
+    }
+   ],
+   "margen_1_2": 0.0936,
+   "correcta_en_top3": true,
+   "correcta_en_top1": false,
+   "registros_que_cubren": [
+    "fewshot-resultados#2",
+    "music-tagger-benchmark#8",
+    "music-tagger-benchmark#9"
+   ],
+   "sin_tabla_detectado": null,
+   "entidades": []
+  },
+  {
+   "tabla": "T11",
+   "pedido": "Tabla de importancia de features del Random Forest con perc_n_mediana",
+   "top3": [
+    {
+     "id": "music-tagger-benchmark#6",
+     "similitud": 0.5263
+    },
+    {
+     "id": "tagger-music-genesis#1",
+     "similitud": 0.4627
+    },
+    {
+     "id": "music-tagger-benchmark#5",
+     "similitud": 0.4607
+    }
+   ],
+   "margen_1_2": 0.0636,
+   "correcta_en_top3": true,
+   "correcta_en_top1": false,
+   "registros_que_cubren": [
+    "music-tagger-benchmark#5",
+    "music-tagger-benchmark#6",
+    "tagger-music-genesis#1"
+   ],
+   "sin_tabla_detectado": null,
+   "entidades": [
+    "Random Forest"
+   ]
+  },
+  {
+   "tabla": "T12",
+   "pedido": "Tabla de recall, precisión y F1 por categoría del router",
+   "top3": [
+    {
+     "id": "music-tagger-benchmark#8",
+     "similitud": 0.4735
+    },
+    {
+     "id": "async-music-fetch-engine-README#lista1",
+     "similitud": 0.3603
+    },
+    {
+     "id": "music-tagger-benchmark#2",
+     "similitud": 0.351
+    }
+   ],
+   "margen_1_2": 0.1131,
+   "correcta_en_top3": true,
+   "correcta_en_top1": true,
+   "registros_que_cubren": [
+    "fewshot-resultados#2",
+    "music-tagger-benchmark#8",
+    "music-tagger-benchmark#9"
+   ],
+   "sin_tabla_detectado": null,
+   "entidades": [
+    "F1"
+   ]
+  },
+  {
+   "tabla": "T13",
+   "pedido": "Tabla comparando Árbol de decisión, Random Forest y XGBoost en balanced accuracy sin perc_ratio",
+   "top3": [
+    {
+     "id": "music-tagger-benchmark#6",
+     "similitud": 0.5803
+    },
+    {
+     "id": "music-tagger-benchmark#7",
+     "similitud": 0.422
+    },
+    {
+     "id": "tagger-music-genesis#1",
+     "similitud": 0.4202
+    }
+   ],
+   "margen_1_2": 0.1583,
+   "correcta_en_top3": true,
+   "correcta_en_top1": true,
+   "registros_que_cubren": [
+    "music-tagger-benchmark#5",
+    "music-tagger-benchmark#6",
+    "music-tagger-benchmark#7",
+    "tagger-music-genesis#1"
+   ],
+   "sin_tabla_detectado": null,
+   "entidades": [
+    "Árbol",
+    "Random Forest",
+    "XGBoost"
+   ]
+  },
+  {
+   "tabla": "T14",
+   "pedido": "Tabla del costo por consulta en dólares de Nova Micro y Nova Lite",
+   "top3": [
+    {
+     "id": "music-tagger-benchmark#7",
+     "similitud": 0.4041
+    },
+    {
+     "id": "PLAN-fewshot-mert-prototipos#2",
+     "similitud": 0.2847
+    },
+    {
+     "id": "music-tagger-benchmark#4",
+     "similitud": 0.2596
+    }
+   ],
+   "margen_1_2": 0.1194,
+   "correcta_en_top3": null,
+   "correcta_en_top1": null,
+   "registros_que_cubren": [
+    "PLAN-fewshot-mert-prototipos#4",
+    "music-tagger-benchmark#7"
+   ],
+   "sin_tabla_detectado": false,
+   "entidades": [
+    "Nova Micro",
+    "Nova Lite"
+   ]
+  }
+ ]
+}

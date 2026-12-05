@@ -1,6 +1,6 @@
-import logging
-import sys
+import structlog
 
+from app.log import configure_logging
 from shared.ingest import (
     build_qdrant_client,
     chunk_documents,
@@ -10,13 +10,14 @@ from shared.ingest import (
 )
 from shared.pipeline import PipelineConfig
 from shared.settings import settings
+from shared.tables import save_table_records
 
-logging.basicConfig(stream=sys.stdout, level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
-logger = logging.getLogger("app.reindex")
+logger = structlog.get_logger("app.reindex")
 
 
 def main() -> None:
 
+    configure_logging()
     config = PipelineConfig.from_yaml(settings.pipeline_config_path)
     client = build_qdrant_client()
 
@@ -32,6 +33,12 @@ def main() -> None:
     
     chunks = chunk_documents(docs, tables, config.chunk_size, config.chunk_overlap)
 
+    try:
+        table_records = save_table_records(docs, config.corpus_dir)
+    except OSError as exc:
+        table_records = {}
+        logger.warning("registros_de_tablas_no_guardados", error=str(exc))
+
     result = sync_index(
         client,
         chunks,
@@ -44,7 +51,14 @@ def main() -> None:
         },
     )
 
-    logger.info("alias=%s docs=%s chunks=%s result=%s", config.collection, len(docs), len(chunks), result)
+    logger.info(
+        "reindex",
+        alias=config.collection,
+        docs=len(docs),
+        chunks=len(chunks),
+        table_records=table_records,
+        result=result,
+    )
 
 
 if __name__ == "__main__":

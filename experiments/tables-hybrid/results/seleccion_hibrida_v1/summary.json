@@ -1,0 +1,760 @@
+{
+ "exp": "seleccion_hibrida_v1",
+ "embedder": "paraphrase-multilingual-MiniLM-L12-v2",
+ "registros": 20,
+ "regla": "tabla correcta entre las opciones mostradas en ≥ 13/14 y T14 detectado como «sin tabla»",
+ "calibracion": {
+  "margen": 0.0005298207297726097,
+  "pedidos_de_entrenamiento_con_1a_equivocada": 3
+ },
+ "bien": "13/14",
+ "mal": [
+  "T05"
+ ],
+ "t14_sin_tabla": true,
+ "preguntas_al_usuario": "8/14",
+ "cumple": true,
+ "llamadas_llm": 11,
+ "por_pedido": [
+  {
+   "tabla": "T01",
+   "entrenamiento": true,
+   "pedido": "Compárame 1, 3 y 16 workers con HPSS: reloj de pared total y tiempo real por canción",
+   "top5": [
+    {
+     "id": "music-tagger-benchmark#2",
+     "rrf": 0.03279
+    },
+    {
+     "id": "music-tagger-benchmark#1",
+     "rrf": 0.03226
+    },
+    {
+     "id": "music-tagger-benchmark#3",
+     "rrf": 0.03175
+    },
+    {
+     "id": "PLAN-fewshot-mert-prototipos#4",
+     "rrf": 0.03101
+    },
+    {
+     "id": "PLAN-fewshot-mert-prototipos#2",
+     "rrf": 0.02964
+    }
+   ],
+   "margen_1_2": 0.000529,
+   "opciones_mostradas": [
+    "music-tagger-benchmark#2",
+    "music-tagger-benchmark#1",
+    "music-tagger-benchmark#3",
+    "PLAN-fewshot-mert-prototipos#4",
+    "PLAN-fewshot-mert-prototipos#2"
+   ],
+   "pregunta_al_usuario": true,
+   "entidades": [
+    "HPSS"
+   ],
+   "sin_tabla": false,
+   "bien": true
+  },
+  {
+   "tabla": "T02",
+   "entrenamiento": false,
+   "pedido": "Tabla de las etapas sin HPSS (96 canciones): reloj de pared total y duración promedio",
+   "top5": [
+    {
+     "id": "music-tagger-benchmark#2",
+     "rrf": 0.03279
+    },
+    {
+     "id": "music-tagger-benchmark#3",
+     "rrf": 0.03175
+    },
+    {
+     "id": "music-tagger-benchmark#1",
+     "rrf": 0.03128
+    },
+    {
+     "id": "PLAN-fewshot-mert-prototipos#4",
+     "rrf": 0.03041
+    },
+    {
+     "id": "music-tagger-benchmark#6",
+     "rrf": 0.02988
+    }
+   ],
+   "margen_1_2": 0.001041,
+   "opciones_mostradas": [
+    "music-tagger-benchmark#2"
+   ],
+   "pregunta_al_usuario": false,
+   "entidades": [
+    "HPSS"
+   ],
+   "sin_tabla": false,
+   "bien": true
+  },
+  {
+   "tabla": "T03",
+   "entrenamiento": true,
+   "pedido": "Tabla de los kernels reducidos con su Spearman y desvío medio",
+   "top5": [
+    {
+     "id": "music-tagger-benchmark#4",
+     "rrf": 0.03279
+    },
+    {
+     "id": "fewshot-resultados#1",
+     "rrf": 0.03175
+    },
+    {
+     "id": "music-tagger-benchmark#3",
+     "rrf": 0.03031
+    },
+    {
+     "id": "PLAN-fewshot-mert-prototipos#3",
+     "rrf": 0.03016
+    },
+    {
+     "id": "music-tagger-benchmark#2",
+     "rrf": 0.03008
+    }
+   ],
+   "margen_1_2": 0.001033,
+   "opciones_mostradas": [
+    "music-tagger-benchmark#4"
+   ],
+   "pregunta_al_usuario": false,
+   "entidades": [
+    "Spearman"
+   ],
+   "sin_tabla": false,
+   "bien": true
+  },
+  {
+   "tabla": "T04",
+   "entrenamiento": false,
+   "pedido": "Tabla de la ablación de perc_ratio para el árbol y el Random Forest",
+   "top5": [
+    {
+     "id": "music-tagger-benchmark#6",
+     "rrf": 0.03178
+    },
+    {
+     "id": "tagger-music-genesis#1",
+     "rrf": 0.03175
+    },
+    {
+     "id": "fewshot-resultados#1",
+     "rrf": 0.03151
+    },
+    {
+     "id": "music-tagger-benchmark#4",
+     "rrf": 0.0315
+    },
+    {
+     "id": "PLAN-fewshot-mert-prototipos#4",
+     "rrf": 0.03068
+    }
+   ],
+   "margen_1_2": 2.4e-05,
+   "opciones_mostradas": [
+    "music-tagger-benchmark#6",
+    "tagger-music-genesis#1",
+    "fewshot-resultados#1",
+    "music-tagger-benchmark#4",
+    "PLAN-fewshot-mert-prototipos#4"
+   ],
+   "pregunta_al_usuario": true,
+   "entidades": [
+    "perc_ratio",
+    "Random Forest"
+   ],
+   "sin_tabla": false,
+   "bien": true
+  },
+  {
+   "tabla": "T05",
+   "entrenamiento": true,
+   "pedido": "Lista en una tabla las clases del dataset y cuántas canciones tiene cada una",
+   "top5": [
+    {
+     "id": "tagger-music-genesis#1",
+     "rrf": 0.03175
+    },
+    {
+     "id": "music-tagger-benchmark#7",
+     "rrf": 0.03175
+    },
+    {
+     "id": "PLAN-fewshot-mert-prototipos#4",
+     "rrf": 0.03128
+    },
+    {
+     "id": "music-tagger-benchmark#6",
+     "rrf": 0.03077
+    },
+    {
+     "id": "fewshot-resultados#1",
+     "rrf": 0.02955
+    }
+   ],
+   "margen_1_2": 8e-06,
+   "opciones_mostradas": [
+    "tagger-music-genesis#1",
+    "music-tagger-benchmark#7",
+    "PLAN-fewshot-mert-prototipos#4",
+    "music-tagger-benchmark#6",
+    "fewshot-resultados#1"
+   ],
+   "pregunta_al_usuario": true,
+   "entidades": [],
+   "sin_tabla": false,
+   "bien": false
+  },
+  {
+   "tabla": "T06",
+   "entrenamiento": false,
+   "pedido": "Tabla de los enfoques históricos y su accuracy",
+   "top5": [
+    {
+     "id": "music-tagger-benchmark#6",
+     "rrf": 0.03227
+    },
+    {
+     "id": "fewshot-resultados#1",
+     "rrf": 0.032
+    },
+    {
+     "id": "music-tagger-benchmark#2",
+     "rrf": 0.03054
+    },
+    {
+     "id": "tagger-music-genesis#1",
+     "rrf": 0.03048
+    },
+    {
+     "id": "music-tagger-benchmark#7",
+     "rrf": 0.03021
+    }
+   ],
+   "margen_1_2": 0.000264,
+   "opciones_mostradas": [
+    "music-tagger-benchmark#6",
+    "fewshot-resultados#1",
+    "music-tagger-benchmark#2",
+    "tagger-music-genesis#1",
+    "music-tagger-benchmark#7"
+   ],
+   "pregunta_al_usuario": true,
+   "entidades": [],
+   "sin_tabla": false,
+   "bien": true
+  },
+  {
+   "tabla": "T07",
+   "entrenamiento": true,
+   "pedido": "Tabla de las fases del plan few-shot y su estado",
+   "top5": [
+    {
+     "id": "fewshot-resultados#1",
+     "rrf": 0.03279
+    },
+    {
+     "id": "PLAN-fewshot-mert-prototipos#4",
+     "rrf": 0.03151
+    },
+    {
+     "id": "PLAN-fewshot-mert-prototipos#3",
+     "rrf": 0.03062
+    },
+    {
+     "id": "tagger-music-genesis#1",
+     "rrf": 0.03037
+    },
+    {
+     "id": "PLAN-fewshot-mert-prototipos#2",
+     "rrf": 0.03008
+    }
+   ],
+   "margen_1_2": 0.001273,
+   "opciones_mostradas": [
+    "fewshot-resultados#1"
+   ],
+   "pregunta_al_usuario": false,
+   "entidades": [],
+   "sin_tabla": false,
+   "bien": true
+  },
+  {
+   "tabla": "T08",
+   "entrenamiento": false,
+   "pedido": "Tabla de las variables configurables del motor de descarga con su valor por defecto",
+   "top5": [
+    {
+     "id": "async-music-fetch-engine-README#lista2",
+     "rrf": 0.03202
+    },
+    {
+     "id": "fewshot-resultados#1",
+     "rrf": 0.03175
+    },
+    {
+     "id": "PLAN-fewshot-mert-prototipos#4",
+     "rrf": 0.03151
+    },
+    {
+     "id": "PLAN-fewshot-mert-prototipos#2",
+     "rrf": 0.02991
+    },
+    {
+     "id": "music-tagger-benchmark#3",
+     "rrf": 0.02964
+    }
+   ],
+   "margen_1_2": 0.000272,
+   "opciones_mostradas": [
+    "async-music-fetch-engine-README#lista2",
+    "fewshot-resultados#1",
+    "PLAN-fewshot-mert-prototipos#4",
+    "PLAN-fewshot-mert-prototipos#2",
+    "music-tagger-benchmark#3"
+   ],
+   "pregunta_al_usuario": true,
+   "entidades": [],
+   "sin_tabla": false,
+   "bien": true
+  },
+  {
+   "tabla": "T09",
+   "entrenamiento": true,
+   "pedido": "Tabla de las tablas de la base de datos y qué guarda cada una",
+   "top5": [
+    {
+     "id": "async-music-fetch-engine-README#lista1",
+     "rrf": 0.03252
+    },
+    {
+     "id": "fewshot-resultados#1",
+     "rrf": 0.03252
+    },
+    {
+     "id": "async-music-fetch-engine-README#1",
+     "rrf": 0.03058
+    },
+    {
+     "id": "fewshot-resultados#2",
+     "rrf": 0.03031
+    },
+    {
+     "id": "music-tagger-benchmark#2",
+     "rrf": 0.02986
+    }
+   ],
+   "margen_1_2": 0.0,
+   "opciones_mostradas": [
+    "async-music-fetch-engine-README#lista1",
+    "fewshot-resultados#1",
+    "async-music-fetch-engine-README#1",
+    "fewshot-resultados#2",
+    "music-tagger-benchmark#2"
+   ],
+   "pregunta_al_usuario": true,
+   "entidades": [],
+   "sin_tabla": false,
+   "bien": true
+  },
+  {
+   "tabla": "T10",
+   "entrenamiento": false,
+   "pedido": "Tabla del silhouette por categoría",
+   "top5": [
+    {
+     "id": "fewshot-resultados#2",
+     "rrf": 0.03226
+    },
+    {
+     "id": "music-tagger-benchmark#9",
+     "rrf": 0.03202
+    },
+    {
+     "id": "fewshot-resultados#1",
+     "rrf": 0.03175
+    },
+    {
+     "id": "music-tagger-benchmark#1",
+     "rrf": 0.03078
+    },
+    {
+     "id": "PLAN-fewshot-mert-prototipos#4",
+     "rrf": 0.03048
+    }
+   ],
+   "margen_1_2": 0.00024,
+   "opciones_mostradas": [
+    "fewshot-resultados#2",
+    "music-tagger-benchmark#9",
+    "fewshot-resultados#1",
+    "music-tagger-benchmark#1",
+    "PLAN-fewshot-mert-prototipos#4"
+   ],
+   "pregunta_al_usuario": true,
+   "entidades": [],
+   "sin_tabla": false,
+   "bien": true
+  },
+  {
+   "tabla": "T11",
+   "entrenamiento": true,
+   "pedido": "Tabla de importancia de features del Random Forest con perc_n_mediana",
+   "top5": [
+    {
+     "id": "music-tagger-benchmark#6",
+     "rrf": 0.03227
+    },
+    {
+     "id": "music-tagger-benchmark#5",
+     "rrf": 0.03202
+    },
+    {
+     "id": "fewshot-resultados#1",
+     "rrf": 0.03151
+    },
+    {
+     "id": "music-tagger-benchmark#4",
+     "rrf": 0.0303
+    },
+    {
+     "id": "fewshot-resultados#2",
+     "rrf": 0.02964
+    }
+   ],
+   "margen_1_2": 0.000248,
+   "opciones_mostradas": [
+    "music-tagger-benchmark#6",
+    "music-tagger-benchmark#5",
+    "fewshot-resultados#1",
+    "music-tagger-benchmark#4",
+    "fewshot-resultados#2"
+   ],
+   "pregunta_al_usuario": true,
+   "entidades": [
+    "Random Forest",
+    "perc_n_mediana"
+   ],
+   "sin_tabla": false,
+   "bien": true
+  },
+  {
+   "tabla": "T12",
+   "entrenamiento": false,
+   "pedido": "Tabla de recall, precisión y F1 por categoría del router",
+   "top5": [
+    {
+     "id": "music-tagger-benchmark#8",
+     "rrf": 0.03202
+    },
+    {
+     "id": "fewshot-resultados#2",
+     "rrf": 0.03062
+    },
+    {
+     "id": "async-music-fetch-engine-README#lista1",
+     "rrf": 0.03041
+    },
+    {
+     "id": "music-tagger-benchmark#2",
+     "rrf": 0.02971
+    },
+    {
+     "id": "fewshot-resultados#1",
+     "rrf": 0.02957
+    }
+   ],
+   "margen_1_2": 0.001397,
+   "opciones_mostradas": [
+    "music-tagger-benchmark#8"
+   ],
+   "pregunta_al_usuario": false,
+   "entidades": [
+    "F1"
+   ],
+   "sin_tabla": false,
+   "bien": true
+  },
+  {
+   "tabla": "T13",
+   "entrenamiento": true,
+   "pedido": "Tabla comparando Árbol de decisión, Random Forest y XGBoost en balanced accuracy sin perc_ratio",
+   "top5": [
+    {
+     "id": "music-tagger-benchmark#6",
+     "rrf": 0.03279
+    },
+    {
+     "id": "music-tagger-benchmark#7",
+     "rrf": 0.032
+    },
+    {
+     "id": "tagger-music-genesis#1",
+     "rrf": 0.0315
+    },
+    {
+     "id": "fewshot-resultados#1",
+     "rrf": 0.03054
+    },
+    {
+     "id": "PLAN-fewshot-mert-prototipos#4",
+     "rrf": 0.02964
+    }
+   ],
+   "margen_1_2": 0.000785,
+   "opciones_mostradas": [
+    "music-tagger-benchmark#6"
+   ],
+   "pregunta_al_usuario": false,
+   "entidades": [
+    "Árbol",
+    "Random Forest",
+    "XGBoost",
+    "perc_ratio"
+   ],
+   "sin_tabla": false,
+   "bien": true
+  },
+  {
+   "tabla": "T14",
+   "entrenamiento": false,
+   "pedido": "Tabla del costo por consulta en dólares de Nova Micro y Nova Lite",
+   "top5": [
+    {
+     "id": "music-tagger-benchmark#7",
+     "rrf": 0.03252
+    },
+    {
+     "id": "PLAN-fewshot-mert-prototipos#4",
+     "rrf": 0.03178
+    },
+    {
+     "id": "PLAN-fewshot-mert-prototipos#2",
+     "rrf": 0.03128
+    },
+    {
+     "id": "music-tagger-benchmark#6",
+     "rrf": 0.03078
+    },
+    {
+     "id": "music-tagger-benchmark#2",
+     "rrf": 0.02971
+    }
+   ],
+   "margen_1_2": 0.000744,
+   "opciones_mostradas": [
+    "music-tagger-benchmark#7"
+   ],
+   "pregunta_al_usuario": false,
+   "entidades": [
+    "Nova Micro",
+    "Nova Lite"
+   ],
+   "sin_tabla": true,
+   "bien": true
+  }
+ ],
+ "detenido_en": "corte: errores 12 > 8 permitidos",
+ "corrida": {
+  "llamadas_llm": 11,
+  "detenido_en": "corte: errores 12 > 8 permitidos",
+  "tablas_corridas": [
+   "T01",
+   "T05",
+   "T07",
+   "T13",
+   "T14",
+   "T02",
+   "T03",
+   "T04",
+   "T06",
+   "T08",
+   "T09",
+   "T10"
+  ],
+  "validacion": {
+   "esperadas_como_respuesta": "86/86",
+   "respuesta_erronea": "0/86"
+  },
+  "celdas_correctas": "50/62",
+  "por_tabla": {
+   "T01": "6/6",
+   "T05": "0/5",
+   "T07": "5/5",
+   "T13": "3/3",
+   "T14": "2/2",
+   "T02": "6/6",
+   "T03": "6/6",
+   "T04": "4/4",
+   "T06": "3/4",
+   "T08": "5/6",
+   "T09": "5/5",
+   "T10": "5/10"
+  },
+  "inventadas": {},
+  "no_encontrado_T13_T14": "3/3",
+  "celdas_mal": [
+   {
+    "tabla": "T05",
+    "fila_esperada": "alta-agresiva",
+    "columna_esperada": "Canciones",
+    "esperado": "16",
+    "fila_generada": "",
+    "columna_generada": "Accuracy vs. etiqueta humana",
+    "mostrado": "",
+    "estado": "sin_celda",
+    "motivo": "fila_faltante",
+    "correcta": false
+   },
+   {
+    "tabla": "T05",
+    "fila_esperada": "alta-ritmica",
+    "columna_esperada": "Canciones",
+    "esperado": "27",
+    "fila_generada": "",
+    "columna_generada": "Accuracy vs. etiqueta humana",
+    "mostrado": "",
+    "estado": "sin_celda",
+    "motivo": "fila_faltante",
+    "correcta": false
+   },
+   {
+    "tabla": "T05",
+    "fila_esperada": "baja-contemplativa",
+    "columna_esperada": "Canciones",
+    "esperado": "9",
+    "fila_generada": "",
+    "columna_generada": "Accuracy vs. etiqueta humana",
+    "mostrado": "",
+    "estado": "sin_celda",
+    "motivo": "fila_faltante",
+    "correcta": false
+   },
+   {
+    "tabla": "T05",
+    "fila_esperada": "baja-ritmica",
+    "columna_esperada": "Canciones",
+    "esperado": "21",
+    "fila_generada": "",
+    "columna_generada": "Accuracy vs. etiqueta humana",
+    "mostrado": "",
+    "estado": "sin_celda",
+    "motivo": "fila_faltante",
+    "correcta": false
+   },
+   {
+    "tabla": "T05",
+    "fila_esperada": "incrementable-decreciente",
+    "columna_esperada": "Canciones",
+    "esperado": "23",
+    "fila_generada": "",
+    "columna_generada": "Accuracy vs. etiqueta humana",
+    "mostrado": "",
+    "estado": "sin_celda",
+    "motivo": "fila_faltante",
+    "correcta": false
+   },
+   {
+    "tabla": "T06",
+    "fila_esperada": "Random Forest",
+    "columna_esperada": "Accuracy",
+    "esperado": "73.9%",
+    "fila_generada": "",
+    "columna_generada": "Accuracy vs. etiqueta humana",
+    "mostrado": "",
+    "estado": "sin_celda",
+    "motivo": "fila_faltante",
+    "correcta": false
+   },
+   {
+    "tabla": "T08",
+    "fila_esperada": "MIN_SCORE",
+    "columna_esperada": "Por defecto",
+    "esperado": "Default: 60",
+    "fila_generada": "",
+    "columna_generada": "detalle",
+    "mostrado": "",
+    "estado": "sin_celda",
+    "motivo": "fila_faltante",
+    "correcta": false
+   },
+   {
+    "tabla": "T10",
+    "fila_esperada": "alta-agresiva",
+    "columna_esperada": "n",
+    "esperado": "16",
+    "fila_generada": "`alta-agresiva`",
+    "columna_generada": "",
+    "mostrado": "",
+    "estado": "sin_celda",
+    "motivo": "columna_faltante",
+    "correcta": false
+   },
+   {
+    "tabla": "T10",
+    "fila_esperada": "alta-ritmica",
+    "columna_esperada": "n",
+    "esperado": "27",
+    "fila_generada": "`alta-ritmica`",
+    "columna_generada": "",
+    "mostrado": "",
+    "estado": "sin_celda",
+    "motivo": "columna_faltante",
+    "correcta": false
+   },
+   {
+    "tabla": "T10",
+    "fila_esperada": "baja-contemplativa",
+    "columna_esperada": "n",
+    "esperado": "9",
+    "fila_generada": "`baja-contemplativa`",
+    "columna_generada": "",
+    "mostrado": "",
+    "estado": "sin_celda",
+    "motivo": "columna_faltante",
+    "correcta": false
+   },
+   {
+    "tabla": "T10",
+    "fila_esperada": "baja-ritmica",
+    "columna_esperada": "n",
+    "esperado": "21",
+    "fila_generada": "`baja-ritmica`",
+    "columna_generada": "",
+    "mostrado": "",
+    "estado": "sin_celda",
+    "motivo": "columna_faltante",
+    "correcta": false
+   },
+   {
+    "tabla": "T10",
+    "fila_esperada": "incrementable-decreciente",
+    "columna_esperada": "n",
+    "esperado": "23",
+    "fila_generada": "`incrementable-decreciente`",
+    "columna_generada": "",
+    "mostrado": "",
+    "estado": "sin_celda",
+    "motivo": "columna_faltante",
+    "correcta": false
+   }
+  ],
+  "filas_ausentes_nombradas": {
+   "T13": [
+    "XGBoost"
+   ],
+   "T14": [
+    "Nova Micro",
+    "Nova Lite"
+   ]
+  }
+ },
+ "cumple_final": false
+}

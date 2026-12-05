@@ -1,0 +1,11 @@
+- Es el README del motor que descarga los MP3 que analiza el proyecto.
+- Descarga MP3 a partir de URLs de YouTube o de listas de Spotify (ambas vía yt-dlp), en lotes y con ejecución multihilo.
+- Un candidato con score ≥ 60 se marca `successful`; si no, `incorrect`.
+- Cinco tablas SQLite: jobs, tracks, attempts, retries y spotify_tokens.
+- `THREADS` (descargas en paralelo, default 3) y riesgo de bloqueo por detección de bot.
+- `cookies.txt` para contenido con autenticación; la sesión expira y no se renueva sola.
+- Fallback `notube` solo en casos acotados (geo_restricted, último recurso).
+- `musictools` es independiente de `app`; `check_boundaries.py` verifica las reglas.
+- Docker es una opción, no un requisito; `journal_mode=DELETE` por el bind mount de Windows.
+- Optimización de metadata: de ~38-39 s a ~6.6 s por canción.
+- No existe un endpoint `/retry`: reintentar es volver a llamar a la ruta de descarga.

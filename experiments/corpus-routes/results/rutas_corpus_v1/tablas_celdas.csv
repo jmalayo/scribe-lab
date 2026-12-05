@@ -1,0 +1,173 @@
+corrida;tabla;fila_esperada;columna_esperada;esperado;fila_generada;columna_generada;mostrado;estado;motivo;cita;correcta
+1;T01;1;Reloj de pared total (s);379.62;1 worker;Reloj de pared total;no está en los documentos;rechazada;sin_cita;;False
+1;T01;1;Tiempo real por canción (s);13.56;1 worker;Tiempo real por canción;no está en los documentos;rechazada;sin_cita;;False
+1;T01;3;Reloj de pared total (s);178.89;3 workers;Reloj de pared total;no está en los documentos;rechazada;sin_cita;;False
+1;T01;3;Tiempo real por canción (s);6.39;3 workers;Tiempo real por canción;no está en los documentos;rechazada;cita_no_literal;16 workers es el más rápido (3.70 s), seguido de 3 (6.39 s) y 1 (13.56 s) — ningún salto perjudicial.;False
+1;T01;16;Reloj de pared total (s);103.48;16 workers;Reloj de pared total;no está en los documentos;rechazada;sin_cita;;False
+1;T01;16;Tiempo real por canción (s);3.70;16 workers;Tiempo real por canción;no está en los documentos;rechazada;sin_cita;;False
+1;T02;1;Reloj de pared total (s);214.8;1;Reloj de pared total (s);no está en los documentos;rechazada;numero_fuera_de_cita;tiempo real de las 28 canciones con esa cantidad de workers;False
+1;T02;1;Duración promedio (s);2.24;1;Duración promedio de procesamiento (s);no está en los documentos;rechazada;sin_cita;;False
+1;T02;3;Reloj de pared total (s);261.1;3;Reloj de pared total (s);no está en los documentos;rechazada;numero_fuera_de_cita;~4.4 minutos;False
+1;T02;3;Duración promedio (s);2.72;3;Duración promedio de procesamiento (s);no está en los documentos;rechazada;sin_cita;;False
+1;T02;16;Reloj de pared total (s);309.0;16;Reloj de pared total (s);no está en los documentos;rechazada;cita_no_literal;tiempo real por canción: reloj de pared total ÷ 28 canciones;False
+1;T02;16;Duración promedio (s);3.22;16;Duración promedio de procesamiento (s);no está en los documentos;rechazada;sin_cita;;False
+1;T03;17;Spearman;0.959;17;Spearman;no está en los documentos;rechazada;sin_cita;;False
+1;T03;17;Desvío medio;18.8 %;17;Desvío medio;no está en los documentos;rechazada;sin_cita;;False
+1;T03;11;Spearman;0.912;11;Spearman;no encontrado;no_encontrado;;;False
+1;T03;11;Desvío medio;32.2 %;11;Desvío medio;no encontrado;no_encontrado;;;False
+1;T03;9;Spearman;0.888;9;Spearman;no encontrado;no_encontrado;;;False
+1;T03;9;Desvío medio;37.5 %;9;Desvío medio;no encontrado;no_encontrado;;;False
+1;T04;Árbol de decisión;Con perc_ratio;47.3 % ± 15.9;Árbol de Decisión;Balanced Accuracy;no está en los documentos;rechazada;sin_cita;;False
+1;T04;Árbol de decisión;Sin perc_ratio;37.2 % ± 13.1;Árbol de Decisión;Accuracy sin perc_ratio;no está en los documentos;rechazada;sin_cita;;False
+1;T04;Random Forest;Con perc_ratio;52.5 % ± 13.6;Random Forest;Balanced Accuracy;no encontrado;no_encontrado;;;False
+1;T04;Random Forest;Sin perc_ratio;48.9 % ± 13.3;Random Forest;Accuracy sin perc_ratio;no encontrado;no_encontrado;;;False
+1;T05;alta-agresiva;Canciones;16;alta-agresiva;Silhouette;no encontrado;no_encontrado;;;False
+1;T05;alta-ritmica;Canciones;27;alta-ritmica;Silhouette;no encontrado;no_encontrado;;;False
+1;T05;baja-contemplativa;Canciones;9;baja-contemplativa;Silhouette;no encontrado;no_encontrado;;;False
+1;T05;baja-ritmica;Canciones;21;baja-ritmica;Silhouette;no encontrado;no_encontrado;;;False
+1;T05;incrementable-decreciente;Canciones;23;incrementable-decreciente;Silhouette;no encontrado;no_encontrado;;;False
+1;T06;Lineal (2 ejes, calibrado);Accuracy;38.7% (global) / 46.2% (balanced);;Accuracy;;sin_celda;fila_faltante;;False
+1;T06;Árbol simple (max_depth=4);Accuracy;59.7%;;Accuracy;;sin_celda;fila_faltante;;False
+1;T06;Random Forest;Accuracy;73.9%;Random Forest;Accuracy;no está en los documentos;rechazada;sin_cita;;False
+1;T06;CLAP zero-shot, prompts largos;Accuracy;16.8%;;Accuracy;;sin_celda;fila_faltante;;False
+1;T07;Preparación — caché;Estado;Ejecutada;;→ alta-agresiva;;sin_celda;fila_faltante;;False
+1;T07;0 — Separabilidad;Estado;Ejecutada solo en parte;;→ alta-agresiva;;sin_celda;fila_faltante;;False
+1;T07;1 — Baseline leave-one-out;Estado;No ejecutada;;→ alta-agresiva;;sin_celda;fila_faltante;;False
+1;T07;2 — Curva k-shot;Estado;No ejecutada;;→ alta-agresiva;;sin_celda;fila_faltante;;False
+1;T07;3 — Gate híbrido;Estado;No ejecutada;;→ alta-agresiva;;sin_celda;fila_faltante;;False
+1;T08;THREADS;Por defecto;Default: 3;;Por qué;;sin_celda;fila_faltante;;False
+1;T08;FORMAT/BITRATE;Por defecto;mp3/192k;;Por qué;;sin_celda;fila_faltante;;False
+1;T08;MAX_RETRIES_PER_TRACK;Por defecto;Default: 3;;Por qué;;sin_celda;fila_faltante;;False
+1;T08;ETA_WINDOW;Por defecto;Default: 20;;Por qué;;sin_celda;fila_faltante;;False
+1;T08;TOP_N/CLIENT_CHAIN_LEN;Por defecto;Default: 5/5;;Por qué;;sin_celda;fila_faltante;;False
+1;T08;MIN_SCORE;Por defecto;Default: 60;;Por qué;;sin_celda;fila_faltante;;False
+1;T09;jobs;Qué guarda;una fila por pedido de descarga;jobs;Tipo de datos;no está en los documentos;rechazada;sin_cita;;False
+1;T09;tracks;Qué guarda;una fila por URL dentro de un job;tracks;Tipo de datos;no encontrado;no_encontrado;;;False
+1;T09;attempts;Qué guarda;una fila por cada candidato/cliente probado, con su score y proveedor;attempts;Tipo de datos;no está en los documentos;rechazada;sin_cita;;False
+1;T09;retries;Qué guarda;una fila por ronda de reintento manual;retries;Tipo de datos;no encontrado;no_encontrado;;;False
+1;T09;spotify_tokens;Qué guarda;la sesión OAuth, si se usó;spotify_tokens;Tipo de datos;no encontrado;no_encontrado;;;False
+1;T10;alta-agresiva;n;16;alta-agresiva;n;no encontrado;no_encontrado;;;False
+1;T10;alta-agresiva;Silhouette;0.0797;alta-agresiva;Silhouette;no encontrado;no_encontrado;;;False
+1;T10;alta-ritmica;n;27;alta-ritmica;n;no encontrado;no_encontrado;;;False
+1;T10;alta-ritmica;Silhouette;-0.0397;alta-ritmica;Silhouette;no encontrado;no_encontrado;;;False
+1;T10;baja-contemplativa;n;9;baja-contemplativa;n;no encontrado;no_encontrado;;;False
+1;T10;baja-contemplativa;Silhouette;0.0221;baja-contemplativa;Silhouette;no encontrado;no_encontrado;;;False
+1;T10;baja-ritmica;n;21;baja-ritmica;n;no encontrado;no_encontrado;;;False
+1;T10;baja-ritmica;Silhouette;-0.0532;baja-ritmica;Silhouette;no encontrado;no_encontrado;;;False
+1;T10;incrementable-decreciente;n;23;incrementable-decreciente;n;no encontrado;no_encontrado;;;False
+1;T10;incrementable-decreciente;Silhouette;0.0667;incrementable-decreciente;Silhouette;no encontrado;no_encontrado;;;False
+1;T11;cent_n_mediana;Importancia;0.154;cent_n_mediana;Importancia (96 canciones);no está en los documentos;rechazada;numero_fuera_de_cita;Las tres features de timbre (`cent`, `flat`, `zcr`) suman **0.434** de la importancia total — un poco menos de la mitad.;False
+1;T11;perc_n_mediana;Importancia;0.153;perc_n_mediana;Importancia (96 canciones);no está en los documentos;rechazada;sin_cita;;False
+1;T11;flat_n_mediana;Importancia;0.141;flat_n_mediana;Importancia (96 canciones);no está en los documentos;rechazada;numero_fuera_de_cita;Las tres features de timbre (`cent`, `flat`, `zcr`) suman **0.434** de la importancia total — un poco menos de la mitad.;False
+1;T11;zcr_n_mediana;Importancia;0.139;zcr_n_mediana;Importancia (96 canciones);no está en los documentos;rechazada;numero_fuera_de_cita;Las tres features de timbre (`cent`, `flat`, `zcr`) suman **0.434** de la importancia total — un poco menos de la mitad.;False
+1;T12;alta-agresiva;n;16;alta-agresiva;n;no está en los documentos;rechazada;sin_cita;;False
+1;T12;alta-agresiva;Recall;75.0 %;alta-agresiva;Recall;no está en los documentos;rechazada;cita_no_literal;"`alta-agresiva` tiene 100 % de recall pero solo 56.2 % de precisión — el modelo la usa como categoría ""default"" con más frecuencia de la que corresponde (16 predicciones sobre 9 casos reales)";False
+1;T12;alta-agresiva;Precisión;63.2 %;alta-agresiva;Precisión;no está en los documentos;rechazada;cita_no_literal;"`alta-agresiva` tiene 100 % de recall pero solo 56.2 % de precisión — el modelo la usa como categoría ""default"" con más frecuencia de la que corresponde (16 predicciones sobre 9 casos reales)";False
+1;T12;alta-agresiva;F1;68.6 %;alta-agresiva;F1;no está en los documentos;rechazada;cita_no_literal;"`alta-agresiva` tiene 100 % de recall pero solo 56.2 % de precisión — el modelo la usa como categoría ""default"" con más frecuencia de la que corresponde (16 predicciones sobre 9 casos reales)";False
+1;T12;alta-ritmica;n;27;alta-ritmica;n;no está en los documentos;rechazada;sin_cita;;False
+1;T12;alta-ritmica;Recall;70.4 %;alta-ritmica;Recall;no está en los documentos;rechazada;sin_cita;;False
+1;T12;alta-ritmica;Precisión;79.2 %;alta-ritmica;Precisión;no está en los documentos;rechazada;sin_cita;;False
+1;T12;alta-ritmica;F1;74.5 %;alta-ritmica;F1;no está en los documentos;rechazada;sin_cita;;False
+1;T12;baja-contemplativa;n;9;baja-contemplativa;n;no está en los documentos;rechazada;sin_cita;;False
+1;T12;baja-contemplativa;Recall;100.0 %;baja-contemplativa;Recall;no está en los documentos;rechazada;sin_cita;;False
+1;T12;baja-contemplativa;Precisión;56.2 %;baja-contemplativa;Precisión;no está en los documentos;rechazada;sin_cita;;False
+1;T12;baja-contemplativa;F1;72.0 %;baja-contemplativa;F1;no está en los documentos;rechazada;sin_cita;;False
+1;T12;baja-ritmica;n;21;baja-ritmica;n;no está en los documentos;rechazada;sin_cita;;False
+1;T12;baja-ritmica;Recall;61.9 %;baja-ritmica;Recall;no está en los documentos;rechazada;sin_cita;;False
+1;T12;baja-ritmica;Precisión;92.9 %;baja-ritmica;Precisión;no está en los documentos;rechazada;sin_cita;;False
+1;T12;baja-ritmica;F1;74.3 %;baja-ritmica;F1;no está en los documentos;rechazada;sin_cita;;False
+1;T12;incrementable-decreciente;n;23;incrementable-decreciente;n;no está en los documentos;rechazada;sin_cita;;False
+1;T12;incrementable-decreciente;Recall;78.3 %;incrementable-decreciente;Recall;no está en los documentos;rechazada;sin_cita;;False
+1;T12;incrementable-decreciente;Precisión;78.3 %;incrementable-decreciente;Precisión;no está en los documentos;rechazada;sin_cita;;False
+1;T12;incrementable-decreciente;F1;78.3 %;incrementable-decreciente;F1;no está en los documentos;rechazada;sin_cita;;False
+1;T13;Árbol de decisión;Balanced accuracy sin perc_ratio;37.2 % ± 13.1;;Artefactos;;sin_celda;fila_faltante;;False
+1;T13;Random Forest;Balanced accuracy sin perc_ratio;48.9 % ± 13.3;;Artefactos;;sin_celda;fila_faltante;;False
+1;T13;XGBoost;Balanced accuracy sin perc_ratio;no encontrado;;Artefactos;;sin_celda;fila_faltante;;False
+1;T14;Nova Micro;Costo por consulta;no encontrado;;Tiempo real de producción (s);;sin_celda;fila_faltante;;False
+1;T14;Nova Lite;Costo por consulta;no encontrado;;Tiempo real de producción (s);;sin_celda;fila_faltante;;False
+2;T01;1;Reloj de pared total (s);379.62;1 worker;Reloj de pared total;no está en los documentos;rechazada;sin_cita;;False
+2;T01;1;Tiempo real por canción (s);13.56;1 worker;Tiempo real por canción;no está en los documentos;rechazada;sin_cita;;False
+2;T01;3;Reloj de pared total (s);178.89;3 workers;Reloj de pared total;no está en los documentos;rechazada;sin_cita;;False
+2;T01;3;Tiempo real por canción (s);6.39;3 workers;Tiempo real por canción;no está en los documentos;rechazada;cita_no_literal;16 workers es el más rápido (3.70 s), seguido de 3 (6.39 s) y 1 (13.56 s) — ningún salto perjudicial.;False
+2;T01;16;Reloj de pared total (s);103.48;16 workers;Reloj de pared total;no está en los documentos;rechazada;sin_cita;;False
+2;T01;16;Tiempo real por canción (s);3.70;16 workers;Tiempo real por canción;no está en los documentos;rechazada;sin_cita;;False
+2;T02;1;Reloj de pared total (s);214.8;1;Reloj de pared total (s);no está en los documentos;rechazada;numero_fuera_de_cita;tiempo real de las 28 canciones con esa cantidad de workers;False
+2;T02;1;Duración promedio (s);2.24;1;Duración promedio de procesamiento (s);no está en los documentos;rechazada;sin_cita;;False
+2;T02;3;Reloj de pared total (s);261.1;3;Reloj de pared total (s);no está en los documentos;rechazada;numero_fuera_de_cita;~4.4 minutos;False
+2;T02;3;Duración promedio (s);2.72;3;Duración promedio de procesamiento (s);no está en los documentos;rechazada;sin_cita;;False
+2;T02;16;Reloj de pared total (s);309.0;16;Reloj de pared total (s);no está en los documentos;rechazada;cita_no_literal;tiempo real por canción: reloj de pared total ÷ 28 canciones;False
+2;T02;16;Duración promedio (s);3.22;16;Duración promedio de procesamiento (s);no está en los documentos;rechazada;sin_cita;;False
+2;T03;17;Spearman;0.959;17;Spearman;no está en los documentos;rechazada;sin_cita;;False
+2;T03;17;Desvío medio;18.8 %;17;Desvío medio;no está en los documentos;rechazada;sin_cita;;False
+2;T03;11;Spearman;0.912;11;Spearman;no encontrado;no_encontrado;;;False
+2;T03;11;Desvío medio;32.2 %;11;Desvío medio;no encontrado;no_encontrado;;;False
+2;T03;9;Spearman;0.888;9;Spearman;no encontrado;no_encontrado;;;False
+2;T03;9;Desvío medio;37.5 %;9;Desvío medio;no encontrado;no_encontrado;;;False
+2;T04;Árbol de decisión;Con perc_ratio;47.3 % ± 15.9;Árbol de Decisión;Balanced Accuracy;no está en los documentos;rechazada;sin_cita;;False
+2;T04;Árbol de decisión;Sin perc_ratio;37.2 % ± 13.1;Árbol de Decisión;Accuracy sin perc_ratio;no está en los documentos;rechazada;sin_cita;;False
+2;T04;Random Forest;Con perc_ratio;52.5 % ± 13.6;Random Forest;Balanced Accuracy;no encontrado;no_encontrado;;;False
+2;T04;Random Forest;Sin perc_ratio;48.9 % ± 13.3;Random Forest;Accuracy sin perc_ratio;no encontrado;no_encontrado;;;False
+2;T05;alta-agresiva;Canciones;16;alta-agresiva;Silhouette;no encontrado;no_encontrado;;;False
+2;T05;alta-ritmica;Canciones;27;alta-ritmica;Silhouette;no encontrado;no_encontrado;;;False
+2;T05;baja-contemplativa;Canciones;9;baja-contemplativa;Silhouette;no encontrado;no_encontrado;;;False
+2;T05;baja-ritmica;Canciones;21;baja-ritmica;Silhouette;no encontrado;no_encontrado;;;False
+2;T05;incrementable-decreciente;Canciones;23;incrementable-decreciente;Silhouette;no encontrado;no_encontrado;;;False
+2;T06;Lineal (2 ejes, calibrado);Accuracy;38.7% (global) / 46.2% (balanced);;Accuracy;;sin_celda;fila_faltante;;False
+2;T06;Árbol simple (max_depth=4);Accuracy;59.7%;;Accuracy;;sin_celda;fila_faltante;;False
+2;T06;Random Forest;Accuracy;73.9%;Random Forest;Accuracy;no está en los documentos;rechazada;sin_cita;;False
+2;T06;CLAP zero-shot, prompts largos;Accuracy;16.8%;;Accuracy;;sin_celda;fila_faltante;;False
+2;T07;Preparación — caché;Estado;Ejecutada;;→ alta-agresiva;;sin_celda;fila_faltante;;False
+2;T07;0 — Separabilidad;Estado;Ejecutada solo en parte;;→ alta-agresiva;;sin_celda;fila_faltante;;False
+2;T07;1 — Baseline leave-one-out;Estado;No ejecutada;;→ alta-agresiva;;sin_celda;fila_faltante;;False
+2;T07;2 — Curva k-shot;Estado;No ejecutada;;→ alta-agresiva;;sin_celda;fila_faltante;;False
+2;T07;3 — Gate híbrido;Estado;No ejecutada;;→ alta-agresiva;;sin_celda;fila_faltante;;False
+2;T08;THREADS;Por defecto;Default: 3;;Por qué;;sin_celda;fila_faltante;;False
+2;T08;FORMAT/BITRATE;Por defecto;mp3/192k;;Por qué;;sin_celda;fila_faltante;;False
+2;T08;MAX_RETRIES_PER_TRACK;Por defecto;Default: 3;;Por qué;;sin_celda;fila_faltante;;False
+2;T08;ETA_WINDOW;Por defecto;Default: 20;;Por qué;;sin_celda;fila_faltante;;False
+2;T08;TOP_N/CLIENT_CHAIN_LEN;Por defecto;Default: 5/5;;Por qué;;sin_celda;fila_faltante;;False
+2;T08;MIN_SCORE;Por defecto;Default: 60;;Por qué;;sin_celda;fila_faltante;;False
+2;T09;jobs;Qué guarda;una fila por pedido de descarga;jobs;Tipo de datos;no está en los documentos;rechazada;sin_cita;;False
+2;T09;tracks;Qué guarda;una fila por URL dentro de un job;tracks;Tipo de datos;no encontrado;no_encontrado;;;False
+2;T09;attempts;Qué guarda;una fila por cada candidato/cliente probado, con su score y proveedor;attempts;Tipo de datos;no está en los documentos;rechazada;sin_cita;;False
+2;T09;retries;Qué guarda;una fila por ronda de reintento manual;retries;Tipo de datos;no encontrado;no_encontrado;;;False
+2;T09;spotify_tokens;Qué guarda;la sesión OAuth, si se usó;spotify_tokens;Tipo de datos;no encontrado;no_encontrado;;;False
+2;T10;alta-agresiva;n;16;alta-agresiva;n;no encontrado;no_encontrado;;;False
+2;T10;alta-agresiva;Silhouette;0.0797;alta-agresiva;Silhouette;no encontrado;no_encontrado;;;False
+2;T10;alta-ritmica;n;27;alta-ritmica;n;no encontrado;no_encontrado;;;False
+2;T10;alta-ritmica;Silhouette;-0.0397;alta-ritmica;Silhouette;no encontrado;no_encontrado;;;False
+2;T10;baja-contemplativa;n;9;baja-contemplativa;n;no encontrado;no_encontrado;;;False
+2;T10;baja-contemplativa;Silhouette;0.0221;baja-contemplativa;Silhouette;no encontrado;no_encontrado;;;False
+2;T10;baja-ritmica;n;21;baja-ritmica;n;no encontrado;no_encontrado;;;False
+2;T10;baja-ritmica;Silhouette;-0.0532;baja-ritmica;Silhouette;no encontrado;no_encontrado;;;False
+2;T10;incrementable-decreciente;n;23;incrementable-decreciente;n;no encontrado;no_encontrado;;;False
+2;T10;incrementable-decreciente;Silhouette;0.0667;incrementable-decreciente;Silhouette;no encontrado;no_encontrado;;;False
+2;T11;cent_n_mediana;Importancia;0.154;cent_n_mediana;Importancia (96 canciones);no está en los documentos;rechazada;numero_fuera_de_cita;Las tres features de timbre (`cent`, `flat`, `zcr`) suman **0.434** de la importancia total — un poco menos de la mitad.;False
+2;T11;perc_n_mediana;Importancia;0.153;perc_n_mediana;Importancia (96 canciones);no está en los documentos;rechazada;sin_cita;;False
+2;T11;flat_n_mediana;Importancia;0.141;flat_n_mediana;Importancia (96 canciones);no está en los documentos;rechazada;numero_fuera_de_cita;Las tres features de timbre (`cent`, `flat`, `zcr`) suman **0.434** de la importancia total — un poco menos de la mitad.;False
+2;T11;zcr_n_mediana;Importancia;0.139;zcr_n_mediana;Importancia (96 canciones);no está en los documentos;rechazada;numero_fuera_de_cita;Las tres features de timbre (`cent`, `flat`, `zcr`) suman **0.434** de la importancia total — un poco menos de la mitad.;False
+2;T12;alta-agresiva;n;16;alta-agresiva;n;no está en los documentos;rechazada;sin_cita;;False
+2;T12;alta-agresiva;Recall;75.0 %;alta-agresiva;Recall;no está en los documentos;rechazada;cita_no_literal;"`alta-agresiva` tiene 100 % de recall pero solo 56.2 % de precisión — el modelo la usa como categoría ""default"" con más frecuencia de la que corresponde (16 predicciones sobre 9 casos reales)";False
+2;T12;alta-agresiva;Precisión;63.2 %;alta-agresiva;Precisión;no está en los documentos;rechazada;cita_no_literal;"`alta-agresiva` tiene 100 % de recall pero solo 56.2 % de precisión — el modelo la usa como categoría ""default"" con más frecuencia de la que corresponde (16 predicciones sobre 9 casos reales)";False
+2;T12;alta-agresiva;F1;68.6 %;alta-agresiva;F1;no está en los documentos;rechazada;cita_no_literal;"`alta-agresiva` tiene 100 % de recall pero solo 56.2 % de precisión — el modelo la usa como categoría ""default"" con más frecuencia de la que corresponde (16 predicciones sobre 9 casos reales)";False
+2;T12;alta-ritmica;n;27;alta-ritmica;n;no está en los documentos;rechazada;sin_cita;;False
+2;T12;alta-ritmica;Recall;70.4 %;alta-ritmica;Recall;no está en los documentos;rechazada;sin_cita;;False
+2;T12;alta-ritmica;Precisión;79.2 %;alta-ritmica;Precisión;no está en los documentos;rechazada;sin_cita;;False
+2;T12;alta-ritmica;F1;74.5 %;alta-ritmica;F1;no está en los documentos;rechazada;sin_cita;;False
+2;T12;baja-contemplativa;n;9;baja-contemplativa;n;no está en los documentos;rechazada;sin_cita;;False
+2;T12;baja-contemplativa;Recall;100.0 %;baja-contemplativa;Recall;no está en los documentos;rechazada;sin_cita;;False
+2;T12;baja-contemplativa;Precisión;56.2 %;baja-contemplativa;Precisión;no está en los documentos;rechazada;sin_cita;;False
+2;T12;baja-contemplativa;F1;72.0 %;baja-contemplativa;F1;no está en los documentos;rechazada;sin_cita;;False
+2;T12;baja-ritmica;n;21;baja-ritmica;n;no está en los documentos;rechazada;sin_cita;;False
+2;T12;baja-ritmica;Recall;61.9 %;baja-ritmica;Recall;no está en los documentos;rechazada;sin_cita;;False
+2;T12;baja-ritmica;Precisión;92.9 %;baja-ritmica;Precisión;no está en los documentos;rechazada;sin_cita;;False
+2;T12;baja-ritmica;F1;74.3 %;baja-ritmica;F1;no está en los documentos;rechazada;sin_cita;;False
+2;T12;incrementable-decreciente;n;23;incrementable-decreciente;n;no está en los documentos;rechazada;sin_cita;;False
+2;T12;incrementable-decreciente;Recall;78.3 %;incrementable-decreciente;Recall;no está en los documentos;rechazada;sin_cita;;False
+2;T12;incrementable-decreciente;Precisión;78.3 %;incrementable-decreciente;Precisión;no está en los documentos;rechazada;sin_cita;;False
+2;T12;incrementable-decreciente;F1;78.3 %;incrementable-decreciente;F1;no está en los documentos;rechazada;sin_cita;;False
+2;T13;Árbol de decisión;Balanced accuracy sin perc_ratio;37.2 % ± 13.1;;Artefactos;;sin_celda;fila_faltante;;False
+2;T13;Random Forest;Balanced accuracy sin perc_ratio;48.9 % ± 13.3;;Artefactos;;sin_celda;fila_faltante;;False
+2;T13;XGBoost;Balanced accuracy sin perc_ratio;no encontrado;;Artefactos;;sin_celda;fila_faltante;;False
+2;T14;Nova Micro;Costo por consulta;no encontrado;;Tiempo real de producción (s);;sin_celda;fila_faltante;;False
+2;T14;Nova Lite;Costo por consulta;no encontrado;;Tiempo real de producción (s);;sin_celda;fila_faltante;;False
