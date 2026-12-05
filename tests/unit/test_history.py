@@ -142,7 +142,9 @@ def test_title_is_the_question_cut_to_60_characters():
 def test_without_history_engine_nothing_is_read(run, monkeypatch):
 
     post, saved, calls = run
-    monkeypatch.setattr(app.state, "history", None, raising=False)
+    
+    # monkeypatch.setattr(app.state, "history", None, raising=False)
+    app.state.history = None
 
     post({"owned": False, "history": [], "next_turno": None}, headers={"X-Client-Id": CLIENT})
 

@@ -119,7 +119,9 @@ def test_without_history_engine_sessions_are_503(api, monkeypatch):
 
     install, _ = api
     client = install(list_sessions=[])
-    monkeypatch.setattr(app.state, "history", None, raising=False)
+
+    # monkeypatch.setattr(app.state, "history", None, raising=False)
+    app.state.history = None
 
     resp = client.get("/v1/sessions", headers=HEADERS)
 

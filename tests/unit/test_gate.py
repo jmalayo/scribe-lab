@@ -1,3 +1,4 @@
+from shared.eval import gate
 from shared.eval.gate import compare, read_hits, summary, write_hits
 
 
@@ -52,3 +53,12 @@ def test_hits_round_trip_through_csv(tmp_path):
 
     assert path.read_text(encoding="utf-8").splitlines() == ["question_id,hit_at_10", "q001,1", "q002,0"]
     assert read_hits(path) == original
+
+def test_gate_build_pipeline_with_real_config(monkeypatch):
+
+    monkeypatch.setattr(gate, "build_qdrant_client", object)
+    monkeypatch.setattr(gate, "get_embedder", object)
+
+    pipeline = gate.build_pipeline()
+
+    assert pipeline.router is None

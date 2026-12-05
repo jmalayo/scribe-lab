@@ -12,6 +12,7 @@ from sqlalchemy import (
     Float,
     ForeignKey,
     ForeignKeyConstraint,
+    Index,
     Integer,
     MetaData,
     SmallInteger,
@@ -353,6 +354,9 @@ carpetas = Table(
     Column("nombre", Text, nullable=False),
     Column("creada_en", DateTime(timezone=True), nullable=False, server_default=func.now()),
     Column("actualizada_en", DateTime(timezone=True), nullable=False, server_default=func.now()),
+
+    CheckConstraint("length(nombre) BETWEEN 1 AND 80", name="carpetas_nombre"),
+    Index("carpetas_dueno", "cliente_id", "api_key_id"),
 )
 
 carpeta_documentos = Table(
@@ -374,6 +378,10 @@ documentos_cliente = Table(
     Column("palabras", Integer, nullable=False),
     Column("sha256", Text, nullable=False),
     Column("creada_en", DateTime(timezone=True), nullable=False, server_default=func.now()),
+
+    CheckConstraint("nombre ~ '^[A-Za-z0-9._-]+\\.md$'", name="documentos_cliente_nombre"),
+    UniqueConstraint("cliente_id", "api_key_id", "nombre", name="documentos_cliente_dueno_nombre", postgresql_nulls_not_distinct=True),
+
 )
 
 resumenes_cliente = Table(
@@ -386,6 +394,9 @@ resumenes_cliente = Table(
     Column("markdown", Text, nullable=False),
     Column("creada_en", DateTime(timezone=True), nullable=False, server_default=func.now()),
     Column("actualizada_en", DateTime(timezone=True), nullable=False, server_default=func.now()),
+
+    CheckConstraint("length(titulo) BETWEEN 1 AND 80", name="resumenes_cliente_titulo"),
+    Index("resumenes_cliente_documento", "cliente_id", "doc_id"),
 )
 
 vocabulario_cliente = Table(
@@ -399,6 +410,11 @@ vocabulario_cliente = Table(
     Column("accion", Text, nullable=False),
     Column("creada_en", DateTime(timezone=True), nullable=False, server_default=func.now()),
     Column("actualizada_en", DateTime(timezone=True), nullable=False, server_default=func.now()),
+
+    CheckConstraint("accion IN ('agregado', 'oculto')", name="vocabulario_cliente_accion"),
+    CheckConstraint("length(termino) BETWEEN 1 AND 80", name="vocabulario_cliente_termino"),
+    UniqueConstraint("cliente_id", "api_key_id", "clave", name="vocabulario_cliente_dueno_clave", postgresql_nulls_not_distinct=True),
+
 )
 
 preguntas_clave = Table(
@@ -413,6 +429,8 @@ preguntas_clave = Table(
     Column("posicion", Integer),
     Column("creada_en", DateTime(timezone=True), nullable=False, server_default=func.now()),
     Column("actualizada_en", DateTime(timezone=True), nullable=False, server_default=func.now()),
+
+    CheckConstraint("estado IN ('activa', 'archivada', 'obsoleta', 'fallida')", name="preguntas_clave_estado"),
 )
 
 pregunta_clave_chunks = Table(
@@ -431,6 +449,9 @@ pregunta_clave_variantes = Table(
     Column("numero", Integer, primary_key=True),
     Column("texto", Text, nullable=False),
     Column("creada_en", DateTime(timezone=True), nullable=False, server_default=func.now()),
+
+    CheckConstraint("numero BETWEEN 1 AND 5", name="pregunta_clave_variantes_numero"),
+
 )
 
 preguntas_clave_usadas = Table(
@@ -442,6 +463,8 @@ preguntas_clave_usadas = Table(
     Column("numero", Integer, nullable=False),
     Column("consulta_id", Uuid),
     Column("usada_en", DateTime(timezone=True), nullable=False, server_default=func.now()),
+
+    Index("preguntas_clave_usadas_dueno", "cliente_id", "api_key_id"),
 )
 
 

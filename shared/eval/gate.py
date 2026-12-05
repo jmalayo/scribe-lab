@@ -16,7 +16,6 @@ OUTPUT_PATH = Path(os.environ.get("GATE_OUTPUT", "gate_hits.csv"))
 K = 10
 ALPHA = 0.05
 
-
 def current_hits(pipeline: Pipeline, questions: list[dict]) -> dict[str, float]:
 
     results = {
@@ -79,11 +78,24 @@ def summary(result: dict) -> str:
         ]
     )
 
+def build_pipeline() -> Pipeline:
+    config = PipelineConfig.from_yaml(settings.pipeline_config_path)
+    config = config.model_copy(
+        update={
+            "router": config.router.model_copy(
+                update={
+                    "enabled": False
+                }
+            )
+        }
+    )
+
+    return Pipeline(config, build_qdrant_client(), get_embedder(), NoLLM(), None, NoLLM())
 
 def main() -> int:
 
-    config = PipelineConfig.from_yaml(settings.pipeline_config_path)
-    pipeline = Pipeline(config, build_qdrant_client(), get_embedder(), NoLLM(), None, NoLLM())
+    pipeline = build_pipeline()
+
     hits = current_hits(pipeline, load_questions())
     write_hits(OUTPUT_PATH, hits)
 
